@@ -57,3 +57,5 @@ Configured school subdomains serve the published home at / and published pages a
 The IFS layout is selected by the active theme slug `ifs`. The explicit, repeatable IFS theme seeder registers the catalogue entry without assigning it to a branch or replacing existing content. The public homepage uses approved branch photo uploads and existing published School Pages. The generated classroom photograph appears only in local previews without approved school photos.
 
 The IFS reference homepage uses locally styled markup, published branch pages and approved branch photography. The optional statistics strip reads up to four school-entered label and value pairs from Homepage sections.
+
+The Bhara Kahu IFS homepage follows the user-approved reference content and full layout. It uses approved branch photo uploads when available and locally rendered reference panels otherwise. The testimonial section uses approved branch reviews. The contact form opens a WhatsApp or email draft for the visitor to review and send.

@@ -51,6 +51,32 @@ class PublicSchoolSiteTest extends TestCase
         $this->get($host.'/')->assertNotFound();
     }
 
+    public function test_bhara_kahu_homepage_uses_the_full_reference_template(): void
+    {
+        $branch = School::factory()->create([
+            'slug' => 'islamic-foundation-school', 'verified_at' => now(), 'listing_status' => 'published',
+        ]);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(IfsSiteThemeSeeder::class);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $branch->id, 'site_theme_id' => DB::table('site_themes')->where('slug', 'ifs')->value('id'),
+            'site_enabled' => true, 'subdomain' => 'ifs',
+        ]);
+        DB::table('school_pages')->insert([
+            'school_id' => $branch->id, 'slug' => 'home', 'title' => 'Home', 'is_published' => true,
+        ]);
+
+        $this->get('https://ifs.taleemfinder.pk/')->assertOk()
+            ->assertSee('id="mobile-menu-btn"', false)
+            ->assertSee('id="contact-form"', false)
+            ->assertSee('id="gallery"', false)
+            ->assertSee('Simple 4-Step Admission Process')
+            ->assertSee('ifs-reference.css')
+            ->assertDontSee('cdn.tailwindcss.com')
+            ->assertDontSee('Muhammad Tariq');
+        $this->get('https://ifs.taleemfinder.pk/draft')->assertNotFound();
+    }
+
     public function test_ifs_theme_uses_published_pages_on_both_public_entry_points(): void
     {
         $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);

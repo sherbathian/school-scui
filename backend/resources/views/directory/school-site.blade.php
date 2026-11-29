@@ -1,6 +1,7 @@
 @php
     $reusable = $reusable ?? false;
     $isIfs = ($site->theme_slug ?? null) === 'ifs';
+    $efaHomepage = $reusable && ($site->theme_slug ?? null) === 'efa';
     $ifsHomepage = $isIfs && $reusable;
     $appearance = \App\Services\SchoolPageDocument::appearance($site);
     $pageUrl = fn (string $slug = 'home') => isset($siteSubdomain)
@@ -15,6 +16,9 @@
     <title>{{ $page->seo_title ?: $page->title }} · {{ $branch->name }}</title>
     @if($page->seo_description)
         <meta name="description" content="{{ $page->seo_description }}">
+    @endif
+    @if($efaHomepage)
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
     @endif
     @if($ifsHomepage)
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap">
@@ -39,11 +43,14 @@
     </style>
     @if($reusable)
         @include('school-pages.reusable-styles')
+        @if($efaHomepage)
+            @include('school-pages.efa-styles')
+        @endif
     @elseif($isIfs)
         @include('school-pages.ifs-styles')
     @endif
 </head>
-<body @class(['ifs' => $isIfs && ! $reusable, 'ifs-branch-home' => $ifsHomepage])>
+<body @class(['ifs' => $isIfs && ! $reusable, 'ifs-branch-home' => $ifsHomepage, 'efa-school-home' => $efaHomepage])>
 @if($reusable)
     @include('school-pages.reusable-homepage')
 @elseif($isIfs)

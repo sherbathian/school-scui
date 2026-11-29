@@ -52,7 +52,7 @@ class PublicSchoolSiteController extends Controller
         $customHomepage = SchoolHomepage::enabled($homepage);
         $isIfsHome = $site->theme_slug === 'ifs' && $page === 'home';
         $isIfsReference = $isIfsHome && ! $customHomepage && $branch->slug === 'islamic-foundation-school';
-        $reusable = ($isIfsHome && ! $isIfsReference)
+        $reusable = ($page === 'home' && $site->theme_slug === 'efa') || ($isIfsHome && ! $isIfsReference)
             || ($page === 'home' && $customHomepage && $site->theme_slug === 'mehria-quality');
         $sections = $reusable || ($site->theme_slug === 'ifs' && $page === 'home')
             ? (clone $pages)->whereIn('slug', SchoolHomepage::SECTIONS)

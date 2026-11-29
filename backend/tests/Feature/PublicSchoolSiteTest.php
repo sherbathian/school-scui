@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\School;
 use App\Models\User;
+use Database\Seeders\EfaSiteThemeSeeder;
 use Database\Seeders\IfsSiteThemeSeeder;
 use Database\Seeders\MehriaSiteThemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +85,28 @@ class PublicSchoolSiteTest extends TestCase
             ->assertSee('#14325A')->assertSee('Approved hero photo')->assertSee('Branch academics content')
             ->assertDontSee('Foreign photo')->assertDontSee('Branch admissions content')->assertDontSee('Branch facilities content')
             ->assertDontSee('Mehria Quality');
+    }
+
+    public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void
+    {
+        $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(EfaSiteThemeSeeder::class);
+        $theme = DB::table('site_themes')->where('slug', 'efa')->value('id');
+        DB::table('school_site_settings')->insert([
+            'school_id' => $branch->id, 'site_theme_id' => $theme, 'site_enabled' => true, 'subdomain' => 'efa-example',
+        ]);
+
+        foreach (['home' => 'A branch headline', 'news' => 'Campus updates'] as $slug => $title) {
+            DB::table('school_pages')->insert([
+                'school_id' => $branch->id, 'title' => $title, 'slug' => $slug, 'is_published' => true,
+            ]);
+        }
+
+        $this->get('https://efa-example.taleemfinder.pk/')->assertOk()
+            ->assertSee('efa-school-home', false)->assertSee('A branch headline')
+            ->assertSee('href="#news"', false)->assertSee('Campus updates')
+            ->assertDontSee('Stadium Road');
     }
 
     public function test_mehria_hostname_serves_the_reference_for_the_enabled_branch(): void

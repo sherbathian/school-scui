@@ -3,43 +3,64 @@
     $visiblePages = $visible->map(fn ($slug) => $sections->get($slug))->filter()->keyBy('slug');
     $photoById = $photos->keyBy('id');
     $findPhoto = fn ($id) => is_int($id) || (is_string($id) && ctype_digit($id)) ? $photoById->get($id) : null;
-    $hero = $findPhoto($homepage['hero_image_id'] ?? null);
-    $about = $findPhoto($homepage['about_image_id'] ?? null);
+    $explicitPhotos = \App\Services\SchoolHomepage::enabled($homepage);
+    $hero = $explicitPhotos ? $findPhoto($homepage['hero_image_id'] ?? null) : $photos->first();
+    $about = $explicitPhotos ? $findPhoto($homepage['about_image_id'] ?? null) : $photos->get(1);
     $gallery = collect((array) ($homepage['gallery_image_ids'] ?? []))->map($findPhoto)->filter()->unique('id');
+    if (! $explicitPhotos) {
+        $gallery = $photos->slice($visiblePages->has('about') ? 2 : 1);
+    }
     $photoUrl = fn ($photo) => (isset($siteSubdomain) ? 'https://taleemfinder.pk' : '')
         . route('directory.media', [$branch->slug, $photo->id], absolute: false);
     $stats = collect((array) ($homepage['statistics'] ?? []))
         ->filter(fn ($stat) => is_string($stat['label'] ?? null) && is_string($stat['value'] ?? null))->take(4);
     $headline = $homepage['hero_headline'] ?? null;
+    $headline = is_string($headline) && trim($headline) !== ''
+        ? $headline
+        : (strcasecmp($page->title, 'Home') === 0 ? $branch->name : $page->title);
+    $initials = collect(preg_split('/\s+/', trim($branch->name)))->take(3)
+        ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
 @endphp
 <a class="school-home-skip" href="#main-content">Skip to content</a>
 <header>
     <div class="wrap masthead">
-        <a class="brand" href="{{ $pageUrl() }}">{{ $branch->name }}</a>
+        <a class="brand" href="{{ $pageUrl() }}">
+            @if($ifsHomepage)<span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>@endif
+            {{ $branch->name }}
+        </a>
         <nav aria-label="Homepage sections">
+            <a href="#home" aria-current="page">Home</a>
             @foreach($visible as $slug)
                 @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()))
                     <a href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? 'Gallery' }}</a>
                 @endif
             @endforeach
         </nav>
+        @if($ifsHomepage && $visiblePages->has('admissions'))
+            <a class="school-home-action" href="#admissions">Apply Now</a>
+        @endif
     </div>
 </header>
 <main id="main-content" class="school-home">
-    <section class="school-home-hero">
-        <div @class(['wrap', 'school-home-grid' => $hero])>
+    <section id="home" @class(['school-home-hero', 'islamic-pattern' => $ifsHomepage])>
+        <div @class(['wrap', 'school-home-grid' => $hero || $ifsHomepage])>
             <div>
-                <h1>{{ is_string($headline) && trim($headline) !== '' ? $headline : $branch->name }}</h1>
-                @include('school-pages.content')
+                @if($ifsHomepage && $headline !== $branch->name)
+                    <p class="school-home-kicker">{{ $branch->name }}</p>
+                @endif
+                <h1>{{ $headline }}</h1>
+                <div class="school-home-intro">@include('school-pages.content')</div>
                 @if($visiblePages->has('admissions'))
-                    <a class="school-home-action" href="#admissions">Admissions</a>
+                    <a class="school-home-action" href="#admissions">Apply Now</a>
                 @endif
                 @if($visiblePages->has('contact'))
                     <a class="school-home-action school-home-contact" href="#contact">Contact</a>
                 @endif
             </div>
             @if($hero)
-                <img src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">
+                <img class="school-home-hero-media" src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">
+            @elseif($ifsHomepage)
+                <div class="school-home-hero-media school-home-placeholder" aria-hidden="true">{{ $initials }}</div>
             @endif
         </div>
     </section>
@@ -65,6 +86,9 @@
                     <img class="school-home-about" src="{{ $photoUrl($about) }}" alt="{{ $about->alt_text ?? '' }}" loading="lazy">
                 @endif
                 @include('school-pages.content', ['document' => $sectionContent['document'] ?? null, 'blocks' => is_array($sectionBlocks) ? $sectionBlocks : []])
+                @if($section)
+                    <p><a href="{{ $pageUrl($slug) }}">View {{ $section->title }}</a></p>
+                @endif
                 @if($hasGallery)
                     <div class="school-home-gallery">
                         @foreach($gallery as $photo)

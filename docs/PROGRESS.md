@@ -254,3 +254,7 @@ Selecting **IFS** for another school renders the responsive green and amber IFS 
 ## R22 · EFA school theme
 
 After deploying merged main, register the theme with `php artisan db:seed --class=EfaSiteThemeSeeder --force`. On the verified and published EFA Stadium Road Campus branch, enable Website, publish the `home` page, select **EFA** in School Setting and enter the subdomain `efa`. Use School Pages for About, Academics, Admissions, Facilities, Gallery, News and Contact. Verify the response for the EFA Host header before connecting `efa.taleemfinder.pk` to the existing public school tunnel.
+
+## R23 · Full EFA Stadium Road homepage
+
+The EFA campus hostname uses the supplied responsive reference layout, retaining the published Home title and body. It includes academics, admissions, campus life, gallery, news and contact. Deploy merged main and clear Laravel caches. The committed frontend assets require no build.

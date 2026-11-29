@@ -87,6 +87,28 @@ class PublicSchoolSiteTest extends TestCase
             ->assertDontSee('Mehria Quality');
     }
 
+    public function test_efa_stadium_road_homepage_renders_the_full_reference(): void
+    {
+        $school = School::factory()->create([
+            'slug' => 'efa-school-system', 'verified_at' => now(), 'listing_status' => 'published',
+        ]);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(EfaSiteThemeSeeder::class);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $school->id, 'site_theme_id' => DB::table('site_themes')->where('slug', 'efa')->value('id'),
+            'site_enabled' => true, 'subdomain' => 'efa',
+        ]);
+        DB::table('school_pages')->insert([
+            'school_id' => $school->id, 'slug' => 'home', 'title' => 'A campus headline', 'is_published' => true,
+        ]);
+
+        $this->get('https://efa.taleemfinder.pk/')->assertOk()
+            ->assertSee('efa-reference.css')->assertSee('A campus headline')
+            ->assertSee('id="admission-form"', false)->assertSee('id="campus-life"', false)
+            ->assertSee('id="gallery"', false)->assertSee('id="news"', false)
+            ->assertDontSee('[EDIT:')->assertDontSee('cdn.tailwindcss.com');
+    }
+
     public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void
     {
         $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);

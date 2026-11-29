@@ -77,6 +77,15 @@ class PublicSchoolSiteController extends Controller
                 ->when(! $reusable || ! $customHomepage, fn ($photos) => $photos->take($isMehria ? 17 : 8))->values()
             : collect();
 
+        if ($reusable && ! $customHomepage && $site->theme_slug === 'efa'
+            && $site->subdomain === 'efa' && $branch->slug === 'efa-school-system') {
+            return view('school-pages.efa-reference', [
+                'branch' => $branch, 'page' => $current, 'homepage' => $homepage, 'photos' => $photos,
+                'siteSubdomain' => $subdomain, 'document' => $content['document'] ?? null,
+                'blocks' => is_array($blocks) ? $blocks : [],
+            ]);
+        }
+
         if ($isMehria) {
             $reviews = DB::table('reviews')->where('school_id', $branch->id)->where('status', 'approved')
                 ->latest()->limit(6)->get(['body']);

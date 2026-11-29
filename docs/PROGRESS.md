@@ -258,3 +258,7 @@ After deploying merged main, register the theme with `php artisan db:seed --clas
 ## R23 · Full EFA Stadium Road homepage
 
 The EFA campus hostname uses the supplied responsive reference layout, retaining the published Home title and body. It includes academics, admissions, campus life, gallery, news and contact. Deploy merged main and clear Laravel caches. The committed frontend assets require no build.
+
+## R24 · EFA About section layout
+
+The campus image and About copy render as separate grid columns on desktop and stack on mobile.

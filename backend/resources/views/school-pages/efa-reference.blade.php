@@ -273,20 +273,17 @@
     <section id="about" class="py-20 lg:py-28 bg-white dark:bg-navy-950 relative">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div class="lg:col-span-5 ">
-            <div class="relative">
-              <div class="rounded-3xl overflow-hidden shadow-card border border-slate-200 dark:border-slate-800">
-                <img
-                  src="{{ $photoUrl($photos->get(1)) ?? $panel('800x500', '132E53', 'Campus+Leadership+%26+Students') }}"
-                  alt="Students and faculty members engaged in learning at EFA School System Stadium Road Campus"
-                  class="w-full h-[340px] sm:h-[400px] object-cover"
-                />
-              </div>
-
-
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl overflow-hidden shadow-card border border-slate-200 dark:border-slate-800">
+              <img
+                src="{{ $photoUrl($photos->get(1)) ?? $panel('800x500', '132E53', 'Campus+Leadership+%26+Students') }}"
+                alt="Students and faculty members engaged in learning at EFA School System Stadium Road Campus"
+                class="w-full h-[340px] sm:h-[400px] object-cover"
+              />
+            </div>
           </div>
 
-          <div class="lg:col-span-7 space-y-6 ">
+          <div class="lg:col-span-7 space-y-6">
             <div>
               <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-amber-400">About Our Campus</span>
               <h2 class="font-serif text-3xl sm:text-4xl text-navy dark:text-white mt-2 gold-underline">

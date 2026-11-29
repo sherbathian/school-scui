@@ -102,11 +102,18 @@ class PublicSchoolSiteTest extends TestCase
             'school_id' => $school->id, 'slug' => 'home', 'title' => 'A campus headline', 'is_published' => true,
         ]);
 
-        $this->get('https://efa.taleemfinder.pk/')->assertOk()
+        $response = $this->get('https://efa.taleemfinder.pk/')->assertOk()
             ->assertSee('efa-reference.css')->assertSee('A campus headline')
             ->assertSee('id="admission-form"', false)->assertSee('id="campus-life"', false)
             ->assertSee('id="gallery"', false)->assertSee('id="news"', false)
             ->assertDontSee('[EDIT:')->assertDontSee('cdn.tailwindcss.com');
+
+        $document = new \DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(1, (int) $xpath->evaluate(
+            'count(//*[@id="about"]/div/div/div[1][.//img]/following-sibling::div[1][.//h2])'
+        ));
     }
 
     public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void

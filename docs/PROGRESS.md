@@ -234,3 +234,7 @@ The IFS homepage is arranged as one page with anchored sections populated from p
 ## R18 · Full IFS reference homepage
 
 The IFS theme uses the supplied responsive homepage for the Islamic Foundation School branch. The branch keeps its published individual page URLs. For deployment, pull merged main and clear Laravel caches. The homepage CSS and JavaScript are checked in and require no asset build.
+
+## R19 · Mehria Quality website
+
+The reference-based homepage is ready for review. After deploying merged main, run `php artisan db:seed --class=MehriaSiteThemeSeeder --force` in the PHP container. In Schoolhouse, use the verified, published Mehria branch, enable its Website module, publish a School Pages record with slug `home`, and select **Mehria Quality** in School Setting with subdomain `mehria-quality` and Enable site checked. Verify the origin with the new Host header before adding the exact public hostname to the existing Cloudflare Tunnel, using the same origin service as IFS.

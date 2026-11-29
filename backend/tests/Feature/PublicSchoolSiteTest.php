@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\School;
 use App\Models\User;
 use Database\Seeders\IfsSiteThemeSeeder;
+use Database\Seeders\MehriaSiteThemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -49,6 +50,29 @@ class PublicSchoolSiteTest extends TestCase
         DB::table('school_modules')->where('school_id', $branch->id)->update(['is_enabled' => true]);
         DB::table('school_site_settings')->where('id', $settings)->update(['site_enabled' => false]);
         $this->get($host.'/')->assertNotFound();
+    }
+
+    public function test_mehria_hostname_serves_the_reference_for_the_enabled_branch(): void
+    {
+        $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(MehriaSiteThemeSeeder::class);
+        $theme = DB::table('site_themes')->where('slug', 'mehria-quality')->value('id');
+        $settings = DB::table('school_site_settings')->insertGetId([
+            'school_id' => $branch->id, 'site_theme_id' => $theme, 'subdomain' => 'mehria-quality', 'site_enabled' => true,
+        ]);
+        DB::table('school_pages')->insert([
+            'school_id' => $branch->id, 'slug' => 'home', 'title' => 'Home', 'is_published' => true,
+        ]);
+
+        $url = 'https://mehria-quality.taleemfinder.pk/';
+        $this->get($url)->assertOk()->assertSee('mehria-reference.css')
+            ->assertSee('id="whatsapp-form"', false)->assertSee('id="steam"', false)
+            ->assertSee('https://www.facebook.com/mehria.quality.3')
+            ->assertSee('https://www.instagram.com/mehria_quality/')
+            ->assertDontSee('[EDIT:')->assertDontSee('placehold.co');
+        DB::table('school_site_settings')->where('id', $settings)->update(['site_enabled' => false]);
+        $this->get($url)->assertNotFound();
     }
 
     public function test_bhara_kahu_homepage_uses_the_full_reference_template(): void

@@ -226,3 +226,7 @@ The workbook comparison matched 124 columns and 22 foreign keys across the 14 re
 | Branch | Behaviour | Status |
 | --- | --- | --- |
 | `r16/ifs-school-theme` | IFS theme with homepage, published page navigation, admissions links, and approved branch photos. | Ready for review. After deploying, run `php artisan db:seed --class=IfsSiteThemeSeeder --force` in the application container and select **IFS** in School Setting for the Islamic Foundation School branch. |
+
+## R17 · IFS reference homepage
+
+The IFS homepage is arranged as one page with anchored sections populated from published School Pages. Direct page URLs are available. To show the optional statistics strip, enter approved values under **School Setting → Homepage sections (JSON)** using the shape `{"statistics":[{"value":"<verified figure>","label":"<label>"}]}`.

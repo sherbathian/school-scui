@@ -28,12 +28,6 @@
     .ifs-hero-photo figcaption { margin-top: .4rem; font-size: .82rem; }
     .ifs-hero-mark { aspect-ratio: 4/3; display: grid; place-items: center; border-radius: 1.5rem 1.5rem 1.5rem .25rem; border: 1px solid #bdaa6f; background: #184c3d; }
     .ifs-hero-mark span { display: grid; place-items: center; aspect-ratio: 1; width: 46%; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: clamp(2rem, 7vw, 5rem) Georgia, serif; }
-    .ifs-quick-links { position: relative; margin-top: -1.55rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .65rem; }
-    .ifs-quick-links .ifs-card { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 3.6rem; padding: .25rem 1.15rem; background: #dbeee4; color: #17372e; border-radius: .75rem; font-weight: 720; }
-    .ifs-quick-links .ifs-card:nth-child(2) { background: #f4dfae; }
-    .ifs-quick-links .ifs-card:nth-child(3) { background: #dce7f3; }
-    .ifs-quick-links .ifs-card:nth-child(4) { background: #efded5; }
-    .ifs-card:hover { text-decoration: underline; }
     .ifs .ifs-copy { box-sizing: border-box; max-width: 52rem; padding-block: clamp(2rem, 6vw, 5rem); font-size: 1.075rem; }
     .ifs-copy a { text-decoration: underline; }
     .ifs-copy:empty { display: none; }
@@ -55,4 +49,33 @@
         .ifs-hero-photo img, .ifs-hero-mark { aspect-ratio: 3/2; }
         .ifs-header nav { width: 100%; }
     }
+    .ifs { --forest: #164b3b; --cream: #fff; --gold: #ffd58f; }
+    .ifs-header { position: sticky; top: 0; z-index: 2; background: #f4f9f6; box-shadow: 0 1px 0 #dce7e0; }
+    .ifs-hero {
+        background-color: var(--forest);
+        background-image: radial-gradient(circle at 0 0, transparent 27px, #ffffff0f 28px, transparent 29px),
+            radial-gradient(circle at 100% 100%, transparent 27px, #ffffff0f 28px, transparent 29px);
+        background-size: 48px 48px;
+    }
+    .ifs h1, .ifs h2 { font-family: system-ui, sans-serif; font-weight: 800; letter-spacing: -.035em; }
+    .ifs h1 { font-size: clamp(2.55rem, 5.1vw, 4.6rem); line-height: 1.06; }
+    .ifs-kicker { color: #ffda96; }
+    .ifs .ifs-button { color: white; background: #a54b08; border-radius: .65rem; font-weight: 750; }
+    .ifs .ifs-button:hover { background: #863b04; }
+    .ifs-actions .ifs-secondary { padding: .7rem 1rem; border: 1px solid #ffffff70; border-radius: .65rem; }
+    .ifs-hero-photo img, .ifs-hero-mark { border-radius: 1.45rem; box-shadow: 0 0 0 .45rem #ffffff18; }
+    .ifs-section { padding-block: clamp(2.5rem, 7vw, 5rem); scroll-margin-top: 8rem; }
+    .ifs-section:nth-of-type(odd) { background: #f1f7f3; }
+    .ifs-section-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem; align-items: start; }
+    .ifs-section-grid h2 { margin: 0 0 .7rem; }
+    .ifs-section-grid a { text-decoration: underline; }
+    .ifs-section-content { overflow-wrap: anywhere; }
+    .ifs-section-content > :first-child { margin-top: 0; }
+    .ifs-gallery { padding-top: 2rem; }
+    .ifs-stats { position: relative; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; padding: 1.5rem; margin-block: -1.75rem 2rem; background: white; border: 1px solid #e4ebe6; border-radius: 1rem; box-shadow: 0 12px 35px #164b3b12; }
+    .ifs-stats div { display: flex; flex-direction: column-reverse; text-align: center; overflow-wrap: anywhere; }
+    .ifs-stats dd { margin: 0; font-size: 1.85rem; font-weight: 800; }
+    .ifs-stats dt { color: #365247; }
+    @media (max-width: 64rem) { .ifs-header { position: static; } .ifs-header-action { display: none; } .ifs-section { scroll-margin-top: 1rem; } }
+    @media (max-width: 46rem) { .ifs-section-grid { grid-template-columns: 1fr; gap: 1rem; } }
 </style>

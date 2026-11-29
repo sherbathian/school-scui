@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\PublicSchoolSiteController;
 use App\Models\School;
 use App\Services\BranchModules;
+use App\Services\SchoolHomepage;
 use App\Services\SchoolPageDocument;
 use App\Services\SchoolWebsiteAccess;
 use Illuminate\Http\JsonResponse;
@@ -164,6 +165,12 @@ class AdminServicesController extends AdminPlatformController
         foreach (['homepage_sections', 'menu_items', 'settings_schema'] as $jsonField) {
             if (isset($data[$jsonField]) && ! is_array(json_decode($data[$jsonField], true))) {
                 throw ValidationException::withMessages([$jsonField => 'Enter a JSON object or list.']);
+            }
+        }
+        if ($resource === 'school-site-settings' && isset($data['homepage_sections'])) {
+            $homepage = json_decode($data['homepage_sections'], true);
+            if (array_key_exists('use_reusable_layout', $homepage)) {
+                SchoolHomepage::validate($homepage);
             }
         }
         if ($resource === 'subscription-invoices') {

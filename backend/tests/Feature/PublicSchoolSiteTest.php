@@ -52,6 +52,40 @@ class PublicSchoolSiteTest extends TestCase
         $this->get($host.'/')->assertNotFound();
     }
 
+    public function test_reusable_homepage_reads_only_published_branch_content_and_approved_photos(): void
+    {
+        $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);
+        $other = School::factory()->create();
+        $this->seed(MehriaSiteThemeSeeder::class);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $photo = DB::table('school_media')->insertGetId([
+            'school_id' => $branch->id, 'kind' => 'photo', 'is_approved' => true, 'path' => 'listing-media/Hero.webp',
+            'alt_text' => 'Approved hero photo',
+        ]);
+        $foreign = DB::table('school_media')->insertGetId([
+            'school_id' => $other->id, 'kind' => 'photo', 'is_approved' => true, 'path' => 'listing-media/Foreign.webp',
+            'alt_text' => 'Foreign photo',
+        ]);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $branch->id, 'site_theme_id' => DB::table('site_themes')->where('slug', 'mehria-quality')->value('id'),
+            'subdomain' => 'reusable-example', 'site_enabled' => true, 'primary_color' => '#14325A',
+            'homepage_sections' => json_encode(['use_reusable_layout' => true, 'hero_headline' => 'Our <em>own</em> school',
+                'hero_image_id' => $photo, 'gallery_image_ids' => [$foreign], 'hidden_sections' => ['facilities']]),
+        ]);
+        foreach (['home' => true, 'academics' => true, 'admissions' => false, 'facilities' => true] as $slug => $published) {
+            DB::table('school_pages')->insert([
+                'school_id' => $branch->id, 'slug' => $slug, 'title' => ucfirst($slug), 'is_published' => $published,
+                'show_in_menu' => true, 'content' => json_encode([['type' => 'paragraph', 'text' => 'Branch '.$slug.' content']]),
+            ]);
+        }
+
+        $this->get('https://reusable-example.taleemfinder.pk/')->assertOk()
+            ->assertSee('Our <em>own</em> school')->assertDontSee('<em>own</em>', false)
+            ->assertSee('#14325A')->assertSee('Approved hero photo')->assertSee('Branch academics content')
+            ->assertDontSee('Foreign photo')->assertDontSee('Branch admissions content')->assertDontSee('Branch facilities content')
+            ->assertDontSee('Mehria Quality');
+    }
+
     public function test_mehria_hostname_serves_the_reference_for_the_enabled_branch(): void
     {
         $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);

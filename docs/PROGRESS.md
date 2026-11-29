@@ -238,3 +238,11 @@ The IFS theme uses the supplied responsive homepage for the Islamic Foundation S
 ## R19 · Mehria Quality website
 
 The reference-based homepage is ready for review. After deploying merged main, run `php artisan db:seed --class=MehriaSiteThemeSeeder --force` in the PHP container. In Schoolhouse, use the verified, published Mehria branch, enable its Website module, publish a School Pages record with slug `home`, and select **Mehria Quality** in School Setting with subdomain `mehria-quality` and Enable site checked. Verify the origin with the new Host header before adding the exact public hostname to the existing Cloudflare Tunnel, using the same origin service as IFS.
+
+## R20 · Reusable school homepages
+
+The first stage adds an opt-in homepage for IFS and Mehria themes on any eligible branch. In **School Setting → Homepage sections (JSON)** an authorized administrator can set `use_reusable_layout` to `true`. Publish the `home` record for the hero introduction and publish records with slugs `about`, `academics`, `admissions`, `facilities`, `gallery`, and `contact` for the sections that should appear.
+
+Set `hero_headline` for the main heading, `hero_image_id` and `about_image_id` for individual photo slots, and `gallery_image_ids` to a list of up to 12 approved School Media IDs in display order. `hidden_sections` accepts section slugs. `statistics` accepts up to four objects with a `label` and a `value`. Set Primary color and Secondary color in the same form to customize the palette.
+
+Existing reference homepages retain their current presentation unless a branch opts in. The dedicated editor, image picker, draft preview and transfer of the existing reference content are pending.

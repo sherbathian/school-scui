@@ -1,5 +1,6 @@
 @php
-    $isIfs = ($site->theme_slug ?? null) === 'ifs';
+    $reusable = $reusable ?? false;
+    $isIfs = ! $reusable && ($site->theme_slug ?? null) === 'ifs';
     $appearance = \App\Services\SchoolPageDocument::appearance($site);
     $pageUrl = fn (string $slug = 'home') => isset($siteSubdomain)
         ? route('school-site.host', ['subdomain' => $siteSubdomain, 'page' => $slug === 'home' ? null : $slug], absolute: false)
@@ -31,12 +32,16 @@
         h2 { line-height: 1.25; }
         footer { border-top: 1px solid #dce6e1; padding-block: 1.25rem; overflow-wrap: anywhere; }
     </style>
-    @if($isIfs)
+    @if($reusable)
+        @include('school-pages.reusable-styles')
+    @elseif($isIfs)
         @include('school-pages.ifs-styles')
     @endif
 </head>
 <body @class(['ifs' => $isIfs])>
-@if($isIfs)
+@if($reusable)
+    @include('school-pages.reusable-homepage')
+@elseif($isIfs)
     @include('school-pages.ifs')
 @else
 <header>

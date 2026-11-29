@@ -5,7 +5,14 @@
     $hero = $photos->first();
     $mediaUrl = fn ($photo) => (isset($siteSubdomain) ? 'https://taleemfinder.pk' : '')
         . route('directory.media', [$branch->slug, $photo->id], absolute: false);
-    $quickLinks = $navigation->whereIn('slug', ['about', 'academics', 'admissions', 'gallery', 'activities']);
+    $sections = $sections ?? collect();
+    $contact = $sections->get('contact');
+    $homepage = json_decode($site->homepage_sections ?? 'null', true);
+    $stats = collect(is_array($homepage['statistics'] ?? null) ? $homepage['statistics'] : [])
+        ->filter(fn ($stat) => is_string($stat['value'] ?? null) && is_string($stat['label'] ?? null)
+            && trim($stat['value']) !== '' && trim($stat['label']) !== '')
+        ->take(4);
+    $sectionOrder = ['about', 'academics', 'admissions', 'facilities', 'gallery', 'contact'];
 @endphp
 <a class="ifs-skip" href="#school-content">Skip to content</a>
 <header class="ifs-header">
@@ -17,9 +24,12 @@
         @if($navigation->isNotEmpty())
             <nav aria-label="School pages">
                 @foreach($navigation as $item)
-                    <a href="{{ $pageUrl($item->slug) }}" @if($item->slug === $page->slug) aria-current="page" @endif>{{ $item->title }}</a>
+                    <a href="{{ $home && $sections->has($item->slug) ? '#'.$item->slug : $pageUrl($item->slug) }}" @if($item->slug === $page->slug) aria-current="page" @endif>{{ $item->title }}</a>
                 @endforeach
             </nav>
+        @endif
+        @if($admissions)
+            <a class="ifs-button ifs-header-action" href="{{ $home && $sections->has('admissions') ? '#admissions' : $pageUrl('admissions') }}">Apply now</a>
         @endif
     </div>
 </header>
@@ -28,11 +38,11 @@
         <section class="ifs-hero">
             <div class="wrap ifs-hero-grid">
                 <div>
-                    <p class="ifs-kicker">Welcome to</p>
-                    <h1>{{ $branch->name }}</h1>
+                    <p class="ifs-kicker">{{ $branch->name }}</p>
+                    <h1>Nurturing minds with modern knowledge and Islamic values</h1>
                     <div class="ifs-actions">
-                        @if($admissions)<a class="ifs-button" href="{{ $pageUrl($admissions->slug) }}">Admissions <span aria-hidden="true">↗</span></a>@endif
-                        <a class="ifs-secondary" href="#school-introduction">Explore our school <span aria-hidden="true">↓</span></a>
+                        @if($admissions)<a class="ifs-button" href="{{ $pageUrl($admissions->slug) }}">Apply now <span aria-hidden="true">↗</span></a>@endif
+                        @if($contact)<a class="ifs-secondary" href="#contact">Contact us</a>@endif
                     </div>
                 </div>
                 @if($hero)
@@ -49,16 +59,37 @@
                 @endif
             </div>
         </section>
-        @if($quickLinks->isNotEmpty())
-            <div class="wrap ifs-quick-links">
-                @foreach($quickLinks as $item)
-                    <a class="ifs-card" href="{{ $pageUrl($item->slug) }}">{{ $item->title }} <span aria-hidden="true">↗</span></a>
+        @if($stats->isNotEmpty())
+            <dl class="wrap ifs-stats" aria-label="School statistics">
+                @foreach($stats as $stat)
+                    <div><dt>{{ $stat['label'] }}</dt><dd>{{ $stat['value'] }}</dd></div>
                 @endforeach
-            </div>
+            </dl>
         @endif
-        <article id="school-introduction" class="wrap ifs-copy">
-            @include('school-pages.content')
-        </article>
+        @if($document ?? $blocks)
+            <article class="wrap ifs-copy">
+                @include('school-pages.content')
+            </article>
+        @endif
+        @foreach($sectionOrder as $slug)
+            @continue(! $sections->has($slug))
+            @php
+                $section = $sections->get($slug);
+                $content = json_decode($section->content ?? 'null', true);
+                $sectionBlocks = $content['blocks'] ?? $content ?? [];
+            @endphp
+            <section id="{{ $slug }}" class="ifs-section">
+                <div class="wrap ifs-section-grid">
+                    <div>
+                        <h2>{{ $section->title }}</h2>
+                        <a href="{{ $pageUrl($slug) }}">View {{ strtolower($section->title) }} <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="ifs-section-content">
+                        @include('school-pages.content', ['document' => $content['document'] ?? null, 'blocks' => is_array($sectionBlocks) ? $sectionBlocks : []])
+                    </div>
+                </div>
+            </section>
+        @endforeach
         @if($photos->count() > 1)
             <section class="wrap ifs-gallery">
                 <h2>Campus life</h2>
@@ -72,7 +103,7 @@
                 </div>
             </section>
         @endif
-        @if($admissions)
+        @if($admissions && ! $sections->has('admissions'))
             <section class="wrap ifs-admissions">
                 <h2>Planning your next school year?</h2>
                 <a class="ifs-button" href="{{ $pageUrl($admissions->slug) }}">View admissions information <span aria-hidden="true">↗</span></a>

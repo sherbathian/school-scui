@@ -59,6 +59,7 @@ class PublicSchoolSiteTest extends TestCase
         $theme = DB::table('site_themes')->where('slug', 'ifs')->sole();
         DB::table('school_site_settings')->insert([
             'school_id' => $branch->id, 'site_theme_id' => $theme->id, 'site_enabled' => true, 'subdomain' => 'synthetic-ifs',
+            'homepage_sections' => json_encode(['statistics' => [['label' => 'Synthetic statistic', 'value' => '<b>15</b>']]]),
         ]);
 
         foreach (['home' => true, 'admissions' => true, 'gallery' => false] as $slug => $published) {
@@ -79,6 +80,8 @@ class PublicSchoolSiteTest extends TestCase
         $this->get($host.'/')->assertOk()
             ->assertSee('class="ifs-hero"', false)
             ->assertSee('href="/admissions"', false)
+            ->assertSee('href="#admissions"', false)->assertSee('id="admissions"', false)
+            ->assertSee('Synthetic statistic')->assertSee('<b>15</b>')->assertDontSee('<b>15</b>', false)
             ->assertDontSee('href="/gallery"', false)
             ->assertSee('ApprovedCampus')->assertSee('ApprovedClassroom')->assertDontSee('PrivateCampus');
         $this->get($host.'/admissions')->assertOk()

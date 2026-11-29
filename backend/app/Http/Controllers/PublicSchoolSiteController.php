@@ -38,13 +38,18 @@ class PublicSchoolSiteController extends Controller
             ->where('settings.school_id', $branch->id)->where('settings.site_enabled', true)
             ->where('theme.is_active', true)
             ->when($subdomain !== null, fn ($query) => $query->where('settings.subdomain', $subdomain))
-            ->firstOrFail(['settings.footer_text', 'settings.primary_color', 'settings.secondary_color', 'settings.font_family', 'theme.slug as theme_slug']);
+            ->firstOrFail(['settings.footer_text', 'settings.primary_color', 'settings.secondary_color', 'settings.font_family', 'settings.homepage_sections', 'theme.slug as theme_slug']);
         $pages = DB::table('school_pages')->where('school_id', $branch->id)->where('is_published', true);
         $current = (clone $pages)->where('slug', $page)->firstOrFail();
-        $navigation = $pages->where('show_in_menu', true)->orderBy('sort_order')->orderBy('id')->get(['title', 'slug']);
+        $navigation = (clone $pages)->where('show_in_menu', true)->orderBy('sort_order')->orderBy('id')->get(['title', 'slug']);
 
         $content = json_decode($current->content ?? 'null', true);
         $blocks = is_array($content) ? ($content['blocks'] ?? $content) : [];
+
+        $sections = $site->theme_slug === 'ifs' && $page === 'home'
+            ? (clone $pages)->whereIn('slug', ['about', 'academics', 'admissions', 'facilities', 'gallery', 'contact'])
+                ->get(['slug', 'title', 'content'])->keyBy('slug')
+            : collect();
 
         $photos = $site->theme_slug === 'ifs' && $page === 'home'
             ? DB::table('school_media')->where('school_id', $branch->id)->where('kind', 'photo')
@@ -56,7 +61,7 @@ class PublicSchoolSiteController extends Controller
 
         return view('directory.school-site', [
             'branch' => $branch, 'site' => $site, 'page' => $current, 'siteSubdomain' => $subdomain,
-            'navigation' => $navigation, 'photos' => $photos, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
+            'navigation' => $navigation, 'photos' => $photos, 'sections' => $sections, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
         ]);
     }
 }

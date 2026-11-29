@@ -63,3 +63,5 @@ The Bhara Kahu IFS homepage follows the user-approved reference content and full
 Mehria Quality uses the supplied reference layout with precompiled local CSS, program tabs, campus filters, gallery, FAQs and WhatsApp draft actions. The public route retains the existing school eligibility checks. Approved branch photos and reviews supply the public media and parent voices. Unconfirmed example numbers and testimonial draft text are omitted.
 
 Reusable homepages opt in per branch through School Setting. Section copy comes from published branch pages and selected media must be approved uploads belonging to that branch. The existing IFS and Mehria reference homepages remain the default for those schools during the transition.
+
+Other branches selecting IFS receive the IFS presentation automatically, using branch content and branding. The name replaces the default Home title in the hero. An explicit hero headline in School Setting still takes precedence.

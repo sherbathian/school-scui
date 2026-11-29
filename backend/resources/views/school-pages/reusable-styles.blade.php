@@ -26,3 +26,34 @@
     .school-home-footer { border-top: .25rem solid var(--school-brand); }
     @media (max-width: 42rem) { .school-home-grid { grid-template-columns: 1fr; } }
 </style>
+<style>
+    .ifs-branch-home { font-family: Inter, system-ui, sans-serif; }
+    .ifs-branch-home .wrap { width: min(76rem, calc(100% - 2.5rem)); }
+    .ifs-branch-home .masthead { min-height: 5rem; align-items: center; }
+    .ifs-branch-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: #194e3d; font-family: Poppins, system-ui, sans-serif; }
+    .school-home-badge { display: inline-grid; place-items: center; min-width: 2.75rem; padding: .3rem; height: 2.75rem; border-radius: .75rem; background: #194e3d; color: white; font-size: .85rem; }
+    .ifs-branch-home nav a { color: #243344; text-decoration: none; }
+    .ifs-branch-home nav a:hover, .ifs-branch-home nav [aria-current] { text-decoration: underline; }
+    .ifs-branch-home .school-home-hero {
+        padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 8vw, 7rem);
+        color: white; background-color: color-mix(in srgb, var(--school-brand) 70%, #102a24); border: 0;
+    }
+    .ifs-branch-home .school-home-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 5rem); }
+    .ifs-branch-home .school-home-hero h1 { color: white; font: 800 clamp(2.4rem, 5vw, 3.75rem)/1 Poppins, system-ui, sans-serif; }
+    .ifs-branch-home .school-home-hero .school-home-intro { margin-top: 1.5rem; color: #e6f1eb; font-size: 1.125rem; }
+    .ifs-branch-home .school-home-hero .school-home-intro p { margin: 0 0 1rem; }
+    .ifs-branch-home .school-home-hero .school-home-intro a { color: white; text-decoration: underline; }
+    .ifs-branch-home .school-home-action { background: var(--school-accent); border-color: transparent; }
+    .ifs-branch-home .school-home-contact { background: #ffffff20; color: white; border-color: #ffffff70; }
+    .school-home-kicker { color: #ffd58f; font-weight: 700; margin-bottom: 1rem; }
+    .ifs-branch-home .school-home-hero-media { aspect-ratio: 4/3; border-radius: 1.5rem; border: 4px solid #ffffff24; outline: 1px solid #f59e0b9c; outline-offset: .45rem; }
+    .school-home-placeholder { display: grid; place-items: center; background: #2c7556; color: #fff; font: 700 clamp(2rem, 6vw, 4rem) Poppins, system-ui, sans-serif; }
+    .ifs-branch-home .school-home-stats { position: relative; margin-top: -1.75rem; background: #fff; border-radius: 1.25rem; box-shadow: 0 .6rem 1.8rem #15382c15; }
+    .ifs-branch-home .school-home-section h2 { font: 750 clamp(1.8rem, 4vw, 2.5rem)/1.15 Poppins, system-ui, sans-serif; margin-bottom: 1rem; }
+    .ifs-branch-home .school-home-section p { margin-bottom: 1rem; }
+    .ifs-branch-home .school-home-footer { background: #0c2c24; color: white; }
+    @media (max-width: 60rem) {
+        .ifs-branch-home .school-home-grid { grid-template-columns: 1fr; }
+        .ifs-branch-home .school-home-hero-media { max-width: 34rem; margin-inline: auto; }
+    }
+</style>

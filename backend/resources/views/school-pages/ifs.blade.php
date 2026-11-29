@@ -1,4 +1,6 @@
 @php
+    $initials = collect(preg_split('/\s+/', trim($branch->name)))->take(3)
+        ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
     $home = $page->slug === 'home';
     $admissions = $navigation->firstWhere('slug', 'admissions');
     $photos = $photos ?? collect();
@@ -18,7 +20,7 @@
 <header class="ifs-header">
     <div class="wrap masthead">
         <a class="ifs-brand" href="{{ $pageUrl() }}">
-            <span class="ifs-monogram" aria-hidden="true">IFS</span>
+            <span class="ifs-monogram" aria-hidden="true">{{ $initials }}</span>
             <span>{{ $branch->name }}</span>
         </a>
         @if($navigation->isNotEmpty())
@@ -39,7 +41,7 @@
             <div class="wrap ifs-hero-grid">
                 <div>
                     <p class="ifs-kicker">{{ $branch->name }}</p>
-                    <h1>Nurturing minds with modern knowledge and Islamic values</h1>
+                    <h1>{{ $branch->name }}</h1>
                     <div class="ifs-actions">
                         @if($admissions)<a class="ifs-button" href="{{ $pageUrl($admissions->slug) }}">Apply now <span aria-hidden="true">↗</span></a>@endif
                         @if($contact)<a class="ifs-secondary" href="#contact">Contact us</a>@endif
@@ -55,7 +57,7 @@
                         <figcaption>Illustrative preview image</figcaption>
                     </figure>
                 @else
-                    <div class="ifs-hero-mark" aria-hidden="true"><span>IFS</span></div>
+                    <div class="ifs-hero-mark" aria-hidden="true"><span>{{ $initials }}</span></div>
                 @endif
             </div>
         </section>

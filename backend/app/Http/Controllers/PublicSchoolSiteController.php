@@ -49,14 +49,15 @@ class PublicSchoolSiteController extends Controller
 
         $homepage = json_decode($site->homepage_sections ?? 'null', true);
         $homepage = is_array($homepage) ? $homepage : [];
-        $reusable = $page === 'home' && SchoolHomepage::enabled($homepage)
-            && in_array($site->theme_slug, ['ifs', 'mehria-quality'], true);
+        $customHomepage = SchoolHomepage::enabled($homepage);
+        $isIfsHome = $site->theme_slug === 'ifs' && $page === 'home';
+        $isIfsReference = $isIfsHome && ! $customHomepage && $branch->slug === 'islamic-foundation-school';
+        $reusable = ($isIfsHome && ! $isIfsReference)
+            || ($page === 'home' && $customHomepage && $site->theme_slug === 'mehria-quality');
         $sections = $reusable || ($site->theme_slug === 'ifs' && $page === 'home')
             ? (clone $pages)->whereIn('slug', SchoolHomepage::SECTIONS)
                 ->get(['slug', 'title', 'content'])->keyBy('slug')
             : collect();
-
-        $isIfsReference = ! $reusable && $site->theme_slug === 'ifs' && $page === 'home' && $branch->slug === 'islamic-foundation-school';
 
         $isMehria = ! $reusable && $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
 
@@ -69,11 +70,11 @@ class PublicSchoolSiteController extends Controller
         $photos = $reusable || $isMehria || ($site->theme_slug === 'ifs' && $page === 'home')
             ? DB::table('school_media')->where('school_id', $branch->id)->where('kind', 'photo')
                 ->where('is_approved', true)->whereNotNull('path')
-                ->when($reusable, fn ($query) => $query->whereIn('id', $selectedPhotos))
+                ->when($reusable && $customHomepage, fn ($query) => $query->whereIn('id', $selectedPhotos))
                 ->orderBy('sort_order')->orderBy('id')
                 ->get(['id', 'path', 'caption', 'alt_text'])
                 ->filter(fn ($photo) => preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpe?g|png|webp)\z~', $photo->path))
-                ->when(! $reusable, fn ($photos) => $photos->take($isMehria ? 17 : ($isIfsReference ? 8 : 4)))->values()
+                ->when(! $reusable || ! $customHomepage, fn ($photos) => $photos->take($isMehria ? 17 : 8))->values()
             : collect();
 
         if ($isMehria) {

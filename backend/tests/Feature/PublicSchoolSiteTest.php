@@ -150,6 +150,7 @@ class PublicSchoolSiteTest extends TestCase
             DB::table('school_pages')->insert([
                 'school_id' => $branch->id, 'title' => ucfirst($slug), 'slug' => $slug,
                 'show_in_menu' => true, 'is_published' => $published,
+                'content' => json_encode([['type' => 'paragraph', 'text' => 'Branch-owned '.$slug.' copy']]),
             ]);
         }
 
@@ -162,7 +163,9 @@ class PublicSchoolSiteTest extends TestCase
 
         $host = 'https://synthetic-ifs.taleemfinder.pk';
         $this->get($host.'/')->assertOk()
-            ->assertSee('class="ifs-hero"', false)
+            ->assertSee('ifs-reference.css')->assertSee('islamic-pattern')
+            ->assertSee($branch->name)->assertDontSee('Nurturing minds with modern knowledge and Islamic values')
+            ->assertSee('Branch-owned home copy')->assertSee('Branch-owned admissions copy')->assertDontSee('Branch-owned gallery copy')
             ->assertSee('href="/admissions"', false)
             ->assertSee('href="#admissions"', false)->assertSee('id="admissions"', false)
             ->assertSee('Synthetic statistic')->assertSee('<b>15</b>')->assertDontSee('<b>15</b>', false)

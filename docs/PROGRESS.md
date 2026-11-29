@@ -246,3 +246,7 @@ The first stage adds an opt-in homepage for IFS and Mehria themes on any eligibl
 Set `hero_headline` for the main heading, `hero_image_id` and `about_image_id` for individual photo slots, and `gallery_image_ids` to a list of up to 12 approved School Media IDs in display order. `hidden_sections` accepts section slugs. `statistics` accepts up to four objects with a `label` and a `value`. Set Primary color and Secondary color in the same form to customize the palette.
 
 Existing reference homepages retain their current presentation unless a branch opts in. The dedicated editor, image picker, draft preview and transfer of the existing reference content are pending.
+
+## R21 · IFS layout for other schools
+
+Selecting **IFS** for another school renders the responsive green and amber IFS presentation with branch-specific content. The published Home page supplies the headline (Title) and introduction (Page content). Branch pages supply the linked homepage sections. Approved uploads populate the photo slots in order unless explicit slots are configured. The current IFS reference homepage keeps its existing copy.

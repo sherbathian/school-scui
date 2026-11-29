@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\School;
 use App\Services\BranchModules;
+use App\Services\SchoolHomepage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -46,21 +47,33 @@ class PublicSchoolSiteController extends Controller
         $content = json_decode($current->content ?? 'null', true);
         $blocks = is_array($content) ? ($content['blocks'] ?? $content) : [];
 
-        $sections = $site->theme_slug === 'ifs' && $page === 'home'
-            ? (clone $pages)->whereIn('slug', ['about', 'academics', 'admissions', 'facilities', 'gallery', 'contact'])
+        $homepage = json_decode($site->homepage_sections ?? 'null', true);
+        $homepage = is_array($homepage) ? $homepage : [];
+        $reusable = $page === 'home' && SchoolHomepage::enabled($homepage)
+            && in_array($site->theme_slug, ['ifs', 'mehria-quality'], true);
+        $sections = $reusable || ($site->theme_slug === 'ifs' && $page === 'home')
+            ? (clone $pages)->whereIn('slug', SchoolHomepage::SECTIONS)
                 ->get(['slug', 'title', 'content'])->keyBy('slug')
             : collect();
 
-        $isIfsReference = $site->theme_slug === 'ifs' && $page === 'home' && $branch->slug === 'islamic-foundation-school';
+        $isIfsReference = ! $reusable && $site->theme_slug === 'ifs' && $page === 'home' && $branch->slug === 'islamic-foundation-school';
 
-        $isMehria = $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
+        $isMehria = ! $reusable && $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
 
-        $photos = $isMehria || ($site->theme_slug === 'ifs' && $page === 'home')
+        $selectedPhotos = $reusable ? array_filter([
+            $homepage['hero_image_id'] ?? null,
+            $homepage['about_image_id'] ?? null,
+            ...array_values((array) ($homepage['gallery_image_ids'] ?? [])),
+        ], fn ($id) => is_int($id) || (is_string($id) && ctype_digit($id))) : [];
+
+        $photos = $reusable || $isMehria || ($site->theme_slug === 'ifs' && $page === 'home')
             ? DB::table('school_media')->where('school_id', $branch->id)->where('kind', 'photo')
-                ->where('is_approved', true)->whereNotNull('path')->orderBy('sort_order')->orderBy('id')
+                ->where('is_approved', true)->whereNotNull('path')
+                ->when($reusable, fn ($query) => $query->whereIn('id', $selectedPhotos))
+                ->orderBy('sort_order')->orderBy('id')
                 ->get(['id', 'path', 'caption', 'alt_text'])
                 ->filter(fn ($photo) => preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpe?g|png|webp)\z~', $photo->path))
-                ->take($isMehria ? 17 : ($isIfsReference ? 8 : 4))->values()
+                ->when(! $reusable, fn ($photos) => $photos->take($isMehria ? 17 : ($isIfsReference ? 8 : 4)))->values()
             : collect();
 
         if ($isMehria) {
@@ -81,7 +94,7 @@ class PublicSchoolSiteController extends Controller
 
         return view('directory.school-site', [
             'branch' => $branch, 'site' => $site, 'page' => $current, 'siteSubdomain' => $subdomain,
-            'navigation' => $navigation, 'photos' => $photos, 'sections' => $sections, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
+            'reusable' => $reusable, 'homepage' => $homepage, 'navigation' => $navigation, 'photos' => $photos, 'sections' => $sections, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
         ]);
     }
 }

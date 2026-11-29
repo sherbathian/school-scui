@@ -250,3 +250,7 @@ Existing reference homepages retain their current presentation unless a branch o
 ## R21 · IFS layout for other schools
 
 Selecting **IFS** for another school renders the responsive green and amber IFS presentation with branch-specific content. The published Home page supplies the headline (Title) and introduction (Page content). Branch pages supply the linked homepage sections. Approved uploads populate the photo slots in order unless explicit slots are configured. The current IFS reference homepage keeps its existing copy.
+
+## R22 · EFA school theme
+
+After deploying merged main, register the theme with `php artisan db:seed --class=EfaSiteThemeSeeder --force`. On the verified and published EFA Stadium Road Campus branch, enable Website, publish the `home` page, select **EFA** in School Setting and enter the subdomain `efa`. Use School Pages for About, Academics, Admissions, Facilities, Gallery, News and Contact. Verify the response for the EFA Host header before connecting `efa.taleemfinder.pk` to the existing public school tunnel.

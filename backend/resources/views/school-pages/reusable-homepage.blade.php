@@ -1,4 +1,5 @@
 @php
+    $showBrandPanel = $ifsHomepage || $efaHomepage;
     $visible = collect(\App\Services\SchoolHomepage::SECTIONS)->diff(array_filter((array) ($homepage['hidden_sections'] ?? []), 'is_string'));
     $visiblePages = $visible->map(fn ($slug) => $sections->get($slug))->filter()->keyBy('slug');
     $photoById = $photos->keyBy('id');
@@ -25,7 +26,7 @@
 <header>
     <div class="wrap masthead">
         <a class="brand" href="{{ $pageUrl() }}">
-            @if($ifsHomepage)<span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>@endif
+            @if($showBrandPanel)<span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>@endif
             {{ $branch->name }}
         </a>
         <nav aria-label="Homepage sections">
@@ -36,16 +37,16 @@
                 @endif
             @endforeach
         </nav>
-        @if($ifsHomepage && $visiblePages->has('admissions'))
+        @if($showBrandPanel && $visiblePages->has('admissions'))
             <a class="school-home-action" href="#admissions">Apply Now</a>
         @endif
     </div>
 </header>
 <main id="main-content" class="school-home">
     <section id="home" @class(['school-home-hero', 'islamic-pattern' => $ifsHomepage])>
-        <div @class(['wrap', 'school-home-grid' => $hero || $ifsHomepage])>
+        <div @class(['wrap', 'school-home-grid' => $hero || $showBrandPanel])>
             <div>
-                @if($ifsHomepage && $headline !== $branch->name)
+                @if($showBrandPanel && $headline !== $branch->name)
                     <p class="school-home-kicker">{{ $branch->name }}</p>
                 @endif
                 <h1>{{ $headline }}</h1>
@@ -59,17 +60,19 @@
             </div>
             @if($hero)
                 <img class="school-home-hero-media" src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">
-            @elseif($ifsHomepage)
+            @elseif($showBrandPanel)
                 <div class="school-home-hero-media school-home-placeholder" aria-hidden="true">{{ $initials }}</div>
             @endif
         </div>
     </section>
     @if($stats->isNotEmpty())
+        <section class="school-home-highlights">
         <dl class="wrap school-home-stats" aria-label="School statistics">
             @foreach($stats as $stat)
                 <div><dt>{{ $stat['label'] }}</dt><dd>{{ $stat['value'] }}</dd></div>
             @endforeach
         </dl>
+        </section>
     @endif
     @foreach($visible as $slug)
         @php

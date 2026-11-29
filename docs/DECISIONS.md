@@ -65,3 +65,5 @@ Mehria Quality uses the supplied reference layout with precompiled local CSS, pr
 Reusable homepages opt in per branch through School Setting. Section copy comes from published branch pages and selected media must be approved uploads belonging to that branch. The existing IFS and Mehria reference homepages remain the default for those schools during the transition.
 
 Other branches selecting IFS receive the IFS presentation automatically, using branch content and branding. The name replaces the default Home title in the hero. An explicit hero headline in School Setting still takes precedence.
+
+EFA is registered as a reusable school theme with a navy and red palette, a split hero, and a branch-specific news section. Branch pages and approved media provide the content. The supplied example school figures, names, dates and unconfigured inquiry form are not seeded.

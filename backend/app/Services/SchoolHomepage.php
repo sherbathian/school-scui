@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 final class SchoolHomepage
 {
-    public const SECTIONS = ['about', 'academics', 'admissions', 'facilities', 'gallery', 'contact'];
+    public const SECTIONS = ['about', 'academics', 'admissions', 'facilities', 'gallery', 'news', 'contact'];
 
     public static function enabled(array $settings): bool
     {
@@ -23,7 +23,7 @@ final class SchoolHomepage
             'homepage_sections.about_image_id' => ['nullable', 'integer', 'min:1'],
             'homepage_sections.gallery_image_ids' => ['nullable', 'array', 'max:12'],
             'homepage_sections.gallery_image_ids.*' => ['integer', 'min:1', 'distinct'],
-            'homepage_sections.hidden_sections' => ['nullable', 'array', 'max:6'],
+            'homepage_sections.hidden_sections' => ['nullable', 'array', 'max:'.count(self::SECTIONS)],
             'homepage_sections.hidden_sections.*' => [Rule::in(self::SECTIONS), 'distinct'],
             'homepage_sections.statistics' => ['nullable', 'array', 'max:4'],
             'homepage_sections.statistics.*.label' => ['required', 'string', 'max:80'],

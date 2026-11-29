@@ -38,7 +38,7 @@ class PublicSchoolSiteController extends Controller
             ->where('settings.school_id', $branch->id)->where('settings.site_enabled', true)
             ->where('theme.is_active', true)
             ->when($subdomain !== null, fn ($query) => $query->where('settings.subdomain', $subdomain))
-            ->firstOrFail(['settings.footer_text', 'settings.primary_color', 'settings.secondary_color', 'settings.font_family', 'settings.homepage_sections', 'theme.slug as theme_slug']);
+            ->firstOrFail(['settings.footer_text', 'settings.primary_color', 'settings.secondary_color', 'settings.font_family', 'settings.homepage_sections', 'settings.subdomain', 'theme.slug as theme_slug']);
         $pages = DB::table('school_pages')->where('school_id', $branch->id)->where('is_published', true);
         $current = (clone $pages)->where('slug', $page)->firstOrFail();
         $navigation = (clone $pages)->where('show_in_menu', true)->orderBy('sort_order')->orderBy('id')->get(['title', 'slug']);
@@ -53,13 +53,22 @@ class PublicSchoolSiteController extends Controller
 
         $isIfsReference = $site->theme_slug === 'ifs' && $page === 'home' && $branch->slug === 'islamic-foundation-school';
 
-        $photos = $site->theme_slug === 'ifs' && $page === 'home'
+        $isMehria = $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
+
+        $photos = $isMehria || ($site->theme_slug === 'ifs' && $page === 'home')
             ? DB::table('school_media')->where('school_id', $branch->id)->where('kind', 'photo')
                 ->where('is_approved', true)->whereNotNull('path')->orderBy('sort_order')->orderBy('id')
                 ->get(['id', 'path', 'caption', 'alt_text'])
                 ->filter(fn ($photo) => preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpe?g|png|webp)\z~', $photo->path))
-                ->take($isIfsReference ? 8 : 4)->values()
+                ->take($isMehria ? 17 : ($isIfsReference ? 8 : 4))->values()
             : collect();
+
+        if ($isMehria) {
+            $reviews = DB::table('reviews')->where('school_id', $branch->id)->where('status', 'approved')
+                ->latest()->limit(6)->get(['body']);
+
+            return view('school-pages.mehria-reference', compact('branch', 'photos', 'reviews') + ['siteSubdomain' => $subdomain]);
+        }
 
         if ($isIfsReference) {
             $testimonials = DB::table('reviews')->where('school_id', $branch->id)->where('status', 'approved')

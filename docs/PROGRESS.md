@@ -230,3 +230,7 @@ The workbook comparison matched 124 columns and 22 foreign keys across the 14 re
 ## R17 · IFS reference homepage
 
 The IFS homepage is arranged as one page with anchored sections populated from published School Pages. Direct page URLs are available. To show the optional statistics strip, enter approved values under **School Setting → Homepage sections (JSON)** using the shape `{"statistics":[{"value":"<verified figure>","label":"<label>"}]}`.
+
+## R18 · Full IFS reference homepage
+
+The IFS theme uses the supplied responsive homepage for the Islamic Foundation School branch. The branch keeps its published individual page URLs. For deployment, pull merged main and clear Laravel caches. The homepage CSS and JavaScript are checked in and require no asset build.

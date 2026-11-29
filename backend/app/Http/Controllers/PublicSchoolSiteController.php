@@ -51,13 +51,24 @@ class PublicSchoolSiteController extends Controller
                 ->get(['slug', 'title', 'content'])->keyBy('slug')
             : collect();
 
+        $isIfsReference = $site->theme_slug === 'ifs' && $page === 'home' && $branch->slug === 'islamic-foundation-school';
+
         $photos = $site->theme_slug === 'ifs' && $page === 'home'
             ? DB::table('school_media')->where('school_id', $branch->id)->where('kind', 'photo')
                 ->where('is_approved', true)->whereNotNull('path')->orderBy('sort_order')->orderBy('id')
                 ->get(['id', 'path', 'caption', 'alt_text'])
                 ->filter(fn ($photo) => preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpe?g|png|webp)\z~', $photo->path))
-                ->take(4)->values()
+                ->take($isIfsReference ? 8 : 4)->values()
             : collect();
+
+        if ($isIfsReference) {
+            $testimonials = DB::table('reviews')->where('school_id', $branch->id)->where('status', 'approved')
+                ->latest()->limit(6)->get(['body', 'relationship'])
+                ->map(fn ($review) => ['text' => $review->body, 'author' => 'School community review', 'role' => ucfirst($review->relationship ?? '')])
+                ->all();
+
+            return view('school-pages.ifs-reference', compact('branch', 'photos', 'testimonials') + ['siteSubdomain' => $subdomain]);
+        }
 
         return view('directory.school-site', [
             'branch' => $branch, 'site' => $site, 'page' => $current, 'siteSubdomain' => $subdomain,

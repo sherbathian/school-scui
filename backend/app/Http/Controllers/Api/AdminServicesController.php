@@ -169,9 +169,7 @@ class AdminServicesController extends AdminPlatformController
         }
         if ($resource === 'school-site-settings' && isset($data['homepage_sections'])) {
             $homepage = json_decode($data['homepage_sections'], true);
-            if (array_key_exists('use_reusable_layout', $homepage)) {
-                SchoolHomepage::validate($homepage);
-            }
+            SchoolHomepage::validate($homepage);
         }
         if ($resource === 'subscription-invoices') {
             if ($values['period_start'] > $values['period_end']) {

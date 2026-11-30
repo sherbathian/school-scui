@@ -153,6 +153,32 @@ class PublicSchoolSiteTest extends TestCase
             ->assertDontSee('To deliver disciplined, concept-driven education');
     }
 
+    public function test_school_settings_reject_invalid_homepage_editor_values(): void
+    {
+        $branch = School::factory()->create();
+        $this->seed(EfaSiteThemeSeeder::class);
+        $this->actingAs(User::factory()->create(['is_super_admin' => true, 'is_active' => true]), 'sanctum');
+        $settings = '/api/admin/services/school-site-settings';
+        $payload = [
+            'school_id' => $branch->id,
+            'site_theme_id' => DB::table('site_themes')->where('slug', 'efa')->value('id'),
+            'site_enabled' => false,
+        ];
+
+        $this->postJson($settings, $payload + [
+            'homepage_sections' => json_encode(['color_scheme' => 'unknown', 'vision' => ['invalid']]),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['homepage_sections.color_scheme', 'homepage_sections.vision']);
+
+        $homepage = ['color_scheme' => 'navy-red', 'vision' => 'A branch vision', 'future_setting' => ['keep' => true]];
+        $id = $this->postJson($settings, $payload + [
+            'homepage_sections' => json_encode($homepage),
+        ])->assertCreated()->json('data.id');
+        $savedHomepage = json_decode(DB::table('school_site_settings')->where('id', $id)->value('homepage_sections'), true);
+        ksort($homepage);
+        ksort($savedHomepage);
+        $this->assertSame($homepage, $savedHomepage);
+    }
+
     public function test_reference_layouts_apply_only_the_selecting_branch_palette(): void
     {
         DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);

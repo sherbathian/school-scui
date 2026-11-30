@@ -1,3 +1,4 @@
+import SchoolHomepageSettings from './SchoolHomepageSettings.jsx';
 import SchoolPageEditor from './SchoolPageEditor.jsx';
 import { adminPath } from '../../admin-path.js';
 import { csvBoolean, loadCsvPages } from './csv-records.js';
@@ -391,6 +392,9 @@ function RecordForm({ fields, editor, options, busy, save, close, upload, fixedB
                             <option value="">{required ? `Select ${label.toLowerCase()}` : 'None'}</option>
                             {items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                         </select></label>;
+                    }
+                    if (name === 'homepage_sections') {
+                        return <SchoolHomepageSettings key={name} name={name} value={value} />;
                     }
                     if (type === 'school-page-content') {
                         return <SchoolPageEditor key={name} name={name} content={value} disabled={busy} />;

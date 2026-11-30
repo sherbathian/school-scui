@@ -81,3 +81,5 @@ The shared branch homepage supports all three theme selections. Existing referen
 The reusable Mehria homepage uses a dedicated branded panel and adapts the collage to the approved photo count. Missing content remains optional.
 
 The reusable Mehria homepage shares the reference assets. Only interactions with corresponding branch markup are initialized.
+
+The School Setting editor updates homepage fields inside the existing JSON document, preserving unrelated keys and applying server validation.

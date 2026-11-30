@@ -4,7 +4,7 @@ namespace App\Services;
 
 final class SchoolThemePalette
 {
-    private const PRESETS = [
+    public const PRESETS = [
         'navy-red' => ['#0B1F3A', '#B91C1C', '#D97706'],
         'green-amber' => ['#174638', '#A64C00', '#E9A21A'],
         'blue-orange' => ['#2448A0', '#C2410C', '#0F766E'],

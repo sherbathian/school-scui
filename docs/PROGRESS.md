@@ -282,3 +282,7 @@ The reusable Mehria homepage uses a branded panel with no photos, a single image
 ## R28 · Mehria reference presentation on other branches
 
 The reusable Mehria layout loads the reference assets and uses its dark-mode and mobile-menu controls. Empty heroes retain the three-card arrangement using branded panels. Published branch pages and approved photos populate the homepage.
+
+## R29 · School theme editing
+
+School Setting exposes color presets and About, Vision and Mission fields with the existing JSON available for advanced edits. The server validates these fields on save.

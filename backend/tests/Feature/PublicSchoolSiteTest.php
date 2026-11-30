@@ -173,7 +173,10 @@ class PublicSchoolSiteTest extends TestCase
         $id = $this->postJson($settings, $payload + [
             'homepage_sections' => json_encode($homepage),
         ])->assertCreated()->json('data.id');
-        $this->assertSame($homepage, json_decode(DB::table('school_site_settings')->where('id', $id)->value('homepage_sections'), true));
+        $savedHomepage = json_decode(DB::table('school_site_settings')->where('id', $id)->value('homepage_sections'), true);
+        ksort($homepage);
+        ksort($savedHomepage);
+        $this->assertSame($homepage, $savedHomepage);
     }
 
     public function test_reference_layouts_apply_only_the_selecting_branch_palette(): void

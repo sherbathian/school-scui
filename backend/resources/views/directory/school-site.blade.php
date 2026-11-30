@@ -30,7 +30,7 @@
     @endif
     @if($mehriaHomepage)
         <link rel="stylesheet" href="/school-themes/mehria-reference.css">
-        <script src="/school-themes/mehria-reference.js" defer></script>
+        <script src="/school-themes/mehria-reference.js?v=2" defer></script>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;600;700&display=swap">
     @endif
     <style>

@@ -2,6 +2,9 @@
     $showBrandPanel = $ifsHomepage || $efaHomepage || $mehriaHomepage;
     $visible = collect(\App\Services\SchoolHomepage::SECTIONS)->diff(array_filter((array) ($homepage['hidden_sections'] ?? []), 'is_string'));
     $visiblePages = $visible->map(fn ($slug) => $sections->get($slug))->filter()->keyBy('slug');
+    $hasPrograms = $mehriaHomepage && $programPages->isNotEmpty();
+    $sectionLabel = fn ($slug) => $visiblePages->get($slug)?->title ?? ($slug === 'academics' && $hasPrograms ? 'Programs' : ucfirst($slug));
+
     $photoById = $photos->keyBy('id');
     $findPhoto = fn ($id) => is_int($id) || (is_string($id) && ctype_digit($id)) ? $photoById->get($id) : null;
     $explicitPhotos = \App\Services\SchoolHomepage::enabled($homepage);
@@ -20,6 +23,10 @@
     $aboutIntro = $copy('about_intro');
     $values = array_filter(['Our Vision' => $copy('vision'), 'Our Mission' => $copy('mission')], fn ($text) => $text !== '');
     $hasAbout = $aboutHeading !== '' || $aboutIntro !== '' || $values !== [];
+    $showSectionLink = fn ($slug) => $visiblePages->has($slug)
+        || ($slug === 'gallery' && $gallery->isNotEmpty())
+        || ($slug === 'about' && $hasAbout)
+        || ($slug === 'academics' && $hasPrograms);
     $photoUrl = fn ($photo) => (isset($siteSubdomain) ? 'https://taleemfinder.pk' : '')
         . route('directory.media', [$branch->slug, $photo->id], absolute: false);
     $stats = collect((array) ($homepage['statistics'] ?? []))
@@ -41,8 +48,8 @@
         <nav aria-label="Homepage sections" @class(['mehria-desktop-nav' => $mehriaHomepage])>
             <a href="#home" aria-current="page">Home</a>
             @foreach($visible as $slug)
-                @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()) || ($slug === 'about' && $hasAbout))
-                    <a href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? ucfirst($slug) }}</a>
+                @if($showSectionLink($slug))
+                    <a href="#{{ $slug }}">{{ $sectionLabel($slug) }}</a>
                 @endif
             @endforeach
         </nav>
@@ -66,8 +73,8 @@
         <nav id="mobile-menu" class="hidden wrap" aria-label="Mobile homepage sections">
             <a class="mobile-link" href="#home">Home</a>
             @foreach($visible as $slug)
-                @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()) || ($slug === 'about' && $hasAbout))
-                    <a class="mobile-link" href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? ucfirst($slug) }}</a>
+                @if($showSectionLink($slug))
+                    <a class="mobile-link" href="#{{ $slug }}">{{ $sectionLabel($slug) }}</a>
                 @endif
             @endforeach
         </nav>
@@ -126,10 +133,10 @@
             $sectionContent = json_decode($section?->content ?? 'null', true);
             $sectionBlocks = $sectionContent['blocks'] ?? $sectionContent ?? [];
         @endphp
-        @continue(! $section && ! $hasGallery && ! ($isAbout && $hasAbout))
+        @continue(! $showSectionLink($slug))
         <section id="{{ $slug }}" class="school-home-section">
             <div class="wrap">
-                <h2>{{ $isAbout && $aboutHeading !== '' ? $aboutHeading : ($section?->title ?? ucfirst($slug)) }}</h2>
+                <h2>{{ $isAbout && $aboutHeading !== '' ? $aboutHeading : $sectionLabel($slug) }}</h2>
                 @if($slug === 'about' && $about)
                     <img class="school-home-about" src="{{ $photoUrl($about) }}" alt="{{ $about->alt_text ?? '' }}" loading="lazy">
                 @endif
@@ -144,6 +151,9 @@
                             <article><h3>{{ $label }}</h3><p>{{ $text }}</p></article>
                         @endforeach
                     </div>
+                @endif
+                @if($slug === 'academics' && $hasPrograms)
+                    @include('school-pages.mehria-program-tabs')
                 @endif
                 @if($section)
                     <p><a href="{{ $pageUrl($slug) }}">View {{ $section->title }}</a></p>

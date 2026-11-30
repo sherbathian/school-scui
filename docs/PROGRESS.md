@@ -286,3 +286,7 @@ The reusable Mehria layout loads the reference assets and uses its dark-mode and
 ## R29 · School theme editing
 
 School Setting exposes color presets and About, Vision and Mission fields with the existing JSON available for advanced edits. The server validates these fields on save.
+
+## R30 · Reusable Mehria academic program tabs
+
+Publish one School Pages record per program with a slug beginning with `program-` (for example `program-primary`). Its title labels the tab and its content fills the panel. Set Sort order to control tab order. An optional published `academics` page introduces the section.

@@ -62,6 +62,11 @@ class PublicSchoolSiteController extends Controller
                 ->get(['slug', 'title', 'content'])->keyBy('slug')
             : collect();
 
+        $programPages = $reusable && $site->theme_slug === 'mehria-quality'
+            ? (clone $pages)->where('slug', 'like', 'program-%')
+                ->orderBy('sort_order')->orderBy('id')->get(['slug', 'title', 'content'])
+            : collect();
+
         $selectedPhotos = $reusable ? array_filter([
             $homepage['hero_image_id'] ?? null,
             $homepage['about_image_id'] ?? null,
@@ -105,7 +110,7 @@ class PublicSchoolSiteController extends Controller
 
         return view('directory.school-site', [
             'branch' => $branch, 'site' => $site, 'page' => $current, 'siteSubdomain' => $subdomain,
-            'reusable' => $reusable, 'homepage' => $homepage, 'navigation' => $navigation, 'photos' => $photos, 'sections' => $sections, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
+            'reusable' => $reusable, 'homepage' => $homepage, 'navigation' => $navigation, 'photos' => $photos, 'sections' => $sections, 'programPages' => $programPages, 'document' => $content['document'] ?? null, 'blocks' => is_array($blocks) ? $blocks : [],
         ]);
     }
 }

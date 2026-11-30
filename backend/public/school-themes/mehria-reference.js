@@ -44,8 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', () => toggleMobileMenu(true));
       });
 
-      if (document.body.classList.contains('mehria-school-home')) return;
-
       // -------------------------------------------------------------------
       // 4. INTERACTIVE PROGRAMS TABS
       // -------------------------------------------------------------------
@@ -58,11 +56,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
           programTabs.forEach(t => {
             t.setAttribute('aria-selected', 'false');
+            t.tabIndex = -1;
             t.classList.remove('bg-royal-600', 'text-white', 'shadow-lg', 'shadow-royal-600/25');
             t.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border', 'border-royal-100', 'dark:border-slate-700');
           });
 
           tab.setAttribute('aria-selected', 'true');
+          tab.tabIndex = 0;
           tab.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border', 'border-royal-100', 'dark:border-slate-700');
           tab.classList.add('bg-royal-600', 'text-white', 'shadow-lg', 'shadow-royal-600/25');
 
@@ -77,6 +77,25 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         });
       });
+
+      const tabs = Array.from(programTabs);
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('keydown', event => {
+          const targetIndex = {
+            ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+          }[event.key];
+
+          if (!Number.isInteger(targetIndex)) return;
+          event.preventDefault();
+          tabs[targetIndex].click();
+          tabs[targetIndex].focus();
+        });
+      });
+
+      if (document.body.classList.contains('mehria-school-home')) return;
 
       // -------------------------------------------------------------------
       // 5. CAMPUS LIFE CATEGORY FILTER

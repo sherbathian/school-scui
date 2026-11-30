@@ -248,6 +248,39 @@ class PublicSchoolSiteTest extends TestCase
             ->assertSee('Synthetic STEAM program');
     }
 
+    public function test_reusable_mehria_renders_only_published_branch_program_tabs(): void
+    {
+        $school = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);
+        $other = School::factory()->create();
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(MehriaSiteThemeSeeder::class);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $school->id, 'site_enabled' => true, 'subdomain' => 'program-example',
+            'site_theme_id' => DB::table('site_themes')->where('slug', 'mehria-quality')->value('id'),
+        ]);
+        foreach ([
+            [$school->id, 'home', 'Home', true, 0],
+            [$school->id, 'program-secondary', 'Secondary program', true, 2],
+            [$school->id, 'program-primary', 'Primary program', true, 1],
+            [$school->id, 'program-draft', 'Draft program', false, 0],
+            [$other->id, 'program-foreign', 'Foreign program', true, 0],
+        ] as [$id, $slug, $title, $published, $order]) {
+            DB::table('school_pages')->insert([
+                'school_id' => $id, 'slug' => $slug, 'title' => $title, 'is_published' => $published,
+                'sort_order' => $order,
+                'content' => json_encode([['type' => 'paragraph', 'text' => $title.' description']]),
+            ]);
+        }
+        $url = 'https://program-example.taleemfinder.pk/';
+        $this->get($url)->assertOk()->assertSee('href="#academics"', false)
+            ->assertSee('role="tablist"', false)->assertSee('aria-controls="panel-program-primary"', false)
+            ->assertSeeInOrder(['Primary program', 'Secondary program'])
+            ->assertSee('Primary program description')->assertSee('href="/program-primary"', false)
+            ->assertDontSee('Draft program')->assertDontSee('Foreign program');
+        $this->get($url.'program-primary')->assertOk()->assertSee('Primary program description');
+        $this->get($url.'program-draft')->assertNotFound();
+    }
+
     public function test_mehria_branch_hero_adapts_to_the_available_photos(): void
     {
         $branch = School::factory()->create([

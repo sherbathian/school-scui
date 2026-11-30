@@ -268,3 +268,9 @@ The campus image and About copy render as separate grid columns on desktop and s
 The three full reference homepages support an optional `color_scheme` key in School Setting → Homepage sections (JSON). Set it to `navy-red`, `green-amber`, or `blue-orange`. Keep the other keys in the record when editing. Remove the key to restore the theme default.
 
 Full layout assignment across schools, content migration, custom colors and preview are pending.
+
+## R26 · Editable EFA About content
+
+In School Setting → Homepage sections (JSON), add `about_heading`, `about_intro`, `vision`, or `mission` as plain text. Retain existing keys. Removing an override restores the reference copy.
+
+Any eligible branch selecting EFA, IFS, or Mehria now gets a branch-owned homepage. The Mehria variant adds the STEAM section and a collage of up to three approved photos. Published School Pages supply copy, and palette presets are independent of layout. The original sites continue to use their reference templates by default. The branch-owned variants share section markup, so the original reference components and content migration are pending.

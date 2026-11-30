@@ -1,4 +1,5 @@
 @php
+    $aboutCopy = fn (string $key) => is_string($homepage[$key] ?? null) ? trim($homepage[$key]) : '';
     $headline = $page->title;
     $statistics = collect((array) ($homepage['statistics'] ?? []))
         ->filter(fn ($stat) => is_string($stat['label'] ?? null) && is_string($stat['value'] ?? null))->take(4);
@@ -288,16 +289,20 @@
             <div>
               <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-amber-400">About Our Campus</span>
               <h2 class="font-serif text-3xl sm:text-4xl text-navy dark:text-white mt-2 gold-underline">
-                Building Character Alongside Academic Distinction
+                {{ $aboutCopy('about_heading') ?: 'Building Character Alongside Academic Distinction' }}
               </h2>
             </div>
 
-            <p class="text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
-              Located conveniently on <strong class="text-navy dark:text-white">Stadium Road, Rawalpindi</strong>, EFA School System provides a structured, nurturing environment where students are encouraged to think critically, uphold strong ethical principles, and strive for personal excellence.
-            </p>
-            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-              We believe true education balances rigorous classroom instruction with personal mentorship, clear communication with parents, and constructive co-curricular engagement.
-            </p>
+            @if ($aboutCopy('about_intro') !== '')
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed pt-2 whitespace-pre-line">{{ $aboutCopy('about_intro') }}</p>
+            @else
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+                Located conveniently on <strong class="text-navy dark:text-white">Stadium Road, Rawalpindi</strong>, EFA School System provides a structured, nurturing environment where students are encouraged to think critically, uphold strong ethical principles, and strive for personal excellence.
+              </p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                We believe true education balances rigorous classroom instruction with personal mentorship, clear communication with parents, and constructive co-curricular engagement.
+              </p>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
               <div class="p-6 rounded-2xl bg-surface-light dark:bg-navy border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-all">
@@ -309,7 +314,7 @@
                 </div>
                 <h3 class="font-serif text-xl text-navy dark:text-white mb-2">Our Vision</h3>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  To empower young learners in Rawalpindi with intellectual curiosity, moral integrity, and leadership readiness for a rapidly evolving world.
+                  {{ $aboutCopy('vision') ?: 'To empower young learners in Rawalpindi with intellectual curiosity, moral integrity, and leadership readiness for a rapidly evolving world.' }}
                 </p>
               </div>
 
@@ -321,7 +326,7 @@
                 </div>
                 <h3 class="font-serif text-xl text-navy dark:text-white mb-2">Our Mission</h3>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  To deliver disciplined, concept-driven education supported by caring educators, safe facilities, and an active home-school partnership.
+                  {{ $aboutCopy('mission') ?: 'To deliver disciplined, concept-driven education supported by caring educators, safe facilities, and an active home-school partnership.' }}
                 </p>
               </div>
             </div>

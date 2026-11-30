@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 final class SchoolHomepage
 {
-    public const SECTIONS = ['about', 'academics', 'admissions', 'facilities', 'gallery', 'news', 'contact'];
+    public const SECTIONS = ['about', 'academics', 'steam', 'admissions', 'facilities', 'gallery', 'news', 'contact'];
 
     public static function enabled(array $settings): bool
     {
@@ -18,6 +18,10 @@ final class SchoolHomepage
     {
         Validator::make(['homepage_sections' => $settings], [
             'homepage_sections.use_reusable_layout' => ['sometimes', 'boolean'],
+            'homepage_sections.about_heading' => ['nullable', 'string', 'max:180'],
+            'homepage_sections.about_intro' => ['nullable', 'string', 'max:2000'],
+            'homepage_sections.vision' => ['nullable', 'string', 'max:1000'],
+            'homepage_sections.mission' => ['nullable', 'string', 'max:1000'],
             'homepage_sections.hero_headline' => ['nullable', 'string', 'max:180'],
             'homepage_sections.hero_image_id' => ['nullable', 'integer', 'min:1'],
             'homepage_sections.about_image_id' => ['nullable', 'integer', 'min:1'],

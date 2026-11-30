@@ -1,5 +1,5 @@
 @php
-    $showBrandPanel = $ifsHomepage || $efaHomepage;
+    $showBrandPanel = $ifsHomepage || $efaHomepage || $mehriaHomepage;
     $visible = collect(\App\Services\SchoolHomepage::SECTIONS)->diff(array_filter((array) ($homepage['hidden_sections'] ?? []), 'is_string'));
     $visiblePages = $visible->map(fn ($slug) => $sections->get($slug))->filter()->keyBy('slug');
     $photoById = $photos->keyBy('id');
@@ -11,6 +11,15 @@
     if (! $explicitPhotos) {
         $gallery = $photos->slice($visiblePages->has('about') ? 2 : 1);
     }
+    $collage = collect([$hero])->filter();
+    if ($mehriaHomepage && ! $explicitPhotos) {
+        $collage = $photos->take(3);
+    }
+    $copy = fn ($key) => is_string($homepage[$key] ?? null) ? trim($homepage[$key]) : '';
+    $aboutHeading = $copy('about_heading');
+    $aboutIntro = $copy('about_intro');
+    $values = array_filter(['Our Vision' => $copy('vision'), 'Our Mission' => $copy('mission')], fn ($text) => $text !== '');
+    $hasAbout = $aboutHeading !== '' || $aboutIntro !== '' || $values !== [];
     $photoUrl = fn ($photo) => (isset($siteSubdomain) ? 'https://taleemfinder.pk' : '')
         . route('directory.media', [$branch->slug, $photo->id], absolute: false);
     $stats = collect((array) ($homepage['statistics'] ?? []))
@@ -32,8 +41,8 @@
         <nav aria-label="Homepage sections">
             <a href="#home" aria-current="page">Home</a>
             @foreach($visible as $slug)
-                @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()))
-                    <a href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? 'Gallery' }}</a>
+                @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()) || ($slug === 'about' && $hasAbout))
+                    <a href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? ucfirst($slug) }}</a>
                 @endif
             @endforeach
         </nav>
@@ -58,7 +67,14 @@
                     <a class="school-home-action school-home-contact" href="#contact">Contact</a>
                 @endif
             </div>
-            @if($hero)
+            @if($mehriaHomepage && $collage->isNotEmpty())
+                <div class="school-home-collage">
+                    @foreach($collage as $photo)
+                        <img src="{{ $photoUrl($photo) }}" alt="{{ $photo->alt_text ?? '' }}"
+                            @if($loop->first) fetchpriority="high" @endif>
+                    @endforeach
+                </div>
+            @elseif($hero)
                 <img class="school-home-hero-media" src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">
             @elseif($showBrandPanel)
                 <div class="school-home-hero-media school-home-placeholder" aria-hidden="true">{{ $initials }}</div>
@@ -77,18 +93,30 @@
     @foreach($visible as $slug)
         @php
             $section = $visiblePages->get($slug);
+            $isAbout = $slug === 'about';
             $hasGallery = $slug === 'gallery' && $gallery->isNotEmpty();
             $sectionContent = json_decode($section?->content ?? 'null', true);
             $sectionBlocks = $sectionContent['blocks'] ?? $sectionContent ?? [];
         @endphp
-        @continue(! $section && ! $hasGallery)
+        @continue(! $section && ! $hasGallery && ! ($isAbout && $hasAbout))
         <section id="{{ $slug }}" class="school-home-section">
             <div class="wrap">
-                <h2>{{ $section?->title ?? 'Gallery' }}</h2>
+                <h2>{{ $isAbout && $aboutHeading !== '' ? $aboutHeading : ($section?->title ?? ucfirst($slug)) }}</h2>
                 @if($slug === 'about' && $about)
                     <img class="school-home-about" src="{{ $photoUrl($about) }}" alt="{{ $about->alt_text ?? '' }}" loading="lazy">
                 @endif
-                @include('school-pages.content', ['document' => $sectionContent['document'] ?? null, 'blocks' => is_array($sectionBlocks) ? $sectionBlocks : []])
+                @if($isAbout && $aboutIntro !== '')
+                    <p class="school-home-about-intro">{{ $aboutIntro }}</p>
+                @else
+                    @include('school-pages.content', ['document' => $sectionContent['document'] ?? null, 'blocks' => is_array($sectionBlocks) ? $sectionBlocks : []])
+                @endif
+                @if($isAbout && $values !== [])
+                    <div class="school-home-values">
+                        @foreach($values as $label => $text)
+                            <article><h3>{{ $label }}</h3><p>{{ $text }}</p></article>
+                        @endforeach
+                    </div>
+                @endif
                 @if($section)
                     <p><a href="{{ $pageUrl($slug) }}">View {{ $section->title }}</a></p>
                 @endif

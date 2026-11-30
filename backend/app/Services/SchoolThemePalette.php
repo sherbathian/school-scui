@@ -35,13 +35,17 @@ final class SchoolThemePalette
         ],
     ];
 
+    public static function preset(mixed $scheme): array
+    {
+        return is_string($scheme) ? (self::PRESETS[$scheme] ?? []) : [];
+    }
+
     public static function variables(string $theme, mixed $scheme): array
     {
-        if (! is_string($scheme) || ! isset(self::PRESETS[$scheme], self::VARIABLES[$theme])) {
+        if (($colors = self::preset($scheme)) === [] || ! isset(self::VARIABLES[$theme])) {
             return [];
         }
 
-        $colors = self::PRESETS[$scheme];
         $variables = [];
         foreach (self::VARIABLES[$theme] as $name => $shade) {
             [$index, $percent] = $shade;

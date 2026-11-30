@@ -116,6 +116,43 @@ class PublicSchoolSiteTest extends TestCase
         ));
     }
 
+    public function test_efa_about_copy_can_be_overridden_with_plain_text(): void
+    {
+        $school = School::factory()->create([
+            'slug' => 'efa-school-system', 'verified_at' => now(), 'listing_status' => 'published',
+        ]);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(EfaSiteThemeSeeder::class);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $school->id,
+            'site_theme_id' => DB::table('site_themes')->where('slug', 'efa')->value('id'),
+            'site_enabled' => true, 'subdomain' => 'efa',
+            'homepage_sections' => json_encode([
+                'about_heading' => 'About our branch',
+                'about_intro' => 'Our branch introduction',
+                'vision' => 'Our vision for <em>all learners</em>',
+            ]),
+        ]);
+        DB::table('school_pages')->insert([
+            'school_id' => $school->id, 'slug' => 'home', 'title' => 'Home', 'is_published' => true,
+        ]);
+
+        $this->get('https://efa.taleemfinder.pk/')->assertOk()
+            ->assertSee('About our branch')->assertSee('Our branch introduction')
+            ->assertSee('Our vision for <em>all learners</em>')
+            ->assertDontSee('<em>all learners</em>', false)
+            ->assertDontSee('To empower young learners in Rawalpindi')
+            ->assertSee('To deliver disciplined, concept-driven education');
+
+        DB::table('school_site_settings')->where('school_id', $school->id)->update([
+            'homepage_sections' => json_encode(['mission' => 'Our updated mission']),
+        ]);
+
+        $this->get('https://efa.taleemfinder.pk/')->assertOk()
+            ->assertSee('Our updated mission')->assertSee('To empower young learners in Rawalpindi')
+            ->assertDontSee('To deliver disciplined, concept-driven education');
+    }
+
     public function test_reference_layouts_apply_only_the_selecting_branch_palette(): void
     {
         DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
@@ -145,6 +182,44 @@ class PublicSchoolSiteTest extends TestCase
             ]);
             $this->get($url)->assertOk()->assertSee($variable.': #0B1F3A', false);
         }
+    }
+
+    public function test_branch_can_switch_all_three_themes_with_its_own_content_and_colors(): void
+    {
+        $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed([EfaSiteThemeSeeder::class, IfsSiteThemeSeeder::class, MehriaSiteThemeSeeder::class]);
+
+        foreach (['home' => 'Synthetic hero', 'about' => 'Synthetic about', 'steam' => 'Synthetic STEAM program'] as $slug => $title) {
+            DB::table('school_pages')->insert([
+                'school_id' => $branch->id, 'title' => $title, 'slug' => $slug, 'is_published' => true,
+            ]);
+        }
+
+        foreach (['Campus', 'Students', 'Classroom'] as $photo) {
+            DB::table('school_media')->insert([
+                'school_id' => $branch->id, 'kind' => 'photo', 'path' => 'listing-media/'.$photo.'.webp',
+                'alt_text' => 'Synthetic '.$photo, 'is_approved' => true,
+            ]);
+        }
+
+        foreach (['efa' => 'efa-school-home', 'ifs' => 'ifs-branch-home', 'mehria-quality' => 'mehria-school-home'] as $theme => $style) {
+            DB::table('school_site_settings')->updateOrInsert(['school_id' => $branch->id], [
+                'site_theme_id' => DB::table('site_themes')->where('slug', $theme)->value('id'),
+                'subdomain' => 'theme-switch', 'site_enabled' => true,
+                'homepage_sections' => json_encode(['color_scheme' => 'green-amber', 'mission' => 'Synthetic mission']),
+            ]);
+
+            $this->get('https://theme-switch.taleemfinder.pk/')->assertOk()
+                ->assertSee($style)->assertSee('Synthetic hero')->assertSee('Synthetic about')
+                ->assertSee('Synthetic mission')->assertSee('Synthetic Campus')
+                ->assertSee('--school-brand: #174638', false)
+                ->assertDontSee('Stadium Road')->assertDontSee('Bilal Masjid');
+        }
+
+        $this->get('https://theme-switch.taleemfinder.pk/')->assertOk()
+            ->assertSee('school-home-collage')->assertSee('Synthetic Classroom')
+            ->assertSee('Synthetic STEAM program');
     }
 
     public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void

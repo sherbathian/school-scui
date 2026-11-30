@@ -29,6 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/school-themes/efa-reference.css">
+  @include('school-pages.theme-palette')
   <script src="/school-themes/efa-reference.js" defer></script>
 </head>
 <body class="font-sans text-slate-800 bg-white dark:bg-navy-950 dark:text-slate-100 antialiased selection:bg-gold selection:text-white overflow-x-hidden">

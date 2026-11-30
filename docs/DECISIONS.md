@@ -71,3 +71,5 @@ EFA is registered as a reusable school theme with a navy and red palette, a spli
 The full EFA reference is scoped to the Stadium Road campus. Other applications of the EFA theme continue using the reusable renderer. The admission form opens a visitor-reviewed WhatsApp draft. Supplied editing placeholders and example notices are omitted; optional campus figures use School Setting.
 
 The EFA About layout uses sibling grid columns for the campus image and copy. The public-site regression checks the rendered HTML structure.
+
+R25 introduces opt-in palette presets in the existing branch homepage settings. The full reference layouts map those colors to their own CSS variables. A missing or unknown preset retains the reference palette.

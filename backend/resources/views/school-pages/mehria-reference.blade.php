@@ -26,6 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/school-themes/mehria-reference.css">
+  @include('school-pages.theme-palette')
   <script src="/school-themes/mehria-reference.js" defer></script>
 </head>
 <body class="bg-white dark:bg-slate-950 text-navytext dark:text-slate-100 font-sans antialiased transition-colors duration-300 overflow-x-hidden selection:bg-vibrant-500 selection:text-white">

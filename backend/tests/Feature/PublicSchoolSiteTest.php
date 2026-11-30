@@ -222,6 +222,37 @@ class PublicSchoolSiteTest extends TestCase
             ->assertSee('Synthetic STEAM program');
     }
 
+    public function test_mehria_branch_hero_adapts_to_the_available_photos(): void
+    {
+        $branch = School::factory()->create([
+            'name' => 'Synthetic Campus', 'verified_at' => now(), 'listing_status' => 'published',
+        ]);
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed(MehriaSiteThemeSeeder::class);
+        DB::table('school_site_settings')->insert([
+            'school_id' => $branch->id, 'site_enabled' => true, 'subdomain' => 'collage-example',
+            'site_theme_id' => DB::table('site_themes')->where('slug', 'mehria-quality')->value('id'),
+        ]);
+        DB::table('school_pages')->insert([
+            'school_id' => $branch->id, 'slug' => 'home', 'title' => 'Home', 'is_published' => true,
+        ]);
+
+        $url = 'https://collage-example.taleemfinder.pk/';
+        $this->get($url)->assertOk()
+            ->assertSee('class="mehria-hero-panel"', false)
+            ->assertDontSee('class="school-home-hero-media school-home-placeholder"', false);
+
+        for ($count = 1; $count <= 3; $count++) {
+            DB::table('school_media')->insert([
+                'school_id' => $branch->id, 'kind' => 'photo', 'is_approved' => true,
+                'path' => 'listing-media/Campus'.$count.'.webp',
+            ]);
+            $this->get($url)->assertOk()
+                ->assertSee('data-photo-count="'.$count.'"', false)
+                ->assertDontSee('class="mehria-hero-panel"', false);
+        }
+    }
+
     public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void
     {
         $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);

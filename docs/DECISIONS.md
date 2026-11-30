@@ -77,3 +77,5 @@ R25 introduces opt-in palette presets in the existing branch homepage settings. 
 The EFA reference About section accepts independent plain-text overrides in the existing branch homepage settings. Empty or missing values use the reference copy.
 
 The shared branch homepage supports all three theme selections. Existing reference sites continue rendering their original templates by default. New About overrides are plain text and remain in the same branch settings when switching themes.
+
+The reusable Mehria homepage uses a dedicated branded panel and adapts the collage to the approved photo count. Missing content remains optional.

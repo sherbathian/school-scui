@@ -68,11 +68,16 @@
                 @endif
             </div>
             @if($mehriaHomepage && $collage->isNotEmpty())
-                <div class="school-home-collage">
+                <div class="school-home-collage" data-photo-count="{{ $collage->count() }}">
                     @foreach($collage as $photo)
                         <img src="{{ $photoUrl($photo) }}" alt="{{ $photo->alt_text ?? '' }}"
                             @if($loop->first) fetchpriority="high" @endif>
                     @endforeach
+                </div>
+            @elseif($mehriaHomepage)
+                <div class="mehria-hero-panel">
+                    <span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>
+                    <strong>{{ $branch->name }}</strong>
                 </div>
             @elseif($hero)
                 <img class="school-home-hero-media" src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">

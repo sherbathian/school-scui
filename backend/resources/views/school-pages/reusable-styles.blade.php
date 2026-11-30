@@ -27,23 +27,59 @@
     .school-home-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; margin-block: 1.5rem; }
     .school-home-values article { background: white; border: 1px solid #dce6e1; border-radius: 1rem; padding: 1.25rem; }
     .school-home-values p { white-space: pre-line; }
+    .mehria-school-home { font-family: Inter, system-ui, sans-serif; }
     .mehria-school-home .wrap { width: min(76rem, calc(100% - 2.5rem)); }
-    .mehria-school-home .masthead { align-items: center; }
-    .mehria-school-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--school-brand); }
+    .mehria-school-home .masthead { box-sizing: border-box; align-items: center; min-height: 5rem; padding-block: .85rem; }
+    .mehria-school-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--school-brand); text-decoration: none; }
+    .mehria-school-home .brand .school-home-badge { min-width: 2.65rem; height: 2.65rem; box-sizing: border-box; }
+    .mehria-school-home nav a { color: #334155; text-decoration: none; }
+    .mehria-school-home nav a:hover, .mehria-school-home nav [aria-current] { color: var(--school-brand); text-decoration: underline; }
     .mehria-school-home .school-home-hero {
-        background: radial-gradient(ellipse at 90% 70%, color-mix(in srgb, var(--school-highlight) 20%, transparent), transparent 45%),
-            linear-gradient(color-mix(in srgb, var(--school-brand) 9%, white), white);
+        padding-block: clamp(2.75rem, 5vw, 5rem) clamp(3rem, 7vw, 6rem);
+        background:
+            radial-gradient(ellipse at 96% 78%, color-mix(in srgb, var(--school-highlight) 18%, transparent), transparent 42%),
+            linear-gradient(180deg, color-mix(in srgb, var(--school-brand) 8%, white), white 80%);
         border: 0;
     }
     .mehria-school-home h1, .mehria-school-home h2 { font-family: "Baloo 2", system-ui, sans-serif; }
-    .mehria-school-home .school-home-kicker { color: var(--school-brand); }
-    .mehria-school-home .school-home-action { background: var(--school-accent); color: white; text-decoration: none; }
-    .mehria-school-home .school-home-contact { background: white; color: var(--school-brand); }
-    .school-home-collage { display: grid; gap: .75rem; }
-    .school-home-collage:has(> :nth-child(2)) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-    .school-home-collage:has(> :nth-child(3)) img:first-child { grid-row: span 2; }
-    .school-home-collage img { height: 100%; border: 3px solid white; box-sizing: border-box; box-shadow: 0 .5rem 1.5rem #17233422; }
-    .school-home-collage img:first-child { aspect-ratio: 1; }
+    .mehria-school-home h1 { font-size: clamp(2.2rem, 4.25vw, 3.65rem); line-height: 1.08; margin-bottom: 1rem; text-wrap: balance; }
+    .mehria-school-home .school-home-kicker {
+        display: inline-block; margin: 0 0 1rem; padding: .3rem .8rem;
+        color: var(--school-brand); background: white; border-radius: 2rem;
+        border: 1px solid color-mix(in srgb, var(--school-brand) 22%, white);
+        font-size: .875rem;
+    }
+    .mehria-school-home .school-home-intro { max-width: 36rem; color: #475569; font-size: 1.1rem; overflow-wrap: anywhere; }
+    .mehria-school-home .school-home-action {
+        background: color-mix(in srgb, var(--school-accent) 80%, black); color: white;
+        border-color: transparent; border-radius: .9rem; text-decoration: none;
+    }
+    .mehria-school-home .school-home-contact { background: white; color: var(--school-brand); border-color: #d6deeb; }
+    .mehria-hero-panel {
+        min-height: clamp(13rem, 28vw, 23rem); box-sizing: border-box; display: grid; place-content: center;
+        justify-items: center; gap: .75rem; padding: 1.5rem; text-align: center; overflow-wrap: anywhere;
+        border: 4px solid white; border-radius: 1.6rem; color: white; font-size: 1.35rem;
+        background: linear-gradient(140deg, var(--school-brand), color-mix(in srgb, var(--school-brand) 75%, var(--school-highlight)));
+        box-shadow: 0 1rem 2.5rem #17233426;
+    }
+    .mehria-hero-panel .school-home-badge { background: #ffffff24; border: 1px solid #ffffff66; }
+    .school-home-collage { display: grid; gap: .9rem; }
+    .school-home-collage[data-photo-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .school-home-collage[data-photo-count="3"] {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        aspect-ratio: 1.65;
+    }
+    .school-home-collage[data-photo-count="3"] img:first-child { grid-row: span 2; }
+    .school-home-collage img {
+        min-height: 0; height: 100%; border: 4px solid white; box-sizing: border-box;
+        border-radius: 1.25rem; box-shadow: 0 .65rem 1.25rem #17233426;
+    }
+    .school-home-collage[data-photo-count="2"] img { aspect-ratio: 1; }
+    .mehria-school-home .school-home-section:nth-of-type(even) { background: color-mix(in srgb, var(--school-brand) 5%, white); }
+    .mehria-school-home .school-home-section h2 {
+        font-size: clamp(1.8rem, 4vw, 2.75rem); line-height: 1.1; color: var(--school-brand);
+    }
     @media (max-width: 42rem) { .school-home-grid { grid-template-columns: 1fr; } }
 </style>
 <style>

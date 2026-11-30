@@ -4,7 +4,7 @@
     $accent = $site->secondary_color ? $appearance['secondary'] : ($mehria ? '#ea580c' : '#d97706');
 @endphp
 <style>
-    :root { --school-brand: {{ $primary }}; --school-accent: {{ $accent }}; color: #172334; background: #fff; }
+    :root { --school-brand: {{ $presetPrimary ?? $primary }}; --school-accent: {{ $presetAccent ?? $accent }}; --school-highlight: {{ $presetHighlight ?? '#f59e0b' }}; color: #172334; background: #fff; }
     .school-home-skip { position: absolute; z-index: 2; background: #fff; padding: .5rem; }
     .school-home-skip:not(:focus) { clip-path: inset(50%); }
     .school-home { padding: 0; }
@@ -24,14 +24,34 @@
     .school-home-about { max-width: 30rem; }
     .school-home-gallery figure { margin: 0; }
     .school-home-footer { border-top: .25rem solid var(--school-brand); }
+    .school-home-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+    .school-home-values article { background: white; border: 1px solid #dce6e1; border-radius: 1rem; padding: 1.25rem; }
+    .school-home-values p { white-space: pre-line; }
+    .mehria-school-home .wrap { width: min(76rem, calc(100% - 2.5rem)); }
+    .mehria-school-home .masthead { align-items: center; }
+    .mehria-school-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--school-brand); }
+    .mehria-school-home .school-home-hero {
+        background: radial-gradient(ellipse at 90% 70%, color-mix(in srgb, var(--school-highlight) 20%, transparent), transparent 45%),
+            linear-gradient(color-mix(in srgb, var(--school-brand) 9%, white), white);
+        border: 0;
+    }
+    .mehria-school-home h1, .mehria-school-home h2 { font-family: "Baloo 2", system-ui, sans-serif; }
+    .mehria-school-home .school-home-kicker { color: var(--school-brand); }
+    .mehria-school-home .school-home-action { background: var(--school-accent); color: white; text-decoration: none; }
+    .mehria-school-home .school-home-contact { background: white; color: var(--school-brand); }
+    .school-home-collage { display: grid; gap: .75rem; }
+    .school-home-collage:has(> :nth-child(2)) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .school-home-collage:has(> :nth-child(3)) img:first-child { grid-row: span 2; }
+    .school-home-collage img { height: 100%; border: 3px solid white; box-sizing: border-box; box-shadow: 0 .5rem 1.5rem #17233422; }
+    .school-home-collage img:first-child { aspect-ratio: 1; }
     @media (max-width: 42rem) { .school-home-grid { grid-template-columns: 1fr; } }
 </style>
 <style>
     .ifs-branch-home { font-family: Inter, system-ui, sans-serif; }
     .ifs-branch-home .wrap { width: min(76rem, calc(100% - 2.5rem)); }
     .ifs-branch-home .masthead { min-height: 5rem; align-items: center; }
-    .ifs-branch-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: #194e3d; font-family: Poppins, system-ui, sans-serif; }
-    .school-home-badge { display: inline-grid; place-items: center; min-width: 2.75rem; padding: .3rem; height: 2.75rem; border-radius: .75rem; background: #194e3d; color: white; font-size: .85rem; }
+    .ifs-branch-home .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--school-brand); font-family: Poppins, system-ui, sans-serif; }
+    .school-home-badge { display: inline-grid; place-items: center; min-width: 2.75rem; padding: .3rem; height: 2.75rem; border-radius: .75rem; background: var(--school-brand); color: white; font-size: .85rem; }
     .ifs-branch-home nav a { color: #243344; text-decoration: none; }
     .ifs-branch-home nav a:hover, .ifs-branch-home nav [aria-current] { text-decoration: underline; }
     .ifs-branch-home .school-home-hero {

@@ -73,3 +73,7 @@ The full EFA reference is scoped to the Stadium Road campus. Other applications 
 The EFA About layout uses sibling grid columns for the campus image and copy. The public-site regression checks the rendered HTML structure.
 
 R25 introduces opt-in palette presets in the existing branch homepage settings. The full reference layouts map those colors to their own CSS variables. A missing or unknown preset retains the reference palette.
+
+The EFA reference About section accepts independent plain-text overrides in the existing branch homepage settings. Empty or missing values use the reference copy.
+
+The shared branch homepage supports all three theme selections. Existing reference sites continue rendering their original templates by default. New About overrides are plain text and remain in the same branch settings when switching themes.

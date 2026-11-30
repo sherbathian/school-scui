@@ -54,14 +54,13 @@ class PublicSchoolSiteController extends Controller
         $customHomepage = SchoolHomepage::enabled($homepage);
         $isIfsHome = $site->theme_slug === 'ifs' && $page === 'home';
         $isIfsReference = $isIfsHome && ! $customHomepage && $branch->slug === 'islamic-foundation-school';
-        $reusable = ($page === 'home' && $site->theme_slug === 'efa') || ($isIfsHome && ! $isIfsReference)
-            || ($page === 'home' && $customHomepage && $site->theme_slug === 'mehria-quality');
-        $sections = $reusable || ($site->theme_slug === 'ifs' && $page === 'home')
+        $isMehria = ! $customHomepage && $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
+        $reusable = $page === 'home' && ! $isIfsReference && ! $isMehria
+            && in_array($site->theme_slug, ['efa', 'ifs', 'mehria-quality'], true);
+        $sections = $reusable
             ? (clone $pages)->whereIn('slug', SchoolHomepage::SECTIONS)
                 ->get(['slug', 'title', 'content'])->keyBy('slug')
             : collect();
-
-        $isMehria = ! $reusable && $site->theme_slug === 'mehria-quality' && $site->subdomain === 'mehria-quality' && $page === 'home';
 
         $selectedPhotos = $reusable ? array_filter([
             $homepage['hero_image_id'] ?? null,

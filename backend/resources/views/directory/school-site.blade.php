@@ -2,7 +2,11 @@
     $reusable = $reusable ?? false;
     $isIfs = ($site->theme_slug ?? null) === 'ifs';
     $efaHomepage = $reusable && ($site->theme_slug ?? null) === 'efa';
+    $mehriaHomepage = $reusable && ($site->theme_slug ?? null) === 'mehria-quality';
     $ifsHomepage = $isIfs && $reusable;
+    [$presetPrimary, $presetAccent, $presetHighlight] = array_pad(
+        \App\Services\SchoolThemePalette::preset($homepage['color_scheme'] ?? null), 3, null
+    );
     $appearance = \App\Services\SchoolPageDocument::appearance($site);
     $pageUrl = fn (string $slug = 'home') => isset($siteSubdomain)
         ? route('school-site.host', ['subdomain' => $siteSubdomain, 'page' => $slug === 'home' ? null : $slug], absolute: false)
@@ -23,6 +27,9 @@
     @if($ifsHomepage)
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap">
         <link rel="stylesheet" href="/school-themes/ifs-reference.css">
+    @endif
+    @if($mehriaHomepage)
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;600;700&display=swap">
     @endif
     <style>
         :root { color-scheme: light; font: 100%/1.6 "{{ $appearance['font'] }}", system-ui, sans-serif; color: {{ $appearance['primary'] }}; background: #f7faf8; }
@@ -50,7 +57,7 @@
         @include('school-pages.ifs-styles')
     @endif
 </head>
-<body @class(['ifs' => $isIfs && ! $reusable, 'ifs-branch-home' => $ifsHomepage, 'efa-school-home' => $efaHomepage])>
+<body @class(['ifs' => $isIfs && ! $reusable, 'ifs-branch-home' => $ifsHomepage, 'efa-school-home' => $efaHomepage, 'mehria-school-home' => $mehriaHomepage])>
 @if($reusable)
     @include('school-pages.reusable-homepage')
 @elseif($isIfs)

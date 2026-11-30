@@ -38,7 +38,7 @@
             @if($showBrandPanel)<span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>@endif
             {{ $branch->name }}
         </a>
-        <nav aria-label="Homepage sections">
+        <nav aria-label="Homepage sections" @class(['mehria-desktop-nav' => $mehriaHomepage])>
             <a href="#home" aria-current="page">Home</a>
             @foreach($visible as $slug)
                 @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()) || ($slug === 'about' && $hasAbout))
@@ -46,10 +46,32 @@
                 @endif
             @endforeach
         </nav>
-        @if($showBrandPanel && $visiblePages->has('admissions'))
+        @if($mehriaHomepage)
+            <div class="mehria-header-actions">
+                <button type="button" id="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="dark:hidden" aria-hidden="true">☾</span><span class="hidden dark:inline" aria-hidden="true">☀</span>
+                </button>
+                <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-menu">
+                    <span id="hamburger-open" aria-hidden="true">☰</span><span id="hamburger-close" class="hidden" aria-hidden="true">×</span>
+                </button>
+                @if($visiblePages->has('admissions'))
+                    <a class="school-home-action mehria-desktop-nav" href="#admissions">Enroll Now →</a>
+                @endif
+            </div>
+        @elseif($showBrandPanel && $visiblePages->has('admissions'))
             <a class="school-home-action" href="#admissions">Apply Now</a>
         @endif
     </div>
+    @if($mehriaHomepage)
+        <nav id="mobile-menu" class="hidden wrap" aria-label="Mobile homepage sections">
+            <a class="mobile-link" href="#home">Home</a>
+            @foreach($visible as $slug)
+                @if($visiblePages->has($slug) || ($slug === 'gallery' && $gallery->isNotEmpty()) || ($slug === 'about' && $hasAbout))
+                    <a class="mobile-link" href="#{{ $slug }}">{{ $visiblePages->get($slug)?->title ?? ucfirst($slug) }}</a>
+                @endif
+            @endforeach
+        </nav>
+    @endif
 </header>
 <main id="main-content" class="school-home">
     <section id="home" @class(['school-home-hero', 'islamic-pattern' => $ifsHomepage])>
@@ -58,13 +80,13 @@
                 @if($showBrandPanel && $headline !== $branch->name)
                     <p class="school-home-kicker">{{ $branch->name }}</p>
                 @endif
-                <h1>{{ $headline }}</h1>
+                <h1 @class(['mehria-headline-accent' => $mehriaHomepage])>{{ $headline }}</h1>
                 <div class="school-home-intro">@include('school-pages.content')</div>
                 @if($visiblePages->has('admissions'))
-                    <a class="school-home-action" href="#admissions">Apply Now</a>
+                    <a class="school-home-action" href="#admissions">{{ $mehriaHomepage ? 'Enroll Now' : 'Apply Now' }}</a>
                 @endif
                 @if($visiblePages->has('contact'))
-                    <a class="school-home-action school-home-contact" href="#contact">Contact</a>
+                    <a class="school-home-action school-home-contact" href="#contact">{{ $mehriaHomepage ? 'Visit Our Campus' : 'Contact' }}</a>
                 @endif
             </div>
             @if($mehriaHomepage && $collage->isNotEmpty())
@@ -76,8 +98,9 @@
                 </div>
             @elseif($mehriaHomepage)
                 <div class="mehria-hero-panel">
-                    <span class="school-home-badge" aria-hidden="true">{{ $initials }}</span>
-                    <strong>{{ $branch->name }}</strong>
+                    <div class="mehria-photo-placeholder"><strong>{{ $branch->name }}</strong></div>
+                    <div class="mehria-photo-placeholder" aria-hidden="true"></div>
+                    <div class="mehria-photo-placeholder" aria-hidden="true"></div>
                 </div>
             @elseif($hero)
                 <img class="school-home-hero-media" src="{{ $photoUrl($hero) }}" alt="{{ $hero->alt_text ?? '' }}" fetchpriority="high">

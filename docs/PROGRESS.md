@@ -278,3 +278,7 @@ Any eligible branch selecting EFA, IFS, or Mehria now gets a branch-owned homepa
 ## R27 · Mehria layout for other schools
 
 The reusable Mehria homepage uses a branded panel with no photos, a single image with one, and a collage with two or three. Publish the school’s own pages and approve its School Media photos to populate the layout.
+
+## R28 · Mehria reference presentation on other branches
+
+The reusable Mehria layout loads the reference assets and uses its dark-mode and mobile-menu controls. Empty heroes retain the three-card arrangement using branded panels. Published branch pages and approved photos populate the homepage.

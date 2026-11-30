@@ -4,7 +4,7 @@
     $accent = $site->secondary_color ? $appearance['secondary'] : ($mehria ? '#ea580c' : '#d97706');
 @endphp
 <style>
-    :root { --school-brand: {{ $presetPrimary ?? $primary }}; --school-accent: {{ $presetAccent ?? $accent }}; --school-highlight: {{ $presetHighlight ?? '#f59e0b' }}; color: #172334; background: #fff; }
+    :root { --school-brand: {{ $presetPrimary ?? $primary }}; --school-accent: {{ $presetAccent ?? $accent }}; --school-highlight: {{ $presetHighlight ?? ($mehria ? '#0d9488' : '#f59e0b') }}; color: #172334; background: #fff; }
     .school-home-skip { position: absolute; z-index: 2; background: #fff; padding: .5rem; }
     .school-home-skip:not(:focus) { clip-path: inset(50%); }
     .school-home { padding: 0; }
@@ -55,14 +55,31 @@
         border-color: transparent; border-radius: .9rem; text-decoration: none;
     }
     .mehria-school-home .school-home-contact { background: white; color: var(--school-brand); border-color: #d6deeb; }
-    .mehria-hero-panel {
-        min-height: clamp(13rem, 28vw, 23rem); box-sizing: border-box; display: grid; place-content: center;
-        justify-items: center; gap: .75rem; padding: 1.5rem; text-align: center; overflow-wrap: anywhere;
-        border: 4px solid white; border-radius: 1.6rem; color: white; font-size: 1.35rem;
-        background: linear-gradient(140deg, var(--school-brand), color-mix(in srgb, var(--school-brand) 75%, var(--school-highlight)));
-        box-shadow: 0 1rem 2.5rem #17233426;
+    .mehria-school-home .mehria-headline-accent {
+        background: linear-gradient(115deg, #172334 25%, var(--school-brand) 58%, var(--school-accent));
+        background-clip: text; color: transparent;
     }
-    .mehria-hero-panel .school-home-badge { background: #ffffff24; border: 1px solid #ffffff66; }
+    .mehria-school-home header { position: sticky; top: 0; z-index: 30; }
+    .mehria-school-home section[id] { scroll-margin-top: 6rem; }
+    .mehria-header-actions { display: flex; gap: .65rem; align-items: center; }
+    .mehria-header-actions button {
+        cursor: pointer; width: 2.65rem; height: 2.65rem; border-radius: .8rem;
+        color: var(--school-brand); background: #eff6ff; border: 1px solid #dbeafe;
+    }
+    .mehria-school-home #mobile-menu-btn, .mehria-school-home #mobile-menu { display: none; }
+    .mehria-hero-panel {
+        display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .9rem; aspect-ratio: 1.65;
+    }
+    .mehria-photo-placeholder {
+        display: grid; place-items: center; min-width: 0; padding: .75rem; text-align: center;
+        overflow-wrap: anywhere; color: white; border: 4px solid white; border-radius: 1.4rem;
+        background: color-mix(in srgb, var(--school-highlight) 75%, #172334);
+        box-shadow: 0 .65rem 1.25rem #17233426;
+    }
+    .mehria-photo-placeholder:first-child { grid-row: span 2; background: var(--school-brand); rotate: -1deg; }
+    .mehria-photo-placeholder:nth-child(2) { rotate: 2deg; }
+    .mehria-photo-placeholder:nth-child(3) { background: color-mix(in srgb, var(--school-accent) 75%, #172334); rotate: -2deg; }
     .school-home-collage { display: grid; gap: .9rem; }
     .school-home-collage[data-photo-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .school-home-collage[data-photo-count="3"] {
@@ -79,6 +96,33 @@
     .mehria-school-home .school-home-section:nth-of-type(even) { background: color-mix(in srgb, var(--school-brand) 5%, white); }
     .mehria-school-home .school-home-section h2 {
         font-size: clamp(1.8rem, 4vw, 2.75rem); line-height: 1.1; color: var(--school-brand);
+    }
+    .school-home-collage[data-photo-count="3"] img:first-child { rotate: -1deg; }
+    .school-home-collage[data-photo-count="3"] img:nth-child(2) { rotate: 2deg; }
+    .school-home-collage[data-photo-count="3"] img:nth-child(3) { rotate: -2deg; }
+    .dark .mehria-school-home { background: #020617; color: #cbd5e1; }
+    .dark .mehria-school-home header { background: #0f172a; border-color: #1e293b; }
+    .dark .mehria-school-home .brand, .dark .mehria-school-home nav a { color: #e2e8f0; }
+    .dark .mehria-header-actions button, .dark .mehria-school-home .school-home-kicker {
+        color: #bfdbfe; background: #1e293b; border-color: #334155;
+    }
+    .dark .mehria-school-home .school-home-hero {
+        background: radial-gradient(ellipse at 96% 78%, color-mix(in srgb, var(--school-highlight) 18%, transparent), transparent 45%),
+            linear-gradient(#0f172a, #020617);
+    }
+    .dark .mehria-school-home .mehria-headline-accent {
+        background-image: linear-gradient(115deg, white 30%, #93c5fd 65%, #fbbf24);
+    }
+    .dark .mehria-school-home .school-home-intro, .dark .mehria-school-home .school-home-section a { color: #cbd5e1; }
+    .dark .mehria-school-home .school-home-section h2 { color: white; }
+    .dark .mehria-school-home .school-home-section:nth-of-type(even),
+    .dark .mehria-school-home .school-home-values article, .dark .mehria-school-home .school-home-stats div { background: #0f172a; }
+    .dark .mehria-school-home .school-home-values article, .dark .mehria-school-home .school-home-footer,
+    .dark .mehria-photo-placeholder, .dark .school-home-collage img { border-color: #334155; }
+    @media (max-width: 58rem) {
+        .mehria-school-home .mehria-desktop-nav { display: none; }
+        .mehria-school-home #mobile-menu-btn { display: inline-grid; place-items: center; }
+        .mehria-school-home #mobile-menu:not(.hidden) { display: flex; padding-block: .75rem; }
     }
     @media (max-width: 42rem) { .school-home-grid { grid-template-columns: 1fr; } }
 </style>

@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', () => toggleMobileMenu(true));
       });
 
+      if (document.body.classList.contains('mehria-school-home')) return;
+
       // -------------------------------------------------------------------
       // 4. INTERACTIVE PROGRAMS TABS
       // -------------------------------------------------------------------

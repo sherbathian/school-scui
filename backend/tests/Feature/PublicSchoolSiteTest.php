@@ -239,7 +239,13 @@ class PublicSchoolSiteTest extends TestCase
 
         $url = 'https://collage-example.taleemfinder.pk/';
         $this->get($url)->assertOk()
+            ->assertSee('/school-themes/mehria-reference.css')
+            ->assertSee('/school-themes/mehria-reference.js')
+            ->assertSee('id="theme-toggle"', false)
+            ->assertSee('id="mobile-menu-btn"', false)
             ->assertSee('class="mehria-hero-panel"', false)
+            ->assertSee('mehria-photo-placeholder')
+            ->assertDontSee('STEAM Lab Exploration')
             ->assertDontSee('class="school-home-hero-media school-home-placeholder"', false);
 
         for ($count = 1; $count <= 3; $count++) {

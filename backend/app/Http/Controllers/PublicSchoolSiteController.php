@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\School;
 use App\Services\BranchModules;
 use App\Services\SchoolHomepage;
+use App\Services\SchoolThemePalette;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -49,6 +50,7 @@ class PublicSchoolSiteController extends Controller
 
         $homepage = json_decode($site->homepage_sections ?? 'null', true);
         $homepage = is_array($homepage) ? $homepage : [];
+        $themePalette = SchoolThemePalette::variables($site->theme_slug, $homepage['color_scheme'] ?? null);
         $customHomepage = SchoolHomepage::enabled($homepage);
         $isIfsHome = $site->theme_slug === 'ifs' && $page === 'home';
         $isIfsReference = $isIfsHome && ! $customHomepage && $branch->slug === 'islamic-foundation-school';
@@ -80,7 +82,7 @@ class PublicSchoolSiteController extends Controller
         if ($reusable && ! $customHomepage && $site->theme_slug === 'efa'
             && $site->subdomain === 'efa' && $branch->slug === 'efa-school-system') {
             return view('school-pages.efa-reference', [
-                'branch' => $branch, 'page' => $current, 'homepage' => $homepage, 'photos' => $photos,
+                'branch' => $branch, 'page' => $current, 'homepage' => $homepage, 'photos' => $photos, 'themePalette' => $themePalette,
                 'siteSubdomain' => $subdomain, 'document' => $content['document'] ?? null,
                 'blocks' => is_array($blocks) ? $blocks : [],
             ]);
@@ -90,7 +92,7 @@ class PublicSchoolSiteController extends Controller
             $reviews = DB::table('reviews')->where('school_id', $branch->id)->where('status', 'approved')
                 ->latest()->limit(6)->get(['body']);
 
-            return view('school-pages.mehria-reference', compact('branch', 'photos', 'reviews') + ['siteSubdomain' => $subdomain]);
+            return view('school-pages.mehria-reference', compact('branch', 'photos', 'reviews', 'themePalette') + ['siteSubdomain' => $subdomain]);
         }
 
         if ($isIfsReference) {
@@ -99,7 +101,7 @@ class PublicSchoolSiteController extends Controller
                 ->map(fn ($review) => ['text' => $review->body, 'author' => 'School community review', 'role' => ucfirst($review->relationship ?? '')])
                 ->all();
 
-            return view('school-pages.ifs-reference', compact('branch', 'photos', 'testimonials') + ['siteSubdomain' => $subdomain]);
+            return view('school-pages.ifs-reference', compact('branch', 'photos', 'testimonials', 'themePalette') + ['siteSubdomain' => $subdomain]);
         }
 
         return view('directory.school-site', [

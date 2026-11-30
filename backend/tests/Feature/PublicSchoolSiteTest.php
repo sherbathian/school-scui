@@ -116,6 +116,37 @@ class PublicSchoolSiteTest extends TestCase
         ));
     }
 
+    public function test_reference_layouts_apply_only_the_selecting_branch_palette(): void
+    {
+        DB::table('modules')->insert(['slug' => 'website', 'name' => 'Website']);
+        $this->seed([EfaSiteThemeSeeder::class, IfsSiteThemeSeeder::class, MehriaSiteThemeSeeder::class]);
+
+        foreach ([
+            ['efa', 'efa-school-system', 'efa', '--color-navy'],
+            ['ifs', 'islamic-foundation-school', 'ifs', '--color-primary'],
+            ['mehria-quality', 'mehria-quality-school', 'mehria-quality', '--color-royal-700'],
+        ] as [$theme, $slug, $host, $variable]) {
+            $branch = School::factory()->create([
+                'slug' => $slug, 'verified_at' => now(), 'listing_status' => 'published',
+            ]);
+            $settings = DB::table('school_site_settings')->insertGetId([
+                'school_id' => $branch->id,
+                'site_theme_id' => DB::table('site_themes')->where('slug', $theme)->value('id'),
+                'subdomain' => $host, 'site_enabled' => true,
+            ]);
+            DB::table('school_pages')->insert([
+                'school_id' => $branch->id, 'slug' => 'home', 'title' => 'School home', 'is_published' => true,
+            ]);
+
+            $url = 'https://'.$host.'.taleemfinder.pk/';
+            $this->get($url)->assertOk()->assertDontSee('id="school-theme-palette"', false);
+            DB::table('school_site_settings')->where('id', $settings)->update([
+                'homepage_sections' => json_encode(['color_scheme' => 'navy-red']),
+            ]);
+            $this->get($url)->assertOk()->assertSee($variable.': #0B1F3A', false);
+        }
+    }
+
     public function test_efa_theme_renders_the_selecting_branch_home_and_news(): void
     {
         $branch = School::factory()->create(['verified_at' => now(), 'listing_status' => 'published']);

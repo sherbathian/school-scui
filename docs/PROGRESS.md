@@ -262,3 +262,9 @@ The EFA campus hostname uses the supplied responsive reference layout, retaining
 ## R24 · EFA About section layout
 
 The campus image and About copy render as separate grid columns on desktop and stack on mobile.
+
+## R25 · Reusable school themes, palette presets
+
+The three full reference homepages support an optional `color_scheme` key in School Setting → Homepage sections (JSON). Set it to `navy-red`, `green-amber`, or `blue-orange`. Keep the other keys in the record when editing. Remove the key to restore the theme default.
+
+Full layout assignment across schools, content migration, custom colors and preview are pending.

@@ -245,7 +245,9 @@ class PublicSchoolSiteTest extends TestCase
 
         $this->get('https://theme-switch.taleemfinder.pk/')->assertOk()
             ->assertSee('school-home-collage')->assertSee('Synthetic Classroom')
-            ->assertSee('Synthetic STEAM program');
+            ->assertSee('Synthetic STEAM program')
+            ->assertSee('id="branch-photo-gallery"', false)
+            ->assertSee('id="branch-gallery-dialog"', false);
     }
 
     public function test_reusable_mehria_renders_only_published_branch_program_tabs(): void

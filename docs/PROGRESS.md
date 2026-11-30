@@ -290,3 +290,7 @@ School Setting exposes color presets and About, Vision and Mission fields with t
 ## R30 · Reusable Mehria academic program tabs
 
 Publish one School Pages record per program with a slug beginning with `program-` (for example `program-primary`). Its title labels the tab and its content fills the panel. Set Sort order to control tab order. An optional published `academics` page introduces the section.
+
+## R31 · Reusable Mehria gallery
+
+The selected branch’s approved gallery photos open in a keyboard-accessible viewer on reusable Mehria homepages. Captions come from School Media. Photo URLs remain usable as ordinary links.

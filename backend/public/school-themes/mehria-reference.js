@@ -95,7 +95,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      if (document.body.classList.contains('mehria-school-home')) return;
+      if (document.body.classList.contains('mehria-school-home')) {
+        const gallery = document.getElementById('branch-photo-gallery');
+        if (gallery) initBranchGallery(gallery);
+        return;
+      }
 
       // -------------------------------------------------------------------
       // 5. CAMPUS LIFE CATEGORY FILTER
@@ -243,3 +247,39 @@ document.addEventListener('DOMContentLoaded', () => {
         window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       });
     });
+
+
+function initBranchGallery(gallery) {
+  const dialog = document.getElementById('branch-gallery-dialog');
+  const links = Array.from(gallery.querySelectorAll('a'));
+  const image = dialog.querySelector('img');
+  const caption = dialog.querySelector('figcaption');
+  let current = 0;
+
+  function showPhoto(index) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    image.src = link.href;
+    image.alt = link.querySelector('img').alt;
+    caption.textContent = link.dataset.caption || image.alt;
+  }
+
+  links.forEach((link, index) => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+      event.preventDefault();
+      showPhoto(index);
+      dialog.showModal();
+    });
+  });
+
+  dialog.querySelectorAll('[data-gallery-step]').forEach(button => {
+    button.addEventListener('click', () => showPhoto(current + Number(button.dataset.galleryStep)));
+  });
+
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+}

@@ -158,7 +158,9 @@
                 @if($section)
                     <p><a href="{{ $pageUrl($slug) }}">View {{ $section->title }}</a></p>
                 @endif
-                @if($hasGallery)
+                @if($hasGallery && $mehriaHomepage)
+                    @include('school-pages.mehria-gallery')
+                @elseif($hasGallery)
                     <div class="school-home-gallery">
                         @foreach($gallery as $photo)
                             <figure>

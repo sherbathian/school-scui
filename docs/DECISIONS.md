@@ -83,3 +83,5 @@ The reusable Mehria homepage uses a dedicated branded panel and adapts the colla
 The reusable Mehria homepage shares the reference assets. Only interactions with corresponding branch markup are initialized.
 
 The School Setting editor updates homepage fields inside the existing JSON document, preserving unrelated keys and applying server validation.
+
+Reusable Mehria academic tabs read published branch pages with the program- slug prefix. Draft and other-branch records stay out of the homepage.

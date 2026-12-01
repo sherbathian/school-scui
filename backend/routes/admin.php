@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AdminDirectoryController;
 use App\Http\Controllers\Api\AdminPlatformController;
 use App\Http\Controllers\Api\AdminServicesController;
 use App\Http\Controllers\Api\PostedFamilyReceiptController;
+use App\Http\Controllers\V4ChallanController;
 use App\Http\Resources\AdminListingResource;
 use App\Models\School;
 use App\Services\BranchModules;
@@ -90,6 +91,10 @@ Route::get('/dashboard/{branch?}', AdminDashboardController::class)
     ->middleware('auth')->whereNumber('branch')->name('admin.dashboard');
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/branches/{school}/students/{student}/challans/{month}', V4ChallanController::class)
+        ->whereNumber(['school', 'student'])->where('month', '[0-9]{4}-(0[1-9]|1[0-2])')
+        ->name('admin.fees.challan');
+
     Route::get('/audit-log', \App\Http\Controllers\AdminAuditLogController::class)->name('admin.audit-log');
 
     Route::get('/reports', \App\Http\Controllers\AdminReportController::class)->name('admin.reports.index');

@@ -193,7 +193,7 @@ Open **Branch operations** in the platform admin sidebar or use **Operations** o
 | `student_inquiries` | List, create, edit, delete and start admission. | Missing `listing_lead_id` and its parent relationship. Grade and student are validated per branch by the API, while their database keys still reference IDs individually. |
 | `departments`, `designations`, `leave_types`, `staff`, `staff_leave_balances` | Staff directory, lookup forms and per-staff leave balances. | v4 column names and relationship endpoints are present. Direct database writes can still bypass branch agreement on leave balances. |
 | `fee_types`, `fee_discounts`, `fee_groups`, `fee_group_grade`, `fee_masters` | Maintain fee setup, linked grades and fee master pricing. | v4 column names and relationship endpoints are present. The grade assignment pivot now requires the group and grade to belong to its branch. |
-| `student_fee_charges` | Assign and list student charges through fee masters. | Master, session and student references require matching branches. The v4 invoice link and discount amount remain pending. |
+| `student_fee_charges` | Assign and list student charges through fee masters. | Master, session and student references require matching branches. Charges created by fee assignment now store gross, discount and net amounts. The v4 invoice link remains pending. |
 | `fee_invoices`, `fee_payments` | Legacy invoice issue, list and eligible void, plus payment posting and history. | The v4 monthly invoice, decimal totals, payment method and session relationship remain pending. |
 | `expense_heads`, `expenses` | Category and expense management. | v4 column names and relationship endpoints are present. |
 | `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | Branch roles, membership assignments, direct permissions and a read-only capability catalogue. | v4 column names and relationship endpoints are present. Database-level role and team agreement remains a separate hardening item. |
@@ -294,3 +294,7 @@ Publish one School Pages record per program with a slug beginning with `program-
 ## R31 · Double-entry accounting
 
 The branch journal supports balanced posting and branch-scoped reversals. New receipts posted through the Finance pilot form include a deposit account and produce journal entries and offsets. New fee charges for finance-enabled branches post to receivables and fee income. New expenses for finance-enabled branches post with Cash, Bank, or Supplier Payables as the credit. Opening balances can be posted through Accounting periods. Existing branch finance permissions gate the Finance Overview with date-filtered totals and journal details. Posted expenses support full supplier settlement and reversal through Expenses list.
+
+## R32 · Student discounts at charge creation
+
+New v4 charges apply matching student discounts once at assignment. Existing charges keep their stored amounts, and finance-enabled branches journal the net for new charges.

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FeeMaster;
 use App\Models\School;
 use App\Models\StudentFeeCharge;
+use App\Services\ApplyStudentFeeDiscount;
 use App\Services\BranchAccountingPeriods;
 use App\Services\BranchFinanceAvailability;
 use App\Services\BranchJournal;
@@ -100,6 +101,7 @@ class FeeMasterController extends Controller
         BranchFinanceAvailability $finance,
         BranchAccountingPeriods $calendar,
         BranchJournal $journal,
+        ApplyStudentFeeDiscount $discounts,
     ): JsonResponse {
         $record = $this->accessibleSchool($request, $school, 'manage');
         $master = $record->feeMasters()->with('feeGroup.grades')->findOrFail($feeMaster);
@@ -130,14 +132,19 @@ class FeeMasterController extends Controller
         }
 
         $journalEnabled = $finance->allows($school);
-        $created = DB::transaction(function () use ($students, $master, $record, $session, $journalEnabled, $finance, $calendar, $journal): int {
+        $created = DB::transaction(function () use ($students, $master, $record, $session, $journalEnabled, $finance, $calendar, $journal, $discounts): int {
             if ($journalEnabled) {
                 $calendar->lockBranch($record->id);
             }
 
+            $existing = StudentFeeCharge::query()->where('school_id', $record->id)
+                ->where('fee_master_id', $master->id)->where('billing_month', $master->billing_month)
+                ->whereIn('student_id', $students->modelKeys())->pluck('student_id')->all();
+            $pending = $students->except($existing);
+            $rules = $discounts->rules($record->id, $master, $pending->modelKeys(), now()->toDateString());
             $createdCount = 0;
             $postingDate = null;
-            foreach ($students as $student) {
+            foreach ($pending as $student) {
                 $charge = StudentFeeCharge::query()->firstOrCreate([
                     'fee_master_id' => $master->id,
                     'student_id' => $student->id,
@@ -145,7 +152,7 @@ class FeeMasterController extends Controller
                 ], [
                     'school_id' => $record->id,
                     'school_session_id' => $session->id,
-                    'amount' => $master->amount,
+                    ...$discounts->amounts($master->amount, $rules->get($student->id, collect())),
                     'due_date' => $master->due_date,
                     'status' => 'open',
                 ]);

@@ -50,6 +50,20 @@ class BranchAccountingPeriodApiTest extends TestCase
         $this->postJson("$url/$id/close")->assertUnprocessable();
         $this->assertDatabaseCount('branch_accounting_period_events', 1);
 
+        $opening = "$url/opening-balances";
+        $balances = [
+            'posted_on' => '2026-11-01', 'cash_minor' => 12000, 'bank_minor' => 50000,
+            'receivables_minor' => 30000, 'payables_minor' => 10000,
+        ];
+        $this->postJson("/api/schools/{$other->id}/accounting-periods/opening-balances", $balances)->assertNotFound();
+        $entry = $this->postJson($opening, $balances)->assertOk()->json('data.entry_id');
+        $this->postJson($opening, $balances)->assertOk()->assertJsonPath('data.entry_id', $entry);
+        $this->postJson($opening, array_replace($balances, ['cash_minor' => 1]))->assertConflict();
+        $this->assertDatabaseHas('branch_journal_entries', ['id' => $entry, 'school_id' => $branch->id, 'actor_id' => $user->id]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $entry, 'account' => 'opening_equity', 'amount_minor' => -82000]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $entry, 'account' => 'supplier_payables', 'amount_minor' => -10000]);
+        $this->assertDatabaseCount('branch_journal_entries', 1);
+
         $fees = DB::table('modules')->where('slug', 'fees')->value('id');
         DB::table('school_modules')->insert(['school_id' => $branch->id, 'module_id' => $fees, 'is_enabled' => false]);
         $this->getJson($url)->assertForbidden();

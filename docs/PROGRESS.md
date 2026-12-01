@@ -293,4 +293,4 @@ Publish one School Pages record per program with a slug beginning with `program-
 
 ## R31 · Double-entry accounting
 
-The branch journal supports balanced posting and branch-scoped reversals. New receipts posted through the Finance pilot form include a deposit account and produce journal entries and offsets. New fee charges for finance-enabled branches post to receivables and fee income. New expenses for finance-enabled branches post with Cash, Bank, or Supplier Payables as the credit. Supplier payment and expense correction flows, opening balances, and the school admin overview remain pending.
+The branch journal supports balanced posting and branch-scoped reversals. New receipts posted through the Finance pilot form include a deposit account and produce journal entries and offsets. New fee charges for finance-enabled branches post to receivables and fee income. New expenses for finance-enabled branches post with Cash, Bank, or Supplier Payables as the credit. Opening balances can be posted through Accounting periods. Supplier payment and expense correction flows and the school admin overview remain pending.

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class BranchJournal
@@ -20,6 +21,31 @@ class BranchJournal
     ];
 
     public function __construct(private readonly BranchAccountingPeriods $calendar) {}
+
+    /** @param array<string, int> $balances */
+    public function openBalances(int $branch, int $actor, string $date, array $balances): int
+    {
+        $lines = array_filter($balances + ['opening_equity' => -array_sum($balances)]);
+        if (count($lines) < 2) {
+            throw ValidationException::withMessages(['balances' => 'Provide at least one nonzero opening balance.']);
+        }
+
+        return DB::transaction(function () use ($branch, $actor, $date, $lines): int {
+            $this->calendar->lockBranch($branch);
+            $entries = DB::table('branch_journal_entries')->where('school_id', $branch);
+            if (! (clone $entries)->where('source_key', 'opening-balances')->exists()) {
+                if ((clone $entries)->where('posted_on', '<', $date)->exists()) {
+                    throw ValidationException::withMessages(['posted_on' => 'Use an opening date on or before the first journal posting.']);
+                }
+                $period = $this->calendar->current($branch);
+                if ($date < $period['starts_on'] || $date > $period['accounting_date']) {
+                    throw ValidationException::withMessages(['posted_on' => 'Use a date within the open period through today.']);
+                }
+            }
+
+            return $this->write($branch, $date, 'opening-balances', $lines, $actor);
+        }, 3);
+    }
 
     public function reverse(int $branch, int $original, string $date): int
     {
@@ -40,15 +66,15 @@ class BranchJournal
     /** @param array<string, int> $lines Positive amounts are debits and negative amounts are credits. */
     public function post(int $branch, string $date, string $source, array $lines): int
     {
-        if (str_starts_with($source, 'reversal:')) {
-            throw new InvalidArgumentException('The reversal source prefix is reserved.');
+        if (str_starts_with($source, 'reversal:') || $source === 'opening-balances') {
+            throw new InvalidArgumentException('This journal source key is reserved.');
         }
 
         return $this->write($branch, $date, $source, $lines);
     }
 
     /** @param array<string, int> $lines */
-    private function write(int $branch, string $date, string $source, array $lines): int
+    private function write(int $branch, string $date, string $source, array $lines, ?int $actor = null): int
     {
         if (! preg_match('/\A[a-z0-9:_-]{1,120}\z/', $source) || ! preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $date)) {
             throw new InvalidArgumentException('Provide a valid source key and posting date.');
@@ -71,7 +97,7 @@ class BranchJournal
         ksort($lines);
         $hash = hash('sha256', json_encode([$date, $lines], JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($branch, $date, $source, $lines, $hash): int {
+        return DB::transaction(function () use ($branch, $date, $source, $lines, $hash, $actor): int {
             $this->calendar->lockBranch($branch);
             $entry = DB::table('branch_journal_entries')->where('school_id', $branch)->where('source_key', $source)->lockForUpdate()->first();
             if ($entry !== null) {
@@ -89,6 +115,7 @@ class BranchJournal
 
             $id = DB::table('branch_journal_entries')->insertGetId([
                 'school_id' => $branch,
+                'actor_id' => $actor,
                 'period_id' => $period['period_id'],
                 'posted_on' => $date,
                 'source_key' => $source,

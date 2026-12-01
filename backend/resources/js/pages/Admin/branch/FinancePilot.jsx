@@ -192,6 +192,38 @@ function Reversals({ path, list }) {
     </section>;
 }
 
+const openingBalanceFields = {
+    cash_minor: 'Cash',
+    bank_minor: 'Bank',
+    receivables_minor: 'Student receivables',
+    payables_minor: 'Supplier payables',
+};
+
+function OpeningBalances({ path, period, mutation, onSuccess }) {
+    function submit(event) {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        const amounts = Object.keys(openingBalanceFields).map(key => {
+            const [whole, fraction = ''] = String(fields.get(key)).split('.');
+            return [key, Number(whole) * 100 + Number(fraction.padEnd(2, '0'))];
+        });
+        mutation.submit(`${path}/opening-balances`, {
+            posted_on: fields.get('posted_on'), ...Object.fromEntries(amounts),
+        }, onSuccess);
+    }
+
+    return <form className="space-y-2" onSubmit={submit}>
+        <h3>Opening balances</h3>
+        <p>Enter verified balances immediately before the first journal activity on the opening date.</p>
+        <fieldset className="flex flex-wrap gap-2" disabled={mutation.busy}>
+            <label>Opening date <input name="posted_on" type="date" min={period.starts_on} max={period.ends_on} defaultValue={period.starts_on} required /></label>
+            {Object.entries(openingBalanceFields).map(([key, label]) =>
+                <label key={key}>{label} (PKR) <input name={key} inputMode="decimal" pattern="[0-9]{1,10}([.][0-9]{1,2})?" defaultValue="0" required /></label>)}
+            <button className="primary-button" type="submit">Post opening balances</button>
+        </fieldset>
+    </form>;
+}
+
 function Periods({ path, list, readOnly }) {
     const [zone, setZone] = useState(null);
     const [month, setMonth] = useState('');
@@ -219,6 +251,9 @@ function Periods({ path, list, readOnly }) {
                 <label>Accounting month <input type="month" required value={month} onChange={event => setMonth(event.target.value)} /></label>
                 <button className="primary-button" disabled={mutation.busy || !calendar.timezone || Boolean(open)}>Open period</button>
             </form>}
+            {calendar.opening_balances && <p>Opening balances posted on {calendar.opening_balances.posted_on} · Journal #{calendar.opening_balances.id}</p>}
+            {!readOnly && open && !calendar.opening_balances &&
+                <OpeningBalances path={path} period={open} mutation={mutation} onSuccess={success('Opening balances posted.')} />}
             {calendar.periods.map(period => <p key={period.id}>{period.month} · {period.status} · {period.starts_on} to {period.ends_on}</p>)}
             {!readOnly && open && <button type="button" disabled={mutation.busy} onClick={() => {
                 if (window.confirm(`Close ${open.month}? A closed period cannot be reopened.`)) {

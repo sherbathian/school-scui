@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\BranchAccountingPeriods;
 use App\Services\BranchFinanceAvailability;
+use App\Services\BranchJournal;
 use App\Services\BranchModules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class BranchAccountingPeriodController extends Controller
 {
@@ -29,8 +31,37 @@ class BranchAccountingPeriodController extends Controller
             'status' => $row->open_marker === 'open' ? 'open' : 'closed',
         ]);
 
-        return response()->json(['data' => ['timezone' => $rows->first()?->timezone, 'periods' => $periods]])
+        $opening = DB::table('branch_journal_entries')->where('school_id', $school)
+            ->where('source_key', 'opening-balances')->first(['id', 'posted_on']);
+
+        return response()->json(['data' => ['timezone' => $rows->first()?->timezone, 'periods' => $periods, 'opening_balances' => $opening]])
             ->header('Cache-Control', 'no-store');
+    }
+
+    public function openingBalances(Request $request, int $school, BranchModules $modules, BranchJournal $journal): JsonResponse
+    {
+        $this->authorizePilot($request, $school, $modules, writing: true);
+        $amount = ['required', 'integer:strict', 'min:0', 'max:999999999999'];
+        $data = $request->validate([
+            'posted_on' => ['required', 'date_format:Y-m-d'],
+            'cash_minor' => $amount,
+            'bank_minor' => $amount,
+            'receivables_minor' => $amount,
+            'payables_minor' => $amount,
+        ]);
+
+        try {
+            $entry = $journal->openBalances($school, $request->user()->id, $data['posted_on'], [
+                'cash' => $data['cash_minor'],
+                'bank' => $data['bank_minor'],
+                'student_receivables' => $data['receivables_minor'],
+                'supplier_payables' => -$data['payables_minor'],
+            ]);
+        } catch (InvalidArgumentException $error) {
+            abort(409, $error->getMessage());
+        }
+
+        return response()->json(['data' => ['entry_id' => $entry]]);
     }
 
     public function configureTimezone(Request $request, int $school, BranchModules $modules, BranchAccountingPeriods $calendar): Response

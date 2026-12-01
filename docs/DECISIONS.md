@@ -95,3 +95,5 @@ The Finance pilot receipt form requires Cash or Bank. Receipt API calls without 
 Fee assignment journals new positive charges in the active branch accounting period when finance is enabled. Existing assignments are handled through the opening balance review.
 
 New finance-enabled expenses post to Other Expense until expense heads can be mapped to ledger accounts. Posted expenses are protected from edits and deletion. Corrections require a journal reversal.
+
+Opening balances use a single audited entry per branch, with verified cash, bank, receivables and payables offset to Opening Equity. The posting date must be in the current open period and on or before the first journal posting.

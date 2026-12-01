@@ -36,10 +36,10 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstituteClaimController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolUserController;
+use App\Http\Middleware\AuthorizeAdminServices;
 use App\Http\Middleware\RequireBranchModule;
 use App\Http\Middleware\RequireSchoolPermission;
 use App\Http\Middleware\ResolveSchoolPermissionTeam;
-use App\Http\Middleware\AuthorizeAdminServices;
 use App\Http\Middleware\RestrictPersonalAccessToken;
 use App\Models\School;
 use Illuminate\Support\Facades\Route;
@@ -206,6 +206,7 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::prefix('/schools/{school}/accounting-periods')->where(['school' => '[0-9]+'])->group(function (): void {
         Route::get('/', [BranchAccountingPeriodController::class, 'index']);
         Route::patch('/timezone', [BranchAccountingPeriodController::class, 'configureTimezone']);
+        Route::post('/opening-balances', [BranchAccountingPeriodController::class, 'openingBalances']);
         Route::post('/', [BranchAccountingPeriodController::class, 'store']);
         Route::post('/{period}/close', [BranchAccountingPeriodController::class, 'close'])->whereNumber('period');
     });

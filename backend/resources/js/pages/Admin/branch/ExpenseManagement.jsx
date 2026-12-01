@@ -9,7 +9,10 @@ async function readData(response, includeMetadata = false) {
   return includeMetadata ? result : result.data
 }
 
-const emptyExpense = { expense_head_id: '', name: '', invoice_number: '', expense_date: new Date().toISOString().slice(0, 10), amount: '', description: '' }
+const localDate = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+  .map(part => String(part).padStart(2, '0')).join('-')
+
+const emptyExpense = () => ({ expense_head_id: '', name: '', invoice_number: '', expense_date: localDate(new Date()), amount: '', description: '' })
 const headFields = [{ key: 'title', label: 'title', required: true }, { key: 'description', label: 'description' }]
 const expenseFields = [{ key: 'expense_head_id', label: 'expense_head_id', required: true }, { key: 'name', label: 'name', required: true }, { key: 'invoice_number', label: 'invoice_number' }, { key: 'expense_date', label: 'expense_date', required: true }, { key: 'amount', label: 'amount', required: true }, { key: 'description', label: 'description' }]
 const expenseExportFields = [...expenseFields, { key: 'expense_head', label: 'expense_head' }]
@@ -89,21 +92,20 @@ export default function ExpenseManagement({ school, activeView = 'expense-search
   const headTable = useTable(heads, headSearch, headPageSize)
   const reportRows = useMemo(() => {
     const today = new Date()
-    let from = null
-    let to = today
-    if (searchType === 'week') { from = new Date(today); from.setDate(today.getDate() - today.getDay()) }
-    if (searchType === 'month') from = new Date(today.getFullYear(), today.getMonth(), 1)
-    if (searchType === 'year') from = new Date(today.getFullYear(), 0, 1)
-    if (searchType === 'custom') { from = customFrom ? new Date(`${customFrom}T00:00:00`) : null; to = customTo ? new Date(`${customTo}T23:59:59`) : null }
+    let from = ''
+    let to = searchType === 'all' ? '' : localDate(today)
+    if (searchType === 'week') from = localDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay()))
+    if (searchType === 'month') from = localDate(new Date(today.getFullYear(), today.getMonth(), 1))
+    if (searchType === 'year') from = localDate(new Date(today.getFullYear(), 0, 1))
+    if (searchType === 'custom') { from = customFrom; to = customTo }
     return expenses.filter((row) => {
-      const date = new Date(`${row.expense_date}T12:00:00`)
-      const matchesDate = (!from || date >= from) && (!to || date <= to)
+      const matchesDate = (!from || row.expense_date >= from) && (!to || row.expense_date <= to)
       const matchesSearch = `${row.name} ${row.invoice_number || ''} ${row.expense_head || ''} ${row.description || ''}`.toLowerCase().includes(reportSearch.toLowerCase())
       return matchesDate && matchesSearch
     })
   }, [expenses, searchType, customFrom, customTo, reportSearch])
   const reportTable = useTable(reportRows, '', reportPageSize)
-  const total = reportRows.reduce((sum, row) => sum + Number(row.amount || 0), 0)
+  const total = reportRows.reduce((sum, row) => sum + (row.journal_status === 'reversed' ? 0 : Number(row.amount || 0)), 0)
 
   async function importHead(row) {
     const created = await readData(await apiRequest(`/api/schools/${school.id}/expense-heads`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row) }))
@@ -137,7 +139,7 @@ export default function ExpenseManagement({ school, activeView = 'expense-search
       const response = await apiRequest(`/api/schools/${school.id}/expenses${editingExpenseId ? `/${editingExpenseId}` : ''}`, { method: editingExpenseId ? 'POST' : 'POST', body: editingExpenseId ? (() => { data.append('_method', 'PATCH'); return data })() : data })
       const saved = await readData(response)
       setExpenses((current) => editingExpenseId ? current.map((item) => item.id === saved.id ? saved : item) : [saved, ...current])
-      setDraftExpense(emptyExpense); setAttachment(null); setEditingExpenseId(null); form.reset(); setSuccess(editingExpenseId ? 'Expense updated.' : 'Expense recorded.')
+      setDraftExpense(emptyExpense()); setAttachment(null); setEditingExpenseId(null); form.reset(); setSuccess(editingExpenseId ? 'Expense updated.' : 'Expense recorded.')
     } catch (saveError) { setError(saveError.message) } finally { setBusy(false) }
   }
 
@@ -149,6 +151,41 @@ export default function ExpenseManagement({ school, activeView = 'expense-search
   async function removeExpense(expense) {
     if (!window.confirm(`Delete expense “${expense.name}”?`)) return
     try { await readData(await apiRequest(`/api/schools/${school.id}/expenses/${expense.id}`, { method: 'DELETE' })); setExpenses((current) => current.filter((item) => item.id !== expense.id)); setSuccess('Expense deleted.') } catch (deleteError) { setError(deleteError.message) }
+  }
+
+  async function changePosting(expense, account) {
+    if (!account && !window.confirm('Reverse this expense and any recorded settlement?')) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const action = account ? 'settlement' : 'journal-reversal'
+      await readData(await apiRequest(`/api/schools/${school.id}/expenses/${expense.id}/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(account ? { payment_account: account } : {}),
+      }))
+      await refresh()
+      setSuccess(account ? 'Supplier payment recorded.' : 'Expense reversed.')
+    } catch (postingError) {
+      setError(postingError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function expenseActions(row) {
+    if (!row.journal_status) return <>
+      <TableAction action="edit" label="Edit expense" onClick={() => editExpense(row)} />
+      <TableAction action="delete" label="Delete expense" danger onClick={() => removeExpense(row)} />
+    </>
+    return <>
+      {row.journal_status === 'unpaid' && <>
+        <button type="button" disabled={busy} onClick={() => changePosting(row, 'cash')}>Record cash payment</button>
+        <button type="button" disabled={busy} onClick={() => changePosting(row, 'bank')}>Record bank payment</button>
+      </>}
+      {row.journal_status !== 'reversed' && <button type="button" disabled={busy} onClick={() => changePosting(row)}>Reverse expense</button>}
+    </>
   }
 
   function editExpense(expense) {
@@ -164,8 +201,8 @@ export default function ExpenseManagement({ school, activeView = 'expense-search
 
   function table(rows, controls, type) {
     const isHeads = type === 'heads'
-    const columns = isHeads ? [['title', 'Expense head'], ['description', 'Description']] : [['name', 'Name'], ...(type === 'search' ? [] : [['description', 'Description']]), ['invoice_number', 'Invoice number'], ...(type === 'search' ? [['expense_head', 'Expense head']] : []), ['expense_date', 'Date'], ['amount', 'Amount']]
-    return <><div className="crud-table-wrap"><table className="crud-table expense-table"><thead><tr>{columns.map(([key, label]) => <th key={key}><SortableHeader label={label} field={key} sort={controls.sort} setSort={controls.setSort} /></th>)}{!isHeads || activeView === 'expense-heads' ? <th>Actions</th> : null}</tr></thead><tbody>{rows.map((row) => <tr key={row.id}>{columns.map(([key]) => <td key={key}>{key === 'amount' ? Number(row[key]).toLocaleString(undefined, { minimumFractionDigits: 2 }) : row[key] || '—'}{key === 'expense_head' && row.expense_date ? <small>{row.expense_date}</small> : null}</td>)}{!isHeads ? <td><div className="expense-row-actions">{row.attachment_url ? <a className="table-action" href={row.attachment_url} target="_blank" rel="noreferrer" aria-label="Open attachment" title="Open attachment">↗</a> : null}{canManage ? <><TableAction action="edit" label="Edit expense" onClick={() => editExpense(row)} /><TableAction action="delete" label="Delete expense" danger onClick={() => removeExpense(row)} /></> : null}</div></td> : activeView === 'expense-heads' ? <td><div className="expense-row-actions">{canManage ? <><TableAction action="edit" label="Edit expense head" onClick={() => editHead(row)} /><TableAction action="delete" label="Delete expense head" danger onClick={() => removeHead(row)} /></> : null}</div></td> : null}</tr>)}{!rows.length ? <tr><td className="expense-empty-cell" colSpan={columns.length + 1}>No matching records found.</td></tr> : null}</tbody>{type === 'search' ? <tfoot><tr><td colSpan={columns.length - 1}>Grand total</td><td>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr></tfoot> : null}</table></div><TablePager table={controls} pageSize={type === 'heads' ? headPageSize : reportPageSize} setPageSize={type === 'heads' ? setHeadPageSize : setReportPageSize} /></>
+    const columns = isHeads ? [['title', 'Expense head'], ['description', 'Description']] : [['name', 'Name'], ...(type === 'search' ? [] : [['description', 'Description']]), ['invoice_number', 'Invoice number'], ...(type === 'search' ? [['expense_head', 'Expense head']] : []), ['expense_date', 'Date'], ['amount', 'Amount'], ...(journalEnabled ? [['journal_status', 'Posting status']] : [])]
+    return <><div className="crud-table-wrap"><table className="crud-table expense-table"><thead><tr>{columns.map(([key, label]) => <th key={key}><SortableHeader label={label} field={key} sort={controls.sort} setSort={controls.setSort} /></th>)}{!isHeads || activeView === 'expense-heads' ? <th>Actions</th> : null}</tr></thead><tbody>{rows.map((row) => <tr key={row.id}>{columns.map(([key]) => <td key={key}>{key === 'amount' ? Number(row[key]).toLocaleString(undefined, { minimumFractionDigits: 2 }) : key === 'journal_status' ? ({ paid: 'Paid', unpaid: 'Unpaid', reversed: 'Reversed' }[row[key]] ?? 'Unposted') : row[key] || '—'}{key === 'expense_head' && row.expense_date ? <small>{row.expense_date}</small> : null}</td>)}{!isHeads ? <td><div className="expense-row-actions">{row.attachment_url ? <a className="table-action" href={row.attachment_url} target="_blank" rel="noreferrer" aria-label="Open attachment" title="Open attachment">↗</a> : null}{canManage ? expenseActions(row) : null}</div></td> : activeView === 'expense-heads' ? <td><div className="expense-row-actions">{canManage ? <><TableAction action="edit" label="Edit expense head" onClick={() => editHead(row)} /><TableAction action="delete" label="Delete expense head" danger onClick={() => removeHead(row)} /></> : null}</div></td> : null}</tr>)}{!rows.length ? <tr><td className="expense-empty-cell" colSpan={columns.length + 1}>No matching records found.</td></tr> : null}</tbody>{type === 'search' ? <tfoot><tr><td colSpan={columns.findIndex(([key]) => key === 'amount')}>Grand total</td><td>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr></tfoot> : null}</table></div><TablePager table={controls} pageSize={type === 'heads' ? headPageSize : reportPageSize} setPageSize={type === 'heads' ? setHeadPageSize : setReportPageSize} /></>
   }
 
   return <section className="academic-panel expense-module">
@@ -186,7 +223,7 @@ export default function ExpenseManagement({ school, activeView = 'expense-search
         {table(headTable.rows, headTable, 'heads')}
       </section>}
     </> : null}
-      {canManage && (activeView === 'expense-add' || (activeView === 'expense-search' && editingExpenseId)) ? <form className="expense-form-panel" onSubmit={saveExpense}><div className="expense-form-heading"><div><h3>{editingExpenseId ? 'Edit expense' : 'Add expense'}</h3><p>Enter the expense details and attach a supporting document if available.</p></div><button className="quiet-button" type="button" onClick={() => { setEditingExpenseId(null); setDraftExpense(emptyExpense); setAttachment(null); if (activeView === 'expense-add') onNavigate?.('expense-search') }}>Cancel</button></div><div className="expense-form-grid"><label>Expense head <span>*</span><select required value={draftExpense.expense_head_id} onChange={(event) => setDraftExpense({ ...draftExpense, expense_head_id: event.target.value })}><option value="">Select an expense head</option>{heads.map((head) => <option key={head.id} value={head.id}>{head.title}</option>)}</select></label><label>Name <span>*</span><input required value={draftExpense.name} onChange={(event) => setDraftExpense({ ...draftExpense, name: event.target.value })} /></label><label>Invoice number<input value={draftExpense.invoice_number} onChange={(event) => setDraftExpense({ ...draftExpense, invoice_number: event.target.value })} /></label><label>Date <span>*</span><input type="date" required value={draftExpense.expense_date} onChange={(event) => setDraftExpense({ ...draftExpense, expense_date: event.target.value })} /></label><label>Amount <span>*</span><input type="number" min="0.01" step="0.01" required value={draftExpense.amount} onChange={(event) => setDraftExpense({ ...draftExpense, amount: event.target.value })} /></label>{journalEnabled && !editingExpenseId ? <label>Payment <span>*</span><select required value={draftExpense.payment_account || ''} onChange={(event) => setDraftExpense({ ...draftExpense, payment_account: event.target.value })}><option value="">Select payment status</option><option value="cash">Paid from cash</option><option value="bank">Paid from bank</option><option value="supplier_payables">Unpaid</option></select></label> : null}<label>Attach document<input type="file" accept=".pdf,image/png,image/jpeg" onChange={(event) => setAttachment(event.target.files?.[0] || null)} /><small>PDF or image · max 5 MB</small></label><label className="expense-description-field">Description<textarea rows="3" value={draftExpense.description} onChange={(event) => setDraftExpense({ ...draftExpense, description: event.target.value })} /></label></div><div className="student-form-actions"><button className="primary-button small-button" disabled={busy}>{busy ? 'Saving…' : editingExpenseId ? 'Save changes' : 'Save expense'}</button></div></form> : null}
+      {canManage && (activeView === 'expense-add' || (activeView === 'expense-search' && editingExpenseId)) ? <form className="expense-form-panel" onSubmit={saveExpense}><div className="expense-form-heading"><div><h3>{editingExpenseId ? 'Edit expense' : 'Add expense'}</h3><p>Enter the expense details and attach a supporting document if available.</p></div><button className="quiet-button" type="button" onClick={() => { setEditingExpenseId(null); setDraftExpense(emptyExpense()); setAttachment(null); if (activeView === 'expense-add') onNavigate?.('expense-search') }}>Cancel</button></div><div className="expense-form-grid"><label>Expense head <span>*</span><select required value={draftExpense.expense_head_id} onChange={(event) => setDraftExpense({ ...draftExpense, expense_head_id: event.target.value })}><option value="">Select an expense head</option>{heads.map((head) => <option key={head.id} value={head.id}>{head.title}</option>)}</select></label><label>Name <span>*</span><input required value={draftExpense.name} onChange={(event) => setDraftExpense({ ...draftExpense, name: event.target.value })} /></label><label>Invoice number<input value={draftExpense.invoice_number} onChange={(event) => setDraftExpense({ ...draftExpense, invoice_number: event.target.value })} /></label><label>Date <span>*</span><input type="date" required value={draftExpense.expense_date} onChange={(event) => setDraftExpense({ ...draftExpense, expense_date: event.target.value })} /></label><label>Amount <span>*</span><input type="number" min="0.01" step="0.01" required value={draftExpense.amount} onChange={(event) => setDraftExpense({ ...draftExpense, amount: event.target.value })} /></label>{journalEnabled && !editingExpenseId ? <label>Payment <span>*</span><select required value={draftExpense.payment_account || ''} onChange={(event) => setDraftExpense({ ...draftExpense, payment_account: event.target.value })}><option value="">Select payment status</option><option value="cash">Paid from cash</option><option value="bank">Paid from bank</option><option value="supplier_payables">Unpaid</option></select></label> : null}<label>Attach document<input type="file" accept=".pdf,image/png,image/jpeg" onChange={(event) => setAttachment(event.target.files?.[0] || null)} /><small>PDF or image · max 5 MB</small></label><label className="expense-description-field">Description<textarea rows="3" value={draftExpense.description} onChange={(event) => setDraftExpense({ ...draftExpense, description: event.target.value })} /></label></div><div className="student-form-actions"><button className="primary-button small-button" disabled={busy}>{busy ? 'Saving…' : editingExpenseId ? 'Save changes' : 'Save expense'}</button></div></form> : null}
     {activeView === 'expense-search' && !editingExpenseId ? <><section className="expense-card expense-criteria"><header><h3>Select criteria</h3><p>Filter expenses by period and match a name, invoice number or expense head.</p></header><div className="expense-criteria-grid"><label>Search type<select value={searchType} onChange={(event) => setSearchType(event.target.value)}><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom date range</option><option value="all">All dates</option></select></label>{searchType === 'custom' ? <><label>From<input type="date" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} /></label><label>To<input type="date" value={customTo} onChange={(event) => setCustomTo(event.target.value)} /></label></> : null}<label className="expense-search-wide">Search<input placeholder="Search by expense" value={reportSearch} onChange={(event) => setReportSearch(event.target.value)} /></label></div></section><section className="expense-card"><header className="expense-report-heading"><div><h3>Expense list</h3><p>{reportRows.length} matching records</p></div><strong>Total {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong></header><DataTools title="Expenses" rows={reportRows} fields={journalEnabled ? [...expenseFields, { key: 'payment_account', label: 'payment_account', required: true }] : expenseFields} exportFields={expenseExportFields} canImport={canManage} onImport={importExpense} />{table(reportTable.rows, reportTable, 'search')}</section></> : null}
   </section>
 }

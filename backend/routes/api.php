@@ -149,6 +149,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/expenses', [ExpenseController::class, 'store']);
     Route::patch('/schools/{school}/expenses/{expense}', [ExpenseController::class, 'update']);
     Route::delete('/schools/{school}/expenses/{expense}', [ExpenseController::class, 'destroy']);
+    Route::post('/schools/{school}/expenses/{expense}/settlement', [ExpenseController::class, 'settle'])->whereNumber('expense');
+    Route::post('/schools/{school}/expenses/{expense}/journal-reversal', [ExpenseController::class, 'reverse'])->whereNumber('expense');
     Route::get('/schools/{school}/staff-lookups/{lookupType}', [StaffLookupController::class, 'index']);
     Route::post('/schools/{school}/staff-lookups/{lookupType}', [StaffLookupController::class, 'store']);
     Route::patch('/schools/{school}/staff-lookups/{lookupType}/{lookup}', [StaffLookupController::class, 'update']);

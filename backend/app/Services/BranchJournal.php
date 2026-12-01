@@ -47,9 +47,9 @@ class BranchJournal
         }, 3);
     }
 
-    public function reverse(int $branch, int $original, string $date): int
+    public function reverse(int $branch, int $original, string $date, ?int $actor = null): int
     {
-        return DB::transaction(function () use ($branch, $original, $date): int {
+        return DB::transaction(function () use ($branch, $original, $date, $actor): int {
             $this->calendar->lockBranch($branch);
             $entry = DB::table('branch_journal_entries')->where('school_id', $branch)->where('id', $original)->first();
             if ($entry === null || str_starts_with($entry->source_key, 'reversal:') || $date < $entry->posted_on) {
@@ -59,18 +59,18 @@ class BranchJournal
             $lines = DB::table('branch_journal_lines')->where('entry_id', $original)->pluck('amount_minor', 'account')
                 ->map(fn ($amount): int => -(int) $amount)->all();
 
-            return $this->write($branch, $date, "reversal:{$original}", $lines);
+            return $this->write($branch, $date, "reversal:{$original}", $lines, $actor);
         }, 3);
     }
 
     /** @param array<string, int> $lines Positive amounts are debits and negative amounts are credits. */
-    public function post(int $branch, string $date, string $source, array $lines): int
+    public function post(int $branch, string $date, string $source, array $lines, ?int $actor = null): int
     {
         if (str_starts_with($source, 'reversal:') || $source === 'opening-balances') {
             throw new InvalidArgumentException('This journal source key is reserved.');
         }
 
-        return $this->write($branch, $date, $source, $lines);
+        return $this->write($branch, $date, $source, $lines, $actor);
     }
 
     /** @param array<string, int> $lines */

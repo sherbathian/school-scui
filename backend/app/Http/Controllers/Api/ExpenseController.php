@@ -83,8 +83,26 @@ class ExpenseController extends Controller
             $query->whereDate('expense_date', '<=', $filters['date_to']);
         }
 
+        $expenses = $query->get();
+        $entries = DB::table('branch_journal_entries')->where('school_id', $school);
+        $originals = (clone $entries)->where('source_key', 'like', 'expense:%')->pluck('id', 'source_key');
+        $settlements = (clone $entries)->where('source_key', 'like', 'expense-settlement:%')->pluck('id', 'source_key');
+        $reversals = (clone $entries)->where('source_key', 'like', 'reversal:%')->pluck('id', 'source_key');
+        $unpaid = DB::table('branch_journal_lines')->whereIntegerInRaw('entry_id', $originals->values())
+            ->where('account', 'supplier_payables')->pluck('entry_id')->flip();
+
         return response()->json([
-            'data' => $query->get()->map(fn (Expense $expense): array => $this->expenseData($expense))->values(),
+            'data' => $expenses->map(function (Expense $expense) use ($originals, $settlements, $reversals, $unpaid): array {
+                $entry = $originals->get("expense:{$expense->id}");
+                $status = match (true) {
+                    $entry === null => null,
+                    $reversals->has("reversal:{$entry}") => 'reversed',
+                    $unpaid->has($entry) && ! $settlements->has("expense-settlement:{$expense->id}") => 'unpaid',
+                    default => 'paid',
+                };
+
+                return $this->expenseData($expense) + ['journal_status' => $status];
+            })->values(),
             'journal_enabled' => app(BranchFinanceAvailability::class)->allows($school),
         ]);
     }
@@ -113,7 +131,7 @@ class ExpenseController extends Controller
             $validated['attachment_path'] = $file->store("expenses/{$school}", 'local');
         }
         try {
-            $expense = DB::transaction(function () use ($record, $validated, $account, $calendar, $journal): Expense {
+            $expense = DB::transaction(function () use ($record, $validated, $account, $calendar, $journal, $request): Expense {
                 if ($account !== null) {
                     $period = $calendar->current($record->id);
                     if ($validated['expense_date'] < $period['starts_on'] || $validated['expense_date'] > $period['accounting_date']) {
@@ -126,7 +144,7 @@ class ExpenseController extends Controller
                     $journal->post($record->id, $validated['expense_date'], "expense:{$expense->id}", [
                         'other_expense' => $minor,
                         $account => -$minor,
-                    ]);
+                    ], $request->user()->id);
                 }
 
                 return $expense;
@@ -171,6 +189,68 @@ class ExpenseController extends Controller
         $expenseRecord->delete();
 
         return response()->json([], 204);
+    }
+
+    public function settle(Request $request, int $school, int $expense, BranchAccountingPeriods $calendar, BranchJournal $journal): JsonResponse
+    {
+        $this->authorizeJournalChange($request, $school, $expense);
+        $data = $request->validate(['payment_account' => ['required', Rule::in(['cash', 'bank'])]]);
+        $account = $data['payment_account'];
+
+        $id = DB::transaction(function () use ($school, $expense, $calendar, $journal, $account, $request): int {
+            $calendar->lockBranch($school);
+            $entries = DB::table('branch_journal_entries')->where('school_id', $school);
+            $original = (clone $entries)->where('source_key', "expense:{$expense}")->value('id');
+            abort_if($original === null || (clone $entries)->where('source_key', "reversal:{$original}")->exists(), 409, 'The expense has no outstanding journal posting.');
+            $amount = DB::table('branch_journal_lines')->where('entry_id', $original)->where('account', 'supplier_payables')->value('amount_minor');
+            abort_if($amount === null, 409, 'Only unpaid expenses can be settled.');
+            $existing = (clone $entries)->where('source_key', "expense-settlement:{$expense}")->first();
+            if ($existing !== null) {
+                abort_unless(DB::table('branch_journal_lines')->where('entry_id', $existing->id)->where('account', $account)->exists(),
+                    409, 'The expense has already been settled from another account.');
+
+                return (int) $existing->id;
+            }
+
+            $date = $calendar->current($school)['accounting_date'];
+
+            return $journal->post($school, $date, "expense-settlement:{$expense}", ['supplier_payables' => -(int) $amount, $account => (int) $amount], $request->user()->id);
+        }, 3);
+
+        return response()->json(['data' => ['entry_id' => $id]]);
+    }
+
+    public function reverse(Request $request, int $school, int $expense, BranchAccountingPeriods $calendar, BranchJournal $journal): JsonResponse
+    {
+        $this->authorizeJournalChange($request, $school, $expense);
+        $id = DB::transaction(function () use ($school, $expense, $calendar, $journal, $request): int {
+            $calendar->lockBranch($school);
+            $entries = DB::table('branch_journal_entries')->where('school_id', $school);
+            $original = (clone $entries)->where('source_key', "expense:{$expense}")->value('id');
+            abort_if($original === null, 409, 'The expense has no journal posting.');
+            $existing = (clone $entries)->where('source_key', "reversal:{$original}")->value('id');
+            if ($existing !== null) {
+                return (int) $existing;
+            }
+
+            $date = $calendar->current($school)['accounting_date'];
+            $actor = $request->user()->id;
+            $settlement = (clone $entries)->where('source_key', "expense-settlement:{$expense}")->value('id');
+            if ($settlement !== null) {
+                $journal->reverse($school, (int) $settlement, $date, $actor);
+            }
+
+            return $journal->reverse($school, (int) $original, $date, $actor);
+        }, 3);
+
+        return response()->json(['data' => ['entry_id' => $id]]);
+    }
+
+    private function authorizeJournalChange(Request $request, int $school, int $expense): void
+    {
+        $record = $this->accessibleSchool($request, $school, 'manage');
+        $record->expenses()->findOrFail($expense);
+        abort_unless(app(BranchFinanceAvailability::class)->allows($school, writing: true), 403);
     }
 
     public function attachment(int $school, int $expense): StreamedResponse

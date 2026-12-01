@@ -41,5 +41,21 @@ class ExpenseJournalTest extends TestCase
             $this->deleteJson("$path/$id")->assertConflict();
         }
         $this->assertDatabaseCount('branch_journal_entries', 3);
+        $this->getJson($path)->assertOk()->assertJsonPath('data.0.journal_status', 'unpaid');
+        $payment = "$path/$id/settlement";
+        $settlement = $this->postJson($payment, ['payment_account' => 'bank'])->assertOk()->json('data.entry_id');
+        $this->postJson($payment, ['payment_account' => 'bank'])->assertOk()->assertJsonPath('data.entry_id', $settlement);
+        $this->postJson($payment, ['payment_account' => 'cash'])->assertConflict();
+        $this->getJson($path)->assertOk()->assertJsonPath('data.0.journal_status', 'paid');
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $settlement, 'account' => 'supplier_payables', 'amount_minor' => 12345]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $settlement, 'account' => 'bank', 'amount_minor' => -12345]);
+
+        $reversal = $this->postJson("$path/$id/journal-reversal")->assertOk()->json('data.entry_id');
+        $this->postJson("$path/$id/journal-reversal")->assertOk()->assertJsonPath('data.entry_id', $reversal);
+        $this->postJson($payment, ['payment_account' => 'bank'])->assertConflict();
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $reversal, 'account' => 'other_expense', 'amount_minor' => -12345]);
+        $this->getJson($path)->assertOk()->assertJsonPath('data.0.journal_status', 'reversed');
+        $this->assertDatabaseCount('branch_journal_entries', 6);
+        $this->assertDatabaseHas('expenses', ['id' => $id]);
     }
 }

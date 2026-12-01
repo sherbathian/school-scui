@@ -113,3 +113,9 @@ New finance-enabled expenses post to Other Expense until expense heads can be ma
 Opening balances use a single audited entry per branch, with verified cash, bank, receivables and payables offset to Opening Equity. The posting date must be in the current open period and on or before the first journal posting.
 
 The Finance Overview uses the branch accounting-period permission. Balance accounts are cumulative through the end date, and income and expenses use the selected date range. An unpaid journaled expense supports one full cash or bank settlement. Reversing the expense offsets both its original posting and any recorded settlement in the current accounting period.
+
+R40 (approved 2 Dec 2026) makes Finance and Finance posting explicit branch opt-ins. Finance requires Fees, and Finance posting requires Finance. No branch overrides are created by the migration. Active and grace subscriptions can opt in without a Finance plan entry. Grace stays read-only, and unusable subscriptions retain core access only.
+
+Production master switches and the PKR requirement still gate access. The configured pilot keeps its existing path. Existing permissions and accounting periods still gate receipt writes. R35 will use write availability for its freeze trigger.
+
+The standard reconciliation route keeps its current branch report. The pilot reader retains the server-wide source selector as a recovery lever.

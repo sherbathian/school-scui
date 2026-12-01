@@ -47,10 +47,14 @@ class BranchNoticeTest extends TestCase
         $this->patchJson("$url/$id", ['status' => 'published'])->assertNotFound();
         $this->actingAs($admin)->patchJson("$url/$id", ['status' => 'published'])->assertOk()
             ->assertJsonPath('data.published_by', $admin->id);
-        $this->actingAs($teacher)->getJson($url)->assertOk()->assertJsonPath('data.0.body', $body)
-            ->assertDontSee('<script>', false);
+        foreach ([$teacher, $account] as $viewer) {
+            $this->actingAs($viewer)->getJson($url)->assertOk()->assertJsonPath('data.0.body', $body)
+                ->assertDontSee('<script>', false);
+        }
         $this->travel(1)->day();
-        $this->getJson($url)->assertOk()->assertJsonCount(0, 'data');
+        foreach ([$teacher, $account] as $viewer) {
+            $this->actingAs($viewer)->getJson($url)->assertOk()->assertJsonCount(0, 'data');
+        }
         $this->actingAs($admin)->getJson($url)->assertOk()->assertJsonCount(1, 'data');
         $this->patchJson("$url/$id", ['status' => 'draft'])->assertOk()->assertJsonPath('data.status', 'draft');
         $this->patchJson("$url/$id", ['status' => 'archived'])->assertOk()->assertJsonPath('data.status', 'archived');
@@ -76,10 +80,13 @@ class BranchNoticeTest extends TestCase
             $this->assertSame($modules, $user->schoolhouseOperationModules($school));
             $this->assertSame($role !== 'student', $user->hasSchoolPermission($school, 'notices.view'));
             $this->assertSame($role === 'admin', $user->hasSchoolPermission($school, 'notices.manage'));
-            if ($role === 'teacher') {
-                $this->withoutVite()->actingAs($user)->get("/admin/branches/{$school->id}/operations")->assertOk()
-                    ->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/BranchWorkspace')
-                        ->where('allowedModules', ['attendance', 'notices']));
+            $response = $this->withoutVite()->actingAs($user)->get("/admin/branches/{$school->id}/operations");
+            if ($role === 'student') {
+                $response->assertForbidden();
+            } else {
+                $response->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/BranchWorkspace')
+                    ->where('allowedModules', fn ($actual): bool => collect($actual)->sort()->values()->all()
+                        === collect($modules)->sort()->values()->all()));
             }
         }
     }

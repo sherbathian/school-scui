@@ -21,9 +21,12 @@ class AdminDashboardTest extends TestCase
         $school = School::factory()->create();
         $other = School::factory()->create();
         $user = $this->member($school, 'teacher');
+        $exactModules = fn ($modules): bool => collect($modules)->sort()->values()->all() === ['attendance', 'notices'];
         $this->actingAs($user)->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/BranchWorkspace')->where('branch.id', $school->id)->has('branches', 1)
-            ->has('allowedModules', 1)->where('allowedModules.0', 'attendance'));
+            ->where('allowedModules', $exactModules));
+        $this->get("/admin/branches/{$school->id}/operations")->assertInertia(fn (Assert $page) => $page
+            ->where('allowedModules', $exactModules));
         $this->get("/admin/branches/{$other->id}/operations")->assertNotFound();
         $this->get('/admin/members')->assertForbidden();
 

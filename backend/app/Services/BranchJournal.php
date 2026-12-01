@@ -21,8 +21,34 @@ class BranchJournal
 
     public function __construct(private readonly BranchAccountingPeriods $calendar) {}
 
+    public function reverse(int $branch, int $original, string $date): int
+    {
+        return DB::transaction(function () use ($branch, $original, $date): int {
+            $this->calendar->lockBranch($branch);
+            $entry = DB::table('branch_journal_entries')->where('school_id', $branch)->where('id', $original)->first();
+            if ($entry === null || str_starts_with($entry->source_key, 'reversal:') || $date < $entry->posted_on) {
+                throw new InvalidArgumentException('Use an original journal entry from this branch and a date on or after its posting date.');
+            }
+
+            $lines = DB::table('branch_journal_lines')->where('entry_id', $original)->pluck('amount_minor', 'account')
+                ->map(fn ($amount): int => -(int) $amount)->all();
+
+            return $this->write($branch, $date, "reversal:{$original}", $lines);
+        }, 3);
+    }
+
     /** @param array<string, int> $lines Positive amounts are debits and negative amounts are credits. */
     public function post(int $branch, string $date, string $source, array $lines): int
+    {
+        if (str_starts_with($source, 'reversal:')) {
+            throw new InvalidArgumentException('The reversal source prefix is reserved.');
+        }
+
+        return $this->write($branch, $date, $source, $lines);
+    }
+
+    /** @param array<string, int> $lines */
+    private function write(int $branch, string $date, string $source, array $lines): int
     {
         if (! preg_match('/\A[a-z0-9:_-]{1,120}\z/', $source) || ! preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $date)) {
             throw new InvalidArgumentException('Provide a valid source key and posting date.');

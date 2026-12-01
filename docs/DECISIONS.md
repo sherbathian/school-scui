@@ -87,3 +87,5 @@ The School Setting editor updates homepage fields inside the existing JSON docum
 Reusable Mehria academic tabs read published branch pages with the program- slug prefix. Draft and other-branch records stay out of the homepage.
 
 R31 uses a separate journal with integer minor-unit lines and balanced debits and credits. Each source key is unique within its branch, and new entries use the existing branch accounting-period lock. The existing billing records are preserved.
+
+A journal reversal posts the opposite lines in an open period and uses a source key tied to the original entry. Repeating the same reversal returns its existing entry.

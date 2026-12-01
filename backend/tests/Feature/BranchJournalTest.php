@@ -52,6 +52,29 @@ class BranchJournalTest extends TestCase
         $journal->post($school->id, '2026-12-01', 'expense:1', ['cash' => -200, 'utilities_expense' => 200]);
     }
 
+    public function test_reversal_offsets_the_original_lines_once_and_is_branch_scoped(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 1)->setTime(10, 0));
+        $school = School::factory()->create();
+        $foreign = School::factory()->create();
+        $actor = User::factory()->create();
+        $calendar = app(BranchAccountingPeriods::class);
+        $calendar->configureTimezone($school->id, 'Asia/Karachi');
+        $calendar->open($actor->id, $school->id, '2026-12');
+        $journal = app(BranchJournal::class);
+        $original = $journal->post($school->id, '2026-12-01', 'expense:1', ['cash' => -2500, 'utilities_expense' => 2500]);
+
+        $reversal = $journal->reverse($school->id, $original, '2026-12-01');
+        $this->assertNotSame($original, $reversal);
+        $this->assertSame($reversal, $journal->reverse($school->id, $original, '2026-12-01'));
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $reversal, 'account' => 'cash', 'amount_minor' => 2500]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $reversal, 'account' => 'utilities_expense', 'amount_minor' => -2500]);
+        $this->assertDatabaseCount('branch_journal_entries', 2);
+
+        $this->expectException(InvalidArgumentException::class);
+        $journal->reverse($foreign->id, $original, '2026-12-01');
+    }
+
     public function test_rejects_unbalanced_entries(): void
     {
         $school = School::factory()->create();

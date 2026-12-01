@@ -150,18 +150,15 @@ class User extends Authenticatable
     public function schoolhouseOperationModules(School $school): array
     {
         $modules = match ($this->schoolAccessRole($school)) {
-            'admin', 'school_admin', 'owner', 'group_admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses'],
-            'teacher' => ['attendance'],
-            'account', 'accountant', 'group_accountant' => ['fees', 'expenses'],
+            'admin', 'school_admin', 'owner', 'group_admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices'],
+            'teacher' => ['attendance', 'notices'],
+            'account', 'accountant', 'group_accountant' => ['fees', 'expenses', 'notices'],
             default => [],
         };
         $permissions = $this->permissionsForSchool($school);
 
-        return array_values(array_filter($modules, fn (string $module) => in_array(
-            $module.'.manage',
-            $permissions,
-            true,
-        )));
+        return array_values(array_filter($modules, fn (string $module) => in_array($module.'.manage', $permissions, true)
+            || ($module === 'notices' && in_array('notices.view', $permissions, true))));
     }
 
     public function canManageSchool(School $school): bool
@@ -291,7 +288,7 @@ class User extends Authenticatable
         }
 
         return [
-            'students.view', 'guardians.view', 'attendance.view', 'attendance.manage', 'academics.view', 'staff.view',
+            'students.view', 'guardians.view', 'attendance.view', 'attendance.manage', 'academics.view', 'staff.view', 'notices.view',
         ];
     }
 }

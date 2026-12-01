@@ -1,13 +1,16 @@
 # R36 · Branch notices
 
-Status: Proposed, awaiting Tahir. Depends on notice audience and grants approval. Frontend build: yes. Estimated implementation: 350–475 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Frontend build: yes. Estimated implementation: 350–475 changed lines.
 
 ## Goal
 Publish and view simple branch notices for one approved audience.
 
 ## Approved policy
-Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Choose authors, publishers, viewers, plain-text fields and expiry. Confirm the module and permission names.
+- Audience: active branch staff with `notices.view` or `notices.manage`. Student accounts, parents and the public are out of scope.
+- Branch Admins create, edit, publish, unpublish and archive. Other eligible staff are view-only. Use the per-branch `notices` switch and enforce permissions on direct requests.
+- Managers are the `admin`, `school_admin`, `owner` and `group_admin` roles. Viewing also supports `teacher`, `account`, `accountant` and `group_accountant` when granted. New default teacher and account roles inherit `notices.view`.
+- Store a title up to 150 characters and plain-text body up to 5,000 characters. Escape output and preserve line breaks. Track draft, published and archived states, optional expiry date, creator, publisher and publication time.
+- Expired notices are hidden from viewers and visible to managers. Archive instead of hard delete. The single approved migration registers the module and role grants without backfilling notice data.
 
 ## Read
 
@@ -15,7 +18,7 @@ Enforce branch membership, module access and approved permissions on the server.
 
 ## Touch
 
-`backend/routes/api.php`, `backend/app/Http/Controllers/Api/BranchNoticeController.php`, `backend/app/Models/BranchNotice.php`, `backend/database/migrations/<dated>_create_branch_notices_and_register_access.php`, `backend/resources/js/pages/Admin/BranchWorkspace.jsx`, `backend/resources/js/pages/Admin/branch/BranchNotices.jsx`, `backend/tests/Feature/BranchNoticeTest.php`. Confirm the proposed Touch list and any additional files with Tahir before editing. Update `docs/PROGRESS.md` and `docs/DECISIONS.md`.
+`backend/routes/api.php`, `backend/app/Http/Controllers/Api/BranchNoticeController.php`, `backend/app/Models/BranchNotice.php`, `backend/database/migrations/2026_12_03_000000_create_branch_notices_and_register_access.php`, `backend/resources/js/pages/Admin/BranchWorkspace.jsx`, `backend/resources/js/pages/Admin/branch/BranchNotices.jsx`, `backend/tests/Feature/BranchNoticeTest.php`, `backend/app/Models/User.php` (Operations visibility and legacy fallback only), `backend/app/Services/SchoolRoles.php` (teacher and account defaults only), and this brief. Update `docs/PROGRESS.md` and `docs/DECISIONS.md`.
 
 ## Build
 Store a branch-owned notice and publish it through authorized writes. Show eligible notices in Branch Operations. Keep authoring and viewing in the first approved audience.

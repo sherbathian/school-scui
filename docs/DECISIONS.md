@@ -91,3 +91,5 @@ R31 uses a separate journal with integer minor-unit lines and balanced debits an
 A journal reversal posts the opposite lines in an open period and uses a source key tied to the original entry. Repeating the same reversal returns its existing entry.
 
 The Finance pilot receipt form requires Cash or Bank. Receipt API calls without a deposit account retain their existing behavior and idempotency hashes. Journaled receipts reverse through the existing receipt reversal transaction.
+
+Fee assignment journals new positive charges in the active branch accounting period when finance is enabled. Existing assignments are handled through the opening balance review.

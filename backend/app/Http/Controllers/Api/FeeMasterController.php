@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\FeeMaster;
 use App\Models\School;
 use App\Models\StudentFeeCharge;
+use App\Services\BranchAccountingPeriods;
+use App\Services\BranchFinanceAvailability;
+use App\Services\BranchJournal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -90,8 +93,14 @@ class FeeMasterController extends Controller
         ])->values()]);
     }
 
-    public function assignStudents(Request $request, int $school, int $feeMaster): JsonResponse
-    {
+    public function assignStudents(
+        Request $request,
+        int $school,
+        int $feeMaster,
+        BranchFinanceAvailability $finance,
+        BranchAccountingPeriods $calendar,
+        BranchJournal $journal,
+    ): JsonResponse {
         $record = $this->accessibleSchool($request, $school, 'manage');
         $master = $record->feeMasters()->with('feeGroup.grades')->findOrFail($feeMaster);
         $validated = $request->validate([
@@ -120,8 +129,14 @@ class FeeMasterController extends Controller
             throw ValidationException::withMessages(['student_ids' => ['The fee group does not cover every selected student grade.']]);
         }
 
-        $created = DB::transaction(function () use ($students, $master, $record, $session): int {
+        $journalEnabled = $finance->allows($school);
+        $created = DB::transaction(function () use ($students, $master, $record, $session, $journalEnabled, $finance, $calendar, $journal): int {
+            if ($journalEnabled) {
+                $calendar->lockBranch($record->id);
+            }
+
             $createdCount = 0;
+            $postingDate = null;
             foreach ($students as $student) {
                 $charge = StudentFeeCharge::query()->firstOrCreate([
                     'fee_master_id' => $master->id,
@@ -136,11 +151,20 @@ class FeeMasterController extends Controller
                 ]);
                 if ($charge->wasRecentlyCreated) {
                     $createdCount++;
+                    $minor = (int) str_replace('.', '', $charge->amount);
+                    if ($journalEnabled && $minor > 0) {
+                        abort_unless($finance->allows($record->id, writing: true), 403, 'Branch finance writes are paused.');
+                        $postingDate ??= $calendar->current($record->id)['accounting_date'];
+                        $journal->post($record->id, $postingDate, "fee-charge:{$charge->id}", [
+                            'student_receivables' => $minor,
+                            'fee_income' => -$minor,
+                        ]);
+                    }
                 }
             }
 
             return $createdCount;
-        });
+        }, 3);
 
         return response()->json(['data' => ['assigned' => $created, 'already_assigned' => count($studentIds) - $created]]);
     }

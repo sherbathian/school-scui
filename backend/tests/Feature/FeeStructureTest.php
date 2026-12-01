@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Models\Grade;
 use App\Models\School;
 use App\Models\SchoolSession;
+use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\BranchAccountingPeriods;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class FeeStructureTest extends TestCase
@@ -131,6 +134,48 @@ class FeeStructureTest extends TestCase
             ->assertJsonPath('data.fee_history.0.kind', 'monthly')
             ->assertJsonPath('data.fee_history.0.fee_type', 'Tuition')
             ->assertJsonPath('data.fee_history.0.academic_year', '2026-2027');
+    }
+
+    public function test_pilot_fee_assignment_posts_one_balanced_charge_and_requires_an_open_period(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 1)->setTime(10, 0));
+        $school = School::factory()->create();
+        $admin = $this->feeAdmin($school);
+        config(['billing.receipt_pilot' => ['branch_id' => $school->id, 'currency' => 'PKR']]);
+        $session = SchoolSession::factory()->for($school)->create([
+            'is_current' => true, 'starts_on' => '2026-08-01', 'ends_on' => '2027-06-30',
+        ]);
+        $grade = Grade::factory()->for($school)->create();
+        $section = Section::factory()->for($school)->create();
+        $grade->sections()->syncWithPivotValues([$section->id], ['school_id' => $school->id]);
+        $student = Student::factory()->for($school)->create(['status' => 'active']);
+        $student->enrollments()->create([
+            'school_id' => $school->id, 'grade_id' => $grade->id, 'section_id' => $section->id,
+            'academic_year' => '2026-2027', 'status' => 'active', 'enrolled_on' => '2026-08-01',
+        ]);
+        $master = $school->feeMasters()->create([
+            'school_session_id' => $session->id, 'fee_group_id' => $school->feeGroups()->create(['title' => 'Primary'])->id,
+            'fee_type_id' => $school->feeTypes()->create(['title' => 'Tuition'])->id,
+            'billing_month' => '2026-12', 'due_date' => '2026-12-10', 'amount' => '123.45',
+        ]);
+
+        $calendar = app(BranchAccountingPeriods::class);
+        $calendar->configureTimezone($school->id, 'Asia/Karachi');
+        $path = "/api/schools/{$school->id}/fee-masters/{$master->id}/assignments";
+        $payload = ['student_ids' => [$student->id]];
+        $this->actingAs($admin, 'sanctum')->postJson($path, $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('period');
+        $this->assertDatabaseCount('student_fee_charges', 0);
+
+        $calendar->open($admin->id, $school->id, '2026-12');
+        $this->postJson($path, $payload)->assertOk()->assertJsonPath('data.assigned', 1);
+        $this->postJson($path, $payload)->assertOk()->assertJsonPath('data.already_assigned', 1);
+        $charge = $student->feeCharges()->sole();
+        $entry = DB::table('branch_journal_entries')->where('school_id', $school->id)->where('source_key', "fee-charge:{$charge->id}")->sole();
+        $this->assertSame('2026-12-01', $entry->posted_on);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $entry->id, 'account' => 'student_receivables', 'amount_minor' => 12345]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $entry->id, 'account' => 'fee_income', 'amount_minor' => -12345]);
+        $this->assertDatabaseCount('branch_journal_entries', 1);
     }
 
     private function feeAdmin(School $school): User

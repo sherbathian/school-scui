@@ -290,3 +290,7 @@ School Setting exposes color presets and About, Vision and Mission fields with t
 ## R30 · Reusable Mehria academic program tabs
 
 Publish one School Pages record per program with a slug beginning with `program-` (for example `program-primary`). Its title labels the tab and its content fills the panel. Set Sort order to control tab order. An optional published `academics` page introduces the section.
+
+## R31 · Double-entry accounting
+
+The branch journal supports balanced posting and branch-scoped reversals. New receipts posted through the Finance pilot form include a deposit account and produce journal entries and offsets. New fee charges for finance-enabled branches post to receivables and fee income. New expenses for finance-enabled branches post with Cash, Bank, or Supplier Payables as the credit. Opening balances can be posted through Accounting periods. Existing branch finance permissions gate the Finance Overview with date-filtered totals and journal details. Posted expenses support full supplier settlement and reversal through Expenses list.

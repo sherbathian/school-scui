@@ -36,10 +36,10 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstituteClaimController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolUserController;
+use App\Http\Middleware\AuthorizeAdminServices;
 use App\Http\Middleware\RequireBranchModule;
 use App\Http\Middleware\RequireSchoolPermission;
 use App\Http\Middleware\ResolveSchoolPermissionTeam;
-use App\Http\Middleware\AuthorizeAdminServices;
 use App\Http\Middleware\RestrictPersonalAccessToken;
 use App\Models\School;
 use Illuminate\Support\Facades\Route;
@@ -149,6 +149,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/expenses', [ExpenseController::class, 'store']);
     Route::patch('/schools/{school}/expenses/{expense}', [ExpenseController::class, 'update']);
     Route::delete('/schools/{school}/expenses/{expense}', [ExpenseController::class, 'destroy']);
+    Route::post('/schools/{school}/expenses/{expense}/settlement', [ExpenseController::class, 'settle'])->whereNumber('expense');
+    Route::post('/schools/{school}/expenses/{expense}/journal-reversal', [ExpenseController::class, 'reverse'])->whereNumber('expense');
     Route::get('/schools/{school}/staff-lookups/{lookupType}', [StaffLookupController::class, 'index']);
     Route::post('/schools/{school}/staff-lookups/{lookupType}', [StaffLookupController::class, 'store']);
     Route::patch('/schools/{school}/staff-lookups/{lookupType}/{lookup}', [StaffLookupController::class, 'update']);
@@ -205,7 +207,9 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::get('/schools/{school}/finance-audit', [BranchFinanceAuditController::class, 'index'])->whereNumber('school');
     Route::prefix('/schools/{school}/accounting-periods')->where(['school' => '[0-9]+'])->group(function (): void {
         Route::get('/', [BranchAccountingPeriodController::class, 'index']);
+        Route::get('/overview', [BranchAccountingPeriodController::class, 'overview']);
         Route::patch('/timezone', [BranchAccountingPeriodController::class, 'configureTimezone']);
+        Route::post('/opening-balances', [BranchAccountingPeriodController::class, 'openingBalances']);
         Route::post('/', [BranchAccountingPeriodController::class, 'store']);
         Route::post('/{period}/close', [BranchAccountingPeriodController::class, 'close'])->whereNumber('period');
     });

@@ -85,3 +85,17 @@ The reusable Mehria homepage shares the reference assets. Only interactions with
 The School Setting editor updates homepage fields inside the existing JSON document, preserving unrelated keys and applying server validation.
 
 Reusable Mehria academic tabs read published branch pages with the program- slug prefix. Draft and other-branch records stay out of the homepage.
+
+R31 uses a separate journal with integer minor-unit lines and balanced debits and credits. Each source key is unique within its branch, and new entries use the existing branch accounting-period lock. The existing billing records are preserved.
+
+A journal reversal posts the opposite lines in an open period and uses a source key tied to the original entry. Repeating the same reversal returns its existing entry.
+
+The Finance pilot receipt form requires Cash or Bank. Receipt API calls without a deposit account retain their existing behavior and idempotency hashes. Journaled receipts reverse through the existing receipt reversal transaction.
+
+Fee assignment journals new positive charges in the active branch accounting period when finance is enabled. Existing assignments are handled through the opening balance review.
+
+New finance-enabled expenses post to Other Expense until expense heads can be mapped to ledger accounts. Posted expenses are protected from edits and deletion. Corrections require a journal reversal.
+
+Opening balances use a single audited entry per branch, with verified cash, bank, receivables and payables offset to Opening Equity. The posting date must be in the current open period and on or before the first journal posting.
+
+The Finance Overview uses the branch accounting-period permission. Balance accounts are cumulative through the end date, and income and expenses use the selected date range. An unpaid journaled expense supports one full cash or bank settlement. Reversing the expense offsets both its original posting and any recorded settlement in the current accounting period.

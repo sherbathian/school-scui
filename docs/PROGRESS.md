@@ -290,3 +290,7 @@ School Setting exposes color presets and About, Vision and Mission fields with t
 ## R30 · Reusable Mehria academic program tabs
 
 Publish one School Pages record per program with a slug beginning with `program-` (for example `program-primary`). Its title labels the tab and its content fills the panel. Set Sort order to control tab order. An optional published `academics` page introduces the section.
+
+## R31 · Double-entry accounting
+
+The branch journal foundation is implemented. Fee and expense posting, reversals, opening balances, and the school admin overview remain pending.

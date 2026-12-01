@@ -85,3 +85,5 @@ The reusable Mehria homepage shares the reference assets. Only interactions with
 The School Setting editor updates homepage fields inside the existing JSON document, preserving unrelated keys and applying server validation.
 
 Reusable Mehria academic tabs read published branch pages with the program- slug prefix. Draft and other-branch records stay out of the homepage.
+
+R31 uses a separate journal with integer minor-unit lines and balanced debits and credits. Each source key is unique within its branch, and new entries use the existing branch accounting-period lock. The existing billing records are preserved.

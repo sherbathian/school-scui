@@ -8,6 +8,7 @@ import { NavigationGroup } from '../../components/admin-navigation.jsx';
 import { BranchPicker } from '../../components/branch-picker.jsx';
 import { AdminLayout } from '../../components/admin-layout.jsx';
 import AcademicStructure from './branch/AcademicStructure.jsx';
+import BranchNotices from './branch/BranchNotices.jsx';
 import ExpenseManagement from './branch/ExpenseManagement.jsx';
 import FeeManagement from './branch/FeeManagement.jsx';
 import FeeSetup from './branch/FeeSetup.jsx';
@@ -28,6 +29,7 @@ const sections = [
         ['staff-designations', 'Designations'], ['staff-leave-types', 'Leave types']],
     ['fees', 'Fees', ['fee-types', 'Fee types'], ['discounts', 'Fee discounts'], ['student-fee-discounts', 'Student fee discounts'], ['groups', 'Fee groups'],
         ['masters', 'Fee masters & charges'], ['fee-items', 'Legacy fee items'], ['invoices', 'Invoices & payments']],
+    ['notices', 'Notices', ['notices', 'Branch notices']],
     ['expenses', 'Expenses', ['expense-heads', 'Expense heads'], ['expense-add', 'Add expenses'], ['expense-search', 'Expenses list']],
 ];
 
@@ -164,6 +166,9 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
             case 'finance-pilot':
                 content = <FinancePilot branchId={branch.id} grants={financePilotGrants} />;
                 break;
+            case 'notices':
+                content = <BranchNotices school={school} />;
+                break;
             case 'expenses':
                 content = <ExpenseManagement key={activeView} {...props} activeView={activeView} onNavigate={navigate} />;
                 break;
@@ -172,7 +177,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
 
     const sectionTitle = selected?.slice(2).find(([key]) => key === activeView)?.[1];
     const moduleIcons = { academics: 'academics', students: 'users', attendance: 'attendance', guardians: 'guardians',
-        inquiries: 'claims', staff: 'staff', fees: 'fees', expenses: 'expenses', 'finance-pilot': 'fees' };
+        inquiries: 'claims', notices: 'claims', staff: 'staff', fees: 'fees', expenses: 'expenses', 'finance-pilot': 'fees' };
     const branchNavigation = visible.length > 0 && <div className="nav-branch">
         {visible.map(([key, label, ...views]) => <NavigationGroup key={key}
             icon={moduleIcons[key]} label={label} active={key === module}>

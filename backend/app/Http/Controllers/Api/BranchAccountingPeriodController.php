@@ -38,6 +38,54 @@ class BranchAccountingPeriodController extends Controller
             ->header('Cache-Control', 'no-store');
     }
 
+    public function overview(Request $request, int $school, BranchModules $modules): JsonResponse
+    {
+        $this->authorizePilot($request, $school, $modules, writing: false);
+        $timezone = DB::table('branch_accounting_settings')->where('school_id', $school)->value('timezone');
+        $today = now($timezone ?: config('app.timezone'));
+        $dates = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $from = $dates['from'] ?? $today->copy()->startOfMonth()->toDateString();
+        $to = $dates['to'] ?? $today->toDateString();
+        abort_if($from > $to, 422, 'The start date must be on or before the end date.');
+        $lines = DB::table('branch_journal_lines as line')
+            ->join('branch_journal_entries as entry', 'entry.id', '=', 'line.entry_id')
+            ->where('entry.school_id', $school)->where('entry.posted_on', '<=', $to);
+        $balances = (clone $lines)->selectRaw('line.account, sum(line.amount_minor) as total')
+            ->groupBy('line.account')->pluck('total', 'account');
+        $activity = (clone $lines)->where('entry.posted_on', '>=', $from)
+            ->selectRaw('line.account, sum(line.amount_minor) as total')->groupBy('line.account')->pluck('total', 'account');
+        $income = -(int) $activity->get('fee_income', 0);
+        $expenses = $activity->only(['utilities_expense', 'rent_expense', 'other_expense'])->sum();
+        $journal = DB::table('branch_journal_entries')->where('school_id', $school)
+            ->whereBetween('posted_on', [$from, $to])->orderByDesc('posted_on')->orderByDesc('id')
+            ->paginate(25, ['id', 'posted_on', 'source_key'])->withQueryString();
+        $entryLines = DB::table('branch_journal_lines')->whereIn('entry_id', $journal->getCollection()->pluck('id'))
+            ->orderBy('account')->get()->groupBy('entry_id');
+        $journal->through(function ($entry) use ($entryLines) {
+            $entry->lines = $entryLines->get($entry->id, collect())->map(fn ($line): array => [
+                'account' => BranchJournal::ACCOUNTS[$line->account],
+                'amount_minor' => (string) $line->amount_minor,
+            ]);
+
+            return $entry;
+        });
+
+        return response()->json(['data' => [
+            'from' => $from, 'to' => $to,
+            'balances' => [
+                'cash' => (string) $balances->get('cash', 0),
+                'bank' => (string) $balances->get('bank', 0),
+                'student_receivables' => (string) $balances->get('student_receivables', 0),
+                'supplier_payables' => (string) -(int) $balances->get('supplier_payables', 0),
+            ],
+            'activity' => ['fee_income' => (string) $income, 'expenses' => (string) $expenses, 'net_income' => (string) ($income - $expenses)],
+            'journal' => $journal,
+        ]])->header('Cache-Control', 'no-store');
+    }
+
     public function openingBalances(Request $request, int $school, BranchModules $modules, BranchJournal $journal): JsonResponse
     {
         $this->authorizePilot($request, $school, $modules, writing: true);

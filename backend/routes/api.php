@@ -207,6 +207,7 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::get('/schools/{school}/finance-audit', [BranchFinanceAuditController::class, 'index'])->whereNumber('school');
     Route::prefix('/schools/{school}/accounting-periods')->where(['school' => '[0-9]+'])->group(function (): void {
         Route::get('/', [BranchAccountingPeriodController::class, 'index']);
+        Route::get('/overview', [BranchAccountingPeriodController::class, 'overview']);
         Route::patch('/timezone', [BranchAccountingPeriodController::class, 'configureTimezone']);
         Route::post('/opening-balances', [BranchAccountingPeriodController::class, 'openingBalances']);
         Route::post('/', [BranchAccountingPeriodController::class, 'store']);

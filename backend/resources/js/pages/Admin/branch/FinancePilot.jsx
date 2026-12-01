@@ -330,14 +330,57 @@ function Reconciliation({ base, list, selected = false }) {
     </section>;
 }
 
+function FinanceOverview({ path, list }) {
+    const overview = list.page?.data;
+    const [dates, setDates] = useState({});
+    const totals = [
+        ['Cash', overview?.balances.cash],
+        ['Bank', overview?.balances.bank],
+        ['Student receivables', overview?.balances.student_receivables],
+        ['Supplier payables', overview?.balances.supplier_payables],
+        ['Fee income', overview?.activity.fee_income],
+        ['Expenses', overview?.activity.expenses],
+        ['Net income', overview?.activity.net_income],
+    ];
+
+    return <section className="space-y-3">
+        <h2>Finance Overview</h2>
+        <Feedback state={list.error && { error: true, text: list.error }} />
+        {overview && <>
+            <form className="flex flex-wrap gap-2" onSubmit={event => {
+                event.preventDefault();
+                list.setUrl(`${path}?${new URLSearchParams({ from: dates.from ?? overview.from, to: dates.to ?? overview.to })}`);
+            }}>
+                <label>From <input type="date" required value={dates.from ?? overview.from} onChange={event => setDates({ ...dates, from: event.target.value })} /></label>
+                <label>To <input type="date" required value={dates.to ?? overview.to} onChange={event => setDates({ ...dates, to: event.target.value })} /></label>
+                <button className="primary-button">Apply dates</button>
+            </form>
+            <p>Balances through {overview.to}. Income and expenses from {overview.from} to {overview.to}.</p>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {totals.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{money(value)}</dd></div>)}
+            </dl>
+            <h3>Journal entries</h3>
+            {!overview.journal.data.length && <p>No journal entries in this period.</p>}
+            {overview.journal.data.map(entry => <details key={entry.id}>
+                <summary>{entry.posted_on} · #{entry.id} · {entry.source_key}</summary>
+                <ul>{entry.lines.map(line => <li key={line.account}>
+                    {line.account} · {BigInt(line.amount_minor) < 0n ? 'Credit' : 'Debit'} {money(BigInt(line.amount_minor) < 0n ? -BigInt(line.amount_minor) : line.amount_minor)}
+                </li>)}</ul>
+            </details>)}
+            <Pagination list={{ ...list, page: overview.journal }} />
+        </>}
+    </section>;
+}
+
 function FinanceSection({ branchId, grant, revision, refresh }) {
     const base = `/api/schools/${branchId}`;
     const receipts = `${base}/posted-family-receipts`;
     const periods = `${base}/accounting-periods`;
-    const path = { post: `${receipts}/charges`, reverse: receipts, periods, 'periods-read-only': periods, audit: `${base}/finance-audit` }[grant];
+    const path = { overview: `${periods}/overview`, post: `${receipts}/charges`, reverse: receipts, periods, 'periods-read-only': periods, audit: `${base}/finance-audit` }[grant];
     const list = usePage(path ?? null, revision, refresh);
 
     switch (grant) {
+        case 'overview': return <FinanceOverview path={path} list={list} />;
         case 'post': return <Posting path={receipts} list={list} />;
         case 'reverse': return <Reversals path={receipts} list={list} />;
         case 'periods':
@@ -354,6 +397,6 @@ export default function FinancePilot({ branchId, grants }) {
     const refresh = () => setRevision(value => value + 1);
 
     return <div className="space-y-6">
-        {grants.flatMap(grant => grant === 'reconciliation' ? ['reader', grant] : [grant]).map(grant => <FinanceSection key={grant} {...{ branchId, grant, revision, refresh }} />)}
+        {grants.flatMap(grant => grant === 'reconciliation' ? ['reader', grant] : grant.startsWith('periods') ? ['overview', grant] : [grant]).map(grant => <FinanceSection key={grant} {...{ branchId, grant, revision, refresh }} />)}
     </div>;
 }

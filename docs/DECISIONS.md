@@ -97,3 +97,5 @@ Fee assignment journals new positive charges in the active branch accounting per
 New finance-enabled expenses post to Other Expense until expense heads can be mapped to ledger accounts. Posted expenses are protected from edits and deletion. Corrections require a journal reversal.
 
 Opening balances use a single audited entry per branch, with verified cash, bank, receivables and payables offset to Opening Equity. The posting date must be in the current open period and on or before the first journal posting.
+
+The Finance Overview uses the branch accounting-period permission. Balance accounts are cumulative through the end date, and income and expenses use the selected date range. An unpaid journaled expense supports one full cash or bank settlement. Reversing the expense offsets both its original posting and any recorded settlement in the current accounting period.

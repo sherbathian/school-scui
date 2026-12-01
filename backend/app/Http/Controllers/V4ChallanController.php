@@ -47,10 +47,7 @@ class V4ChallanController extends Controller
         $code = trim((string) $branch->branch_code);
         $admission = trim((string) $pupil->admission_number);
         $reference = ($code !== '' && $admission !== '' ? "$code-$admission" : (string) $student).'-'.str_replace('-', '', $month);
-        $settings = app()->environment('testing') ? config('billing.receipt_pilot') : config('finance_reporting.operational');
-        $currency = (string) ($settings['branch_id'] ?? '') === (string) $school
-            ? ($settings['currency'] ?: 'PKR') : 'PKR';
-        $format = static fn (int $minor): string => $currency.' '.number_format($minor / 100, 2, '.', ',');
+        $format = static fn (int $minor): string => 'PKR '.number_format($minor / 100, 2, '.', ',');
         $rows = $charges->map(function (StudentFeeCharge $charge) use ($paid): array {
             $net = $this->minor($charge->amount);
             $settled = (int) $paid->get($charge->id, 0);

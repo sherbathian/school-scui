@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { adminPath } from '../../../admin-path.js'
 import { apiRequest } from './api.js'
 import DataTools from './DataTools.jsx'
 import TableAction from './TableAction.jsx'
@@ -355,7 +356,7 @@ export default function FeeSetup({ school, activeSection = 'all', canManage = fa
             <div className="fee-assignment-list">{filteredAssignmentStudents.length ? filteredAssignmentStudents.map((student) => <label key={student.id} className="fee-assignment-student"><input type="checkbox" checked={selectedStudentIds.includes(String(student.id))} onChange={(event) => setSelectedStudentIds((current) => event.target.checked ? [...current, String(student.id)] : current.filter((id) => id !== String(student.id)))} /><span><strong>{student.last_name}, {student.first_name}</strong><small>{student.admission_number} · {student.current_enrollment.grade.title} · {student.current_enrollment.section.title}</small></span></label>) : <p className="muted-copy">No active students match these filters.</p>}</div>
             <button className="primary-button small-button" type="submit" disabled={busy || !selectedStudentIds.length}>{busy ? 'Assigning…' : `Assign ${selectedStudentIds.length || ''} selected student${selectedStudentIds.length === 1 ? '' : 's'}`}</button>
           </form> : null}
-          <div className="fee-assigned-list"><strong>Already assigned for {assignmentMaster.billing_month}</strong>{assignmentCharges.length ? assignmentCharges.map((charge) => <span key={charge.id}>{charge.student.last_name}, {charge.student.first_name} · {charge.status} · {charge.amount}</span>) : <span>No student charges assigned yet.</span>}</div>
+          <div className="fee-assigned-list"><strong>Already assigned for {assignmentMaster.billing_month}</strong>{assignmentCharges.length ? assignmentCharges.map((charge) => <span key={charge.id}>{charge.student.last_name}, {charge.student.first_name} · {charge.status} · {charge.amount}{!['void', 'voided', 'cancelled', 'canceled'].includes(charge.status) && <> · <a href={adminPath(`/branches/${school.id}/students/${charge.student.id}/challans/${charge.billing_month}`)} target="_blank" rel="noopener">Print challan</a></>}</span>) : <span>No student charges assigned yet.</span>}</div>
           {assignmentNote ? <p className="assignment-success" role="status">{assignmentNote}</p> : null}
         </div> : null}
       </section> : null}

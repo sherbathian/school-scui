@@ -53,13 +53,18 @@ class PostedFamilyReceiptApiTest extends TestCase
             ->assertJsonPath('data.0.id', $charge)->assertJsonMissingPath('data.0.student_name');
         $this->getJson($url)->assertForbidden();
         $data = [
-            'received_on' => '2026-11-30', 'amount_minor' => 10000,
+            'received_on' => '2026-11-30', 'amount_minor' => 10000, 'deposit_account' => 'bank',
             'allocations' => [['charge_id' => $charge, 'amount_minor' => 10000]],
         ];
         $headers = ['Idempotency-Key' => 'synthetic-post'];
         $this->postJson($url, $data + ['accounting_date' => '2026-11-01'], $headers)->assertUnprocessable();
         $this->postJson($url, array_replace($data, ['allocations' => array_merge($data['allocations'], $data['allocations'])]), $headers)->assertUnprocessable();
+        $this->postJson($url, array_replace($data, ['deposit_account' => 'fee_income']), $headers)->assertUnprocessable();
         $id = $this->postJson($url, $data, $headers)->assertOk()->json('data.receipt_id');
+        $journal = DB::table('branch_journal_entries')->where('school_id', $branch->id)->where('source_key', "fee-receipt:{$id}")->value('id');
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $journal, 'account' => 'bank', 'amount_minor' => 10000]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $journal, 'account' => 'student_receivables', 'amount_minor' => -10000]);
+        $this->postJson($url, array_replace($data, ['deposit_account' => 'cash']), $headers)->assertConflict();
         $reversal = "$url/$id/reversal";
         $reversalHeaders = ['Idempotency-Key' => 'synthetic-reverse'];
         $this->postJson($reversal, ['reason' => 'duplicate'], $reversalHeaders)->assertForbidden();
@@ -71,6 +76,9 @@ class PostedFamilyReceiptApiTest extends TestCase
         $this->postJson($reversal, ['reason' => 'duplicate', 'timezone' => 'UTC'], $reversalHeaders)->assertUnprocessable();
         $result = $this->postJson($reversal, ['reason' => 'duplicate'], $reversalHeaders)->assertOk()->json('data.reversal_id');
         $this->getJson($url)->assertOk()->assertJsonPath('data.0.reversed', true);
+        $journalReversal = DB::table('branch_journal_entries')->where('school_id', $branch->id)->where('source_key', "reversal:{$journal}")->value('id');
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $journalReversal, 'account' => 'bank', 'amount_minor' => -10000]);
+        $this->assertDatabaseHas('branch_journal_lines', ['entry_id' => $journalReversal, 'account' => 'student_receivables', 'amount_minor' => 10000]);
         $calendar->close($user->id, $branch->id, $period);
         $this->postJson($url, $data, $headers)->assertOk()->assertJsonPath('data.receipt_id', $id);
         $this->postJson($reversal, ['reason' => 'duplicate'], $reversalHeaders)->assertOk()->assertJsonPath('data.reversal_id', $result);

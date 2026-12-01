@@ -293,4 +293,4 @@ Publish one School Pages record per program with a slug beginning with `program-
 
 ## R31 · Double-entry accounting
 
-The branch journal supports balanced posting and branch-scoped reversals. Fee and expense integration, opening balances, and the school admin overview remain pending.
+The branch journal supports balanced posting and branch-scoped reversals. New receipts posted through the Finance pilot form include a deposit account and produce journal entries and offsets. Fee charge and expense posting, opening balances, and the school admin overview remain pending.

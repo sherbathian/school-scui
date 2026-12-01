@@ -10,6 +10,7 @@ class ReverseFamilyReceipt
     public function __construct(
         private readonly PostFamilyReceipt $posting,
         private readonly BranchAccountingPeriods $calendar,
+        private readonly BranchJournal $journal,
     ) {}
 
     /**
@@ -77,6 +78,11 @@ class ReverseFamilyReceipt
                 'accounting_timezone' => $period['timezone'], 'accounting_recorded_at_utc' => $time,
             ];
             $reversal = DB::table('family_receipt_reversals')->insertGetId($context + ['reversed_on' => $date]);
+            $journalEntry = DB::table('branch_journal_entries')->where('school_id', $branch)
+                ->where('source_key', "fee-receipt:{$receiptId}")->value('id');
+            if ($journalEntry !== null) {
+                $this->journal->reverse($branch, (int) $journalEntry, $date);
+            }
             DB::table('family_receipt_finance_events')->insert($context + [
                 'action' => 'receipt.reversed', 'reversal_id' => $reversal,
                 'balances' => json_encode($balances, JSON_THROW_ON_ERROR),

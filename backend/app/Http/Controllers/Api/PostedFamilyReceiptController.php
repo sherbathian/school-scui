@@ -47,8 +47,7 @@ class PostedFamilyReceiptController extends Controller
             if (BranchFinanceReconciliationReportController::reportsEnabled($branch, $catalogue->firstWhere('slug', 'reports'))) {
                 $grants['reconciliation'] = 'fees.reconciliation.view';
             }
-            $allowed = array_keys(array_filter($grants, fn ($permission, $action) =>
-                (! $readOnly || in_array($action, ['periods', 'audit', 'reconciliation'], true))
+            $allowed = array_keys(array_filter($grants, fn ($permission, $action) => (! $readOnly || in_array($action, ['periods', 'audit', 'reconciliation'], true))
                 && $user->checkPermissionTo($permission, 'web'), ARRAY_FILTER_USE_BOTH));
 
             return array_map(fn (string $action): string => $action === 'periods' && $readOnly
@@ -110,6 +109,7 @@ class PostedFamilyReceiptController extends Controller
         $currency = $this->authorizePilot($request, $school, 'fees.receipt.post', $modules);
         $data = $request->validate($this->serverFields() + [
             'received_on' => ['required', 'date_format:Y-m-d'],
+            'deposit_account' => ['sometimes', 'required', Rule::in(['cash', 'bank'])],
             'amount_minor' => ['required', 'integer:strict', 'min:1'],
             'allocations' => ['required', 'array', 'list'],
             'allocations.*' => ['required', 'array:charge_id,amount_minor'],
@@ -120,7 +120,7 @@ class PostedFamilyReceiptController extends Controller
         $result = $posting->post(
             $request->user()->id, $school, $currency, $this->key($request), $data['received_on'],
             $data['amount_minor'], array_column($data['allocations'], 'amount_minor', 'charge_id'),
-            $data['source_receipt_id'] ?? null,
+            $data['source_receipt_id'] ?? null, $data['deposit_account'] ?? null,
         );
 
         return response()->json(['data' => $result]);

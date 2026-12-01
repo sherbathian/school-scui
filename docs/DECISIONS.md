@@ -89,3 +89,5 @@ Reusable Mehria academic tabs read published branch pages with the program- slug
 R31 uses a separate journal with integer minor-unit lines and balanced debits and credits. Each source key is unique within its branch, and new entries use the existing branch accounting-period lock. The existing billing records are preserved.
 
 A journal reversal posts the opposite lines in an open period and uses a source key tied to the original entry. Repeating the same reversal returns its existing entry.
+
+The Finance pilot receipt form requires Cash or Bank. Receipt API calls without a deposit account retain their existing behavior and idempotency hashes. Journaled receipts reverse through the existing receipt reversal transaction.

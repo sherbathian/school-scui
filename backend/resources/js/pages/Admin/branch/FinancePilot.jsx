@@ -86,6 +86,7 @@ function Feedback({ state }) {
 
 function Posting({ path, list }) {
     const [received, setReceived] = useState('');
+    const [depositAccount, setDepositAccount] = useState('');
     const [selected, setSelected] = useState('');
     const [rows, setRows] = useState([]);
     const [validation, setValidation] = useState('');
@@ -107,7 +108,7 @@ function Posting({ path, list }) {
             return;
         }
         mutation.submit(path, {
-            received_on: received, amount_minor: total,
+            received_on: received, amount_minor: total, deposit_account: depositAccount,
             allocations: allocations.map(({ charge_id, amount_minor }) => ({ charge_id, amount_minor })),
         }, result => {
             setRows([]);
@@ -122,6 +123,11 @@ function Posting({ path, list }) {
         <form onSubmit={post} className="space-y-3">
             <fieldset disabled={mutation.busy} className="space-y-3">
                 <label className="block">Funds received on <input type="date" value={received} required onChange={event => setReceived(event.target.value)} /></label>
+                <label className="block">Deposit account <select value={depositAccount} required onChange={event => setDepositAccount(event.target.value)}>
+                    <option value="">Choose an account</option>
+                    <option value="cash">Cash</option>
+                    <option value="bank">Bank</option>
+                </select></label>
                 <div className="flex flex-wrap items-end gap-2">
                     <label>Monthly charge <select value={selected} onChange={event => setSelected(event.target.value)}>
                         <option value="">Choose a charge</option>

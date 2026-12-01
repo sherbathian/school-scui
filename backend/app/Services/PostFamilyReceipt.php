@@ -7,24 +7,25 @@ use Illuminate\Validation\ValidationException;
 
 class PostFamilyReceipt
 {
-    public function __construct(private readonly BranchAccountingPeriods $calendar) {}
+    public function __construct(private readonly BranchAccountingPeriods $calendar, private readonly BranchJournal $journal) {}
 
     /**
      * Internal only. The caller supplies an authorised actor, branch and verified currency.
      *
-     * @param array<int, int> $allocations Minor units keyed by charge ID
+     * @param  array<int, int>  $allocations  Minor units keyed by charge ID
      * @return array{receipt_id: int}
      */
     public function post(
         int $actor, int $branch, string $currency, string $key, string $receivedOn,
-        int $amount, array $allocations, ?int $source = null,
+        int $amount, array $allocations, ?int $source = null, ?string $depositAccount = null,
     ): array {
         $this->validate($currency, $key, $receivedOn, $amount, $allocations, $source);
         ksort($allocations, SORT_NUMERIC);
         $keyHash = hash('sha256', $key);
-        $payloadHash = hash('sha256', json_encode([$currency, $receivedOn, $amount, $allocations, $source], JSON_THROW_ON_ERROR));
+        $deposit = $depositAccount === null ? [] : [$depositAccount];
+        $payloadHash = hash('sha256', json_encode([$currency, $receivedOn, $amount, $allocations, $source, ...$deposit], JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($actor, $branch, $currency, $keyHash, $payloadHash, $receivedOn, $amount, $allocations, $source): array {
+        return DB::transaction(function () use ($actor, $branch, $currency, $keyHash, $payloadHash, $receivedOn, $amount, $allocations, $source, $depositAccount): array {
             $this->calendar->lockBranch($branch);
             DB::table('family_receipt_posting_keys')->upsert(
                 [['school_id' => $branch, 'operation_key' => $keyHash, 'payload_hash' => $payloadHash]],
@@ -58,6 +59,11 @@ class PostFamilyReceipt
                 'school_id' => $branch, 'actor_id' => $actor, 'source_receipt_id' => $source,
                 'currency' => $currency, 'amount_minor' => $amount, 'received_on' => $receivedOn, 'posted_at' => $time,
             ] + $accounting);
+            if ($depositAccount !== null) {
+                $this->journal->post($branch, $day, "fee-receipt:{$receipt}", [
+                    $depositAccount => $amount, 'student_receivables' => -$amount,
+                ]);
+            }
             $allocationIds = [];
             foreach ($allocations as $id => $allocated) {
                 $allocationIds[] = DB::table('posted_family_receipt_allocations')->insertGetId([

@@ -5,14 +5,20 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\School;
+use App\Services\BranchAccountingPeriods;
+use App\Services\BranchFinanceAvailability;
+use App\Services\BranchJournal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ExpenseController extends Controller
 {
@@ -77,19 +83,60 @@ class ExpenseController extends Controller
             $query->whereDate('expense_date', '<=', $filters['date_to']);
         }
 
-        return response()->json(['data' => $query->get()->map(fn (Expense $expense): array => $this->expenseData($expense))->values()]);
+        return response()->json([
+            'data' => $query->get()->map(fn (Expense $expense): array => $this->expenseData($expense))->values(),
+            'journal_enabled' => app(BranchFinanceAvailability::class)->allows($school),
+        ]);
     }
 
-    public function store(Request $request, int $school): JsonResponse
-    {
+    public function store(
+        Request $request,
+        int $school,
+        BranchFinanceAvailability $finance,
+        BranchAccountingPeriods $calendar,
+        BranchJournal $journal,
+    ): JsonResponse {
         $record = $this->accessibleSchool($request, $school, 'manage');
-        $validated = $request->validate($this->expenseRules($record));
+        $journalEnabled = $finance->allows($school);
+        $rules = $this->expenseRules($record);
+        if ($journalEnabled) {
+            abort_unless($finance->allows($school, writing: true), 403, 'Branch finance writes are paused.');
+            $rules['payment_account'] = ['required', Rule::in(['cash', 'bank', 'supplier_payables'])];
+            $rules['expense_date'] = ['required', 'date_format:Y-m-d'];
+            $rules['amount'][] = 'decimal:0,2';
+        }
+        $validated = $request->validate($rules);
         $file = $validated['attachment'] ?? null;
-        unset($validated['attachment']);
+        $account = $validated['payment_account'] ?? null;
+        unset($validated['attachment'], $validated['payment_account']);
         if ($file) {
             $validated['attachment_path'] = $file->store("expenses/{$school}", 'local');
         }
-        $expense = $record->expenses()->create($validated)->load('head:id,title');
+        try {
+            $expense = DB::transaction(function () use ($record, $validated, $account, $calendar, $journal): Expense {
+                if ($account !== null) {
+                    $period = $calendar->current($record->id);
+                    if ($validated['expense_date'] < $period['starts_on'] || $validated['expense_date'] > $period['accounting_date']) {
+                        throw ValidationException::withMessages(['expense_date' => 'Use a date in the open accounting period through today.']);
+                    }
+                }
+                $expense = $record->expenses()->create($validated)->load('head:id,title');
+                if ($account !== null) {
+                    $minor = (int) str_replace('.', '', $expense->amount);
+                    $journal->post($record->id, $validated['expense_date'], "expense:{$expense->id}", [
+                        'other_expense' => $minor,
+                        $account => -$minor,
+                    ]);
+                }
+
+                return $expense;
+            }, 3);
+        } catch (Throwable $error) {
+            if (! empty($validated['attachment_path'])) {
+                Storage::disk('local')->delete($validated['attachment_path']);
+            }
+            throw $error;
+        }
 
         return response()->json(['data' => $this->expenseData($expense)], 201);
     }
@@ -98,6 +145,7 @@ class ExpenseController extends Controller
     {
         $record = $this->accessibleSchool($request, $school, 'manage');
         $expenseRecord = $record->expenses()->findOrFail($expense);
+        $this->assertUnposted($school, $expense);
         $validated = $request->validate($this->expenseRules($record, true));
         $file = $validated['attachment'] ?? null;
         unset($validated['attachment']);
@@ -116,6 +164,7 @@ class ExpenseController extends Controller
     {
         $record = $this->accessibleSchool($request, $school, 'manage');
         $expenseRecord = $record->expenses()->findOrFail($expense);
+        $this->assertUnposted($school, $expense);
         if ($expenseRecord->attachment_path) {
             Storage::disk('local')->delete($expenseRecord->attachment_path);
         }
@@ -162,5 +211,11 @@ class ExpenseController extends Controller
         Gate::authorize($ability, $record);
 
         return $record;
+    }
+
+    private function assertUnposted(int $school, int $expense): void
+    {
+        abort_if(DB::table('branch_journal_entries')->where('school_id', $school)->where('source_key', "expense:{$expense}")->exists(),
+            409, 'This expense is posted to the journal. A correction requires a reversal.');
     }
 }

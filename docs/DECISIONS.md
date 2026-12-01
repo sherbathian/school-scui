@@ -93,3 +93,5 @@ A journal reversal posts the opposite lines in an open period and uses a source 
 The Finance pilot receipt form requires Cash or Bank. Receipt API calls without a deposit account retain their existing behavior and idempotency hashes. Journaled receipts reverse through the existing receipt reversal transaction.
 
 Fee assignment journals new positive charges in the active branch accounting period when finance is enabled. Existing assignments are handled through the opening balance review.
+
+New finance-enabled expenses post to Other Expense until expense heads can be mapped to ledger accounts. Posted expenses are protected from edits and deletion. Corrections require a journal reversal.

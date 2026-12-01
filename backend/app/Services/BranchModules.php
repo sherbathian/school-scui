@@ -10,10 +10,12 @@ use Illuminate\Support\Facades\DB;
 
 class BranchModules
 {
+    private const OPT_IN_MODULES = ['finance', 'finance_posting'];
+
     public function forBranch(int $school): Collection
     {
         $branch = DB::table('schools')->where('id', $school)->first(['group_id', 'institute_type', 'verified_at']);
-        [$entitled, $readOnly] = $this->subscriptionAccess($branch);
+        [$entitled, $readOnly, $optInEligible] = $this->subscriptionAccess($branch);
         $modules = DB::table('modules')
             ->leftJoin('school_modules', fn ($join) => $join->on('school_modules.module_id', '=', 'modules.id')
                 ->where('school_modules.school_id', $school))
@@ -21,13 +23,13 @@ class BranchModules
             ->get(['modules.id', 'modules.slug', 'modules.name', 'modules.is_core', 'modules.is_active', 'modules.applies_to', 'school_modules.is_enabled'])
             ->keyBy('id');
         $dependencies = DB::table('module_dependencies')->get()->groupBy('module_id');
-        [$eligible, $enabled] = $this->evaluate($branch, $modules, $dependencies, $entitled, $modules->pluck('is_enabled', 'id'));
+        [$eligible, $enabled] = $this->evaluate($branch, $modules, $dependencies, $entitled, $optInEligible, $modules->pluck('is_enabled', 'id'));
 
         return $modules->map(fn ($module) => [
             'id' => $module->id, 'slug' => $module->slug, 'name' => $module->name,
             'core' => (bool) $module->is_core, 'available' => (bool) $module->is_active,
             'entitled' => $eligible[$module->id], 'read_only' => $readOnly && ! $module->is_core,
-            'has_override' => $module->is_enabled !== null, 'switched_on' => (bool) ($module->is_enabled ?? true), 'enabled' => $enabled[$module->id],
+            'has_override' => $module->is_enabled !== null, 'switched_on' => (bool) ($module->is_enabled ?? ! in_array($module->slug, self::OPT_IN_MODULES, true)), 'enabled' => $enabled[$module->id],
             'requires' => $dependencies->get($module->id, collect())
                 ->map(fn ($requirement) => $modules[$requirement->requires_module_id]->slug)->values()->all(),
         ])->values();
@@ -38,7 +40,7 @@ class BranchModules
         // Load the catalogue and all explicit branch switches together.
         $catalogue = DB::table('modules')->leftJoin('school_modules', 'school_modules.module_id', '=', 'modules.id')
             ->orderBy('modules.sort_order')->orderBy('modules.id')
-            ->get(['modules.id', 'modules.name', 'modules.is_core', 'modules.is_active',
+            ->get(['modules.id', 'modules.slug', 'modules.name', 'modules.is_core', 'modules.is_active',
                 'modules.applies_to', 'school_modules.school_id', 'school_modules.is_enabled']);
         $modules = $catalogue->keyBy('id');
         $switches = $catalogue->whereNotNull('school_id')->groupBy('school_id');
@@ -68,14 +70,16 @@ class BranchModules
         foreach ($branches as $rows) {
             $branch = $rows->first();
             $entitled = null;
+            $optInEligible = true;
             if ($branch->subscription_id !== null) {
                 $started = Carbon::parse($branch->starts_at)->lte($now);
-                $entitled = $started && $this->subscriptionGrace((bool) $branch->verified_at, $branch, $now) !== null
+                $optInEligible = $started && $this->subscriptionGrace((bool) $branch->verified_at, $branch, $now) !== null;
+                $entitled = $optInEligible
                     ? $rows->pluck('module_id')->filter()->all()
                     : [];
             }
             $overrides = $switches->get($branch->branch_id, collect())->pluck('is_enabled', 'id');
-            [, $enabled] = $this->evaluate($branch, $modules, $dependencies, $entitled, $overrides);
+            [, $enabled] = $this->evaluate($branch, $modules, $dependencies, $entitled, $optInEligible, $overrides);
             foreach ($enabled as $id => $on) {
                 $counts[$id] += (int) $on;
             }
@@ -84,17 +88,19 @@ class BranchModules
         return $modules->map(fn ($module) => ['label' => $module->name, 'value' => $counts[$module->id]])->values();
     }
 
-    private function evaluate(?object $branch, Collection $modules, Collection $dependencies, ?array $entitled, Collection $overrides): array
+    private function evaluate(?object $branch, Collection $modules, Collection $dependencies, ?array $entitled, bool $optInEligible, Collection $overrides): array
     {
-        $eligible = $modules->map(function ($module) use ($branch, $entitled): bool {
+        $eligible = $modules->map(function ($module) use ($branch, $entitled, $optInEligible): bool {
             $types = json_decode($module->applies_to ?? 'null', true);
             $applies = empty($types) || in_array($branch?->institute_type, $types, true);
 
             return (bool) $module->is_core || ((bool) $module->is_active && $applies
-                && ($entitled === null || in_array($module->id, $entitled, true)));
+                && (in_array($module->slug, self::OPT_IN_MODULES, true)
+                    ? $optInEligible
+                    : ($entitled === null || in_array($module->id, $entitled, true))));
         });
         $enabled = $modules->map(fn ($module) => (bool) $module->is_core
-            || ($eligible[$module->id] && (bool) ($overrides[$module->id] ?? true)));
+            || ($eligible[$module->id] && (bool) ($overrides[$module->id] ?? ! in_array($module->slug, self::OPT_IN_MODULES, true))));
 
         do {
             $changed = false;
@@ -119,19 +125,19 @@ class BranchModules
     private function subscriptionAccess(?object $branch): array
     {
         if ($branch?->group_id === null) {
-            return [null, false];
+            return [null, false, true];
         }
 
         $subscriptions = DB::table('school_subscriptions')->where('school_group_id', $branch->group_id);
         if (! (clone $subscriptions)->exists()) {
-            return [null, false];
+            return [null, false, true];
         }
 
         $now = now();
         $subscription = $subscriptions->where('starts_at', '<=', $now)->orderByDesc('starts_at')->orderByDesc('id')->first();
         $inGrace = $this->subscriptionGrace((bool) $branch->verified_at, $subscription, $now);
         if ($inGrace === null) {
-            return [[], false];
+            return [[], false, false];
         }
 
         $plan = DB::table('plan_modules')->where('plan_id', $subscription->plan_id)->pluck('module_id');
@@ -139,7 +145,7 @@ class BranchModules
             ->where('starts_at', '<=', $now)->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $now))
             ->pluck('module_id');
 
-        return [$plan->merge($extras)->unique()->all(), $inGrace];
+        return [$plan->merge($extras)->unique()->all(), $inGrace, true];
     }
 
     private function subscriptionGrace(bool $verified, ?object $subscription, CarbonInterface $now): ?bool

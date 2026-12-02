@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\FamilyFeeReceipt;
 use App\Models\School;
+use App\Services\LegacyBillingFreeze;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class FamilyFeeReceiptController extends Controller
     public function store(Request $request, int $school): JsonResponse
     {
         $schoolRecord = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($schoolRecord->id);
         $validated = $request->validate([
             'source_parent_id' => ['required', 'string', 'max:50'],
             'receipt_number' => ['required', 'string', 'max:100', Rule::unique('family_fee_receipts', 'receipt_number')->where(fn (Builder $query) => $query->where('school_id', $schoolRecord->id))],

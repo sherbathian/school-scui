@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Api\FamilyFeeReceiptController;
+use App\Http\Controllers\Api\FeeInvoiceController;
 use App\Services\BranchModules;
 use Closure;
 use Illuminate\Http\Request;
@@ -23,9 +25,14 @@ class RequireSchoolPermission
         $permission = $this->requiredPermission($request);
         $module = is_string($permission) ? str($permission)->before('.')->toString() : null;
         $writing = ! in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
+        $allowDuringGrace = $request->isMethod('POST') && in_array($request->route()->getActionName(), [
+            FeeInvoiceController::class.'@recordPayment',
+            FamilyFeeReceiptController::class.'@store',
+        ], true);
+
         if ($user->isSuperAdmin()) {
             if ($module) {
-                $this->modules->assertEnabled($schoolId, $module, $writing);
+                $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
 
             return $next($request);
@@ -45,7 +52,7 @@ class RequireSchoolPermission
             : $user->hasSchoolPermission($school, $permission);
         abort_unless($allowed, 403, 'You do not have permission to perform this action for the selected school.');
         if ($module) {
-            $this->modules->assertEnabled($schoolId, $module, $writing);
+            $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
         }
 
         return $next($request);

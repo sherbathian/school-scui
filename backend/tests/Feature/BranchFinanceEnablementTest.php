@@ -138,7 +138,8 @@ class BranchFinanceEnablementTest extends TestCase
             'status' => 'grace', 'grace_ends_at' => now()->addDay(),
         ]);
         $this->assertTrue($availability->allows($school->id));
-        $this->assertFalse($availability->allows($school->id, writing: true));
+        // R33: posting stays writable during grace
+        $this->assertTrue($availability->allows($school->id, writing: true));
         foreach (['expired', 'cancelled'] as $status) {
             DB::table('school_subscriptions')->where('id', $subscription)->update(['status' => $status]);
             $this->assertFalse($availability->allows($school->id));

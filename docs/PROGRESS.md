@@ -111,6 +111,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R1 · Dashboard framework | done | The framework, four platform and branch widgets, and the student's monthly attendance are on main. |
 | R2 · Non-finance widgets | done | All role widgets are on main, including effective module adoption. |
 | R3 · Report centre v1 | done | All planned reports and the browser page registration fix are on main. |
+| R33 · Grace-period policy | Part 1 done, in review | Default grace and attendance/receipting exceptions implemented. Part 2 reminders pending. |
 | R35 · Per-branch legacy billing freeze | in review | Guards legacy invoice, payment and fee item writes while v4 posting is available. |
 | R36 · Branch notices | in review | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. |
 | R37-A · Printable v4 challans | in review | Adds a read-only student and billing-month print view from existing v4 charge amounts. Pilot with IFS first. |
@@ -218,7 +219,7 @@ The schema comparison matched the workbook's 119 columns and 19 foreign keys acr
 
 **Platform management** provides full-page record views and forms for organisation members, modules and dependencies, plans and their module bundles and limits, subscriptions, grants and limits, and demo requests. It also provides an OTP activity screen with invalidation and a notification inbox with sending, read state, and removal. Listing claims have a review workflow and history. **Branch modules** supports switching and resetting a branch override. Platform-admin-only module switching remains the access rule.
 
-Subscribed organisations use the plan and active grants together with branch switches and dependency checks. During grace, enabled management modules are read-only. Organisations without a subscription retain the previous module behaviour. Newly verified organisations receive the default plan when one is configured. Limit records can be maintained in admin. Cross-branch usage counting and quota enforcement are pending. Claims currently use manual verification. OTP delivery and marketing-site demo request intake remain pending.
+Subscribed organisations use the plan and active grants together with branch switches and dependency checks. During grace, enabled management modules are read-only with exceptions for attendance and fee receipting. Organisations without a subscription retain the previous module behaviour. Newly verified organisations receive the default plan when one is configured. Limit records can be maintained in admin. Cross-branch usage counting and quota enforcement are pending. Claims currently use manual verification. OTP delivery and marketing-site demo request intake remain pending.
 
 The workbook comparison matched 124 columns and 22 foreign keys across the 14 requested tables. All 100 tests passed on SQLite and disposable MySQL. The frontend build passed and the migration ran on local MySQL.
 

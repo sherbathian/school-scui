@@ -33,7 +33,8 @@ class PostedFamilyReceiptController extends Controller
             return [];
         }
 
-        $readOnly = $fees['read_only'] || ! $availability->allows($branch->id, writing: true);
+        $receiptReadOnly = ! $availability->allows($branch->id, writing: true);
+        $periodReadOnly = $fees['read_only'] || $receiptReadOnly;
         $registrar = app(PermissionRegistrar::class);
         $previous = $registrar->getPermissionsTeamId();
         $registrar->setPermissionsTeamId($branch->id);
@@ -48,10 +49,10 @@ class PostedFamilyReceiptController extends Controller
             if (BranchFinanceReconciliationReportController::reportsEnabled($branch, $catalogue->firstWhere('slug', 'reports'))) {
                 $grants['reconciliation'] = 'fees.reconciliation.view';
             }
-            $allowed = array_keys(array_filter($grants, fn ($permission, $action) => (! $readOnly || in_array($action, ['periods', 'audit', 'reconciliation', 'overdue'], true))
+            $allowed = array_keys(array_filter($grants, fn ($permission, $action) => (! $receiptReadOnly || in_array($action, ['periods', 'audit', 'reconciliation', 'overdue'], true))
                 && $user->checkPermissionTo($permission, 'web'), ARRAY_FILTER_USE_BOTH));
 
-            return array_map(fn (string $action): string => $action === 'periods' && $readOnly
+            return array_map(fn (string $action): string => $action === 'periods' && $periodReadOnly
                 ? 'periods-read-only' : $action, $allowed);
         } finally {
             $registrar->setPermissionsTeamId($previous);
@@ -147,7 +148,7 @@ class PostedFamilyReceiptController extends Controller
         $branch = $user->activeSchools()->whereKey($school)->first();
         abort_unless($branch, 404);
         abort_unless($user->schoolAccessRole($branch) !== 'student' && $user->checkPermissionTo($permission, 'web'), 403);
-        $modules->assertEnabled($school, 'fees', writing: true);
+        $modules->assertEnabled($school, 'fees', writing: true, allowDuringGrace: true);
 
         abort_unless(app(BranchFinanceAvailability::class)->allows($school, writing: true), 403);
 

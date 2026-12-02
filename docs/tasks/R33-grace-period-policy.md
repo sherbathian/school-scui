@@ -1,6 +1,6 @@
 # R33 · Grace-period policy
 
-Status: Approved by Tahir on 1 Dec 2026. Depends on none. Frontend build: no.
+Status: Approved by Tahir on 1 Dec 2026. Depends on none. Frontend build: no. Part 1 implementation complete and in review. Part 2 pending.
 
 ## Goal
 

@@ -12,6 +12,8 @@ class BranchModules
 {
     private const OPT_IN_MODULES = ['finance', 'finance_posting'];
 
+    private const GRACE_WRITABLE_MODULES = ['attendance', 'finance', 'finance_posting'];
+
     public function forBranch(int $school): Collection
     {
         $branch = DB::table('schools')->where('id', $school)->first(['group_id', 'institute_type', 'verified_at']);
@@ -28,7 +30,7 @@ class BranchModules
         return $modules->map(fn ($module) => [
             'id' => $module->id, 'slug' => $module->slug, 'name' => $module->name,
             'core' => (bool) $module->is_core, 'available' => (bool) $module->is_active,
-            'entitled' => $eligible[$module->id], 'read_only' => $readOnly && ! $module->is_core,
+            'entitled' => $eligible[$module->id], 'read_only' => $readOnly && ! $module->is_core && ! in_array($module->slug, self::GRACE_WRITABLE_MODULES, true),
             'has_override' => $module->is_enabled !== null, 'switched_on' => (bool) ($module->is_enabled ?? ! in_array($module->slug, self::OPT_IN_MODULES, true)), 'enabled' => $enabled[$module->id],
             'requires' => $dependencies->get($module->id, collect())
                 ->map(fn ($requirement) => $modules[$requirement->requires_module_id]->slug)->values()->all(),
@@ -115,11 +117,11 @@ class BranchModules
         return [$eligible, $enabled];
     }
 
-    public function assertEnabled(int $school, string $slug, bool $writing = false): void
+    public function assertEnabled(int $school, string $slug, bool $writing = false, bool $allowDuringGrace = false): void
     {
         $module = $this->forBranch($school)->firstWhere('slug', $slug);
         abort_if($module && ! $module['enabled'], 403, 'This module is disabled for the selected branch.');
-        abort_if($module && $writing && $module['read_only'], 403, 'This module is read-only during the subscription grace period.');
+        abort_if($module && $writing && $module['read_only'] && ! $allowDuringGrace, 403, 'This module is read-only during the subscription grace period.');
     }
 
     private function subscriptionAccess(?object $branch): array
@@ -155,10 +157,14 @@ class BranchModules
         }
 
         $inGrace = $subscription->status === 'grace' || ($subscription->ends_at && Carbon::parse($subscription->ends_at)->lte($now));
-        if ($inGrace && (! $subscription->grace_ends_at || Carbon::parse($subscription->grace_ends_at)->lte($now))) {
-            return null;
+        if (! $inGrace) {
+            return false;
         }
 
-        return $inGrace;
+        $graceEndsAt = $subscription->grace_ends_at
+            ? Carbon::parse($subscription->grace_ends_at)
+            : ($subscription->ends_at ? Carbon::parse($subscription->ends_at)->addDays(config('subscriptions.grace_days')) : null);
+
+        return $graceEndsAt?->gt($now) ? true : null;
     }
 }

@@ -372,11 +372,55 @@ function FinanceOverview({ path, list }) {
     </section>;
 }
 
+function OverdueBalances({ path, list }) {
+    const { page, error, setUrl } = list;
+    const [filters, setFilters] = useState({});
+    const controls = [
+        ['grade', 'Class', page?.grades?.map(item => [item.id, item.title]) ?? []],
+        ['section', 'Section', page?.sections?.map(item => [item.id, item.title]) ?? []],
+        ['age', 'Days overdue', [['1-30', '1–30'], ['31-60', '31–60'], ['over60', 'Over 60']]],
+        ['sort', 'Sort by', [['total', 'Highest balance'], ['oldest', 'Oldest due date'], ['name', 'Student name']]],
+    ];
+    const value = (key, fallback = '') => filters[key] ?? fallback;
+    const update = (key, next) => setFilters(current => ({ ...current, [key]: next }));
+    const submit = event => {
+        event.preventDefault();
+        const parameters = { as_of: page?.as_of, ...filters };
+        const query = new URLSearchParams(Object.entries(parameters).filter(([, item]) => item));
+        setUrl(query.size ? `${path}?${query}` : path);
+    };
+
+    return <section className="space-y-3">
+        <h2>Overdue balances</h2>
+        <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
+            <label>As of <input type="date" value={value('as_of', page?.as_of)} onChange={event => update('as_of', event.target.value)} /></label>
+            {controls.map(([key, label, options]) => <label key={key}>{label} <select value={value(key, key === 'sort' ? 'total' : '')} onChange={event => update(key, event.target.value)}>
+                {key !== 'sort' && <option value="">All</option>}
+                {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select></label>)}
+            <button type="submit" className="primary-button">Apply filters</button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        {page && <>
+            <p>{page.currency} · As of {page.as_of}</p>
+            {page.data.length === 0 && <p>No overdue balances.</p>}
+            {page.data.map(row => <details key={row.student_id}>
+                <summary>{row.student_name} · {row.admission_number} · {money(row.overdue_minor)} · {row.days_overdue} days overdue</summary>
+                <p>{[row.class, row.section, row.guardian_name].filter(Boolean).join(' · ')} · Oldest due {row.oldest_due_date}</p>
+                <ul>{row.charges.map((charge, index) => <li key={index}>
+                    {charge.fee_type} · {charge.billing_month} · Due {charge.due_date} · {money(charge.remaining_minor)}
+                </li>)}</ul>
+            </details>)}
+            <Pagination list={list} />
+        </>}
+    </section>;
+}
+
 function FinanceSection({ branchId, grant, revision, refresh }) {
     const base = `/api/schools/${branchId}`;
     const receipts = `${base}/posted-family-receipts`;
     const periods = `${base}/accounting-periods`;
-    const path = { overview: `${periods}/overview`, post: `${receipts}/charges`, reverse: receipts, periods, 'periods-read-only': periods, audit: `${base}/finance-audit` }[grant];
+    const path = { overview: `${periods}/overview`, post: `${receipts}/charges`, reverse: receipts, periods, 'periods-read-only': periods, audit: `${base}/finance-audit`, overdue: `${base}/v4-defaulters` }[grant];
     const list = usePage(path ?? null, revision, refresh);
 
     switch (grant) {
@@ -386,6 +430,7 @@ function FinanceSection({ branchId, grant, revision, refresh }) {
         case 'periods':
         case 'periods-read-only': return <Periods path={periods} list={list} readOnly={grant === 'periods-read-only'} />;
         case 'audit': return <Audit list={list} />;
+        case 'overdue': return <OverdueBalances path={path} list={list} />;
         case 'reader': return <Reconciliation base={base} list={list} selected />;
         case 'reconciliation': return <Reconciliation base={base} list={list} />;
         default: return null;

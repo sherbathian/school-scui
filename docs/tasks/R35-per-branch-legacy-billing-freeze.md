@@ -8,7 +8,7 @@ When a branch is enabled for v4 finance, stop all writes to the legacy cents-bas
 
 ## Approved policy
 
-- The branch's existing v4 finance enablement flag (from R7-C) decides when the freeze applies. Branches that are not enabled behave exactly as today.
+- The freeze applies only when `BranchFinanceAvailability::allows($school, writing: true)` permits v4 receipt posting for the branch. Finance in read-only mode leaves legacy writes available. Pausing server-wide v4 writes lifts the freeze.
 - Frozen writes include legacy invoice issue and void, legacy payment posting, and legacy fee type changes for that branch. Reads, exports and the reconciliation reports keep working.
 - A blocked request returns a clear message saying the branch uses v4 finance. It writes nothing.
 - Historical archive imports into legacy tables for an enabled branch need separate approval. Do not allow or change them here.

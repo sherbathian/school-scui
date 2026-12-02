@@ -6,7 +6,7 @@ import { AdminLayout } from '../../components/admin-layout.jsx';
 
 export default function Reports({
     adminName, platform, branch, branches, canViewReport, filters, columns, rows, print,
-    report, title, reportOptions, sessions, grades, sections, allBranches, canCompare, organisationName, overdue, errors = {},
+    report, title, reportOptions, sessions, grades, sections, allBranches, canCompare, organisationName, overdue, operations, schoolAccess, errors = {},
 }) {
     const [busy, setBusy] = useState(false);
     const [signOutError, setSignOutError] = useState('');
@@ -74,7 +74,7 @@ export default function Reports({
         </main>;
     }
 
-    return <AdminLayout screen="reports" title="Reports" {...{ adminName, platform, signOut, busy }}>
+    return <AdminLayout screen="reports" title="Reports" {...{ adminName, platform, signOut, busy, operations, schoolAccess }}>
         <Head title="Reports · Schoolhouse" />
         <div className="page-heading">
             <div><h1>Reports</h1><p>{scopeName}</p></div>

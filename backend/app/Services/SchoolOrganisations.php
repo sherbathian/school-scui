@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 
 class SchoolOrganisations
 {
+    public function __construct(private readonly StartOrganisationTrial $trials) {}
+
     // Call while holding the school row lock.
     public function ensureFor(School $school): int
     {
@@ -23,12 +25,8 @@ class SchoolOrganisations
         ]);
         $school->forceFill(['group_id' => $group, 'is_main_branch' => true])->save();
 
-        $plan = DB::table('plans')->where('is_default', true)->where('is_active', true)->orderBy('id')->value('id');
-        if ($plan !== null && $school->verified_at) {
-            DB::table('school_subscriptions')->insert([
-                'school_group_id' => $group, 'plan_id' => $plan, 'starts_at' => now(),
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
+        if ($school->verified_at) {
+            $this->trials->start($group);
         }
 
         return $group;

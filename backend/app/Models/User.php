@@ -118,7 +118,8 @@ class User extends Authenticatable
     private function ownerPermissions(): array
     {
         return Permission::query()->where('guard_name', 'web')
-            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete'])
+            // Only Branch Admins can save staff attendance.
+            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage'])
             ->where('name', 'not like', 'platform.%')->pluck('name')->all();
     }
 

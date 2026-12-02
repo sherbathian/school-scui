@@ -127,3 +127,5 @@ R37-C uses current v4 charge status and charges through the cutoff billing month
 R37-C omits the missing-due-date count because `student_fee_charges.due_date` is required in the schema, including on SQLite.
 
 R37-D keeps the Report Centre role and permission checks and adds active branch membership, paid Reports, Fees, fees.view and v4 Finance read access on screen, CSV and print. All formats use the same R37-C filtered rows. Totals appear on screen and print. CSV is BOM-prefixed and formula-safe. Guardian phone is omitted, and exports follow the existing Report Centre pattern without audit writes.
+
+R37-E follows R35 receipt-posting availability for dashboard cutover. Eligible staff see overdue v4 balances and effective collections by branch-local accounting date. Linked students lose the legacy unpaid invoice card at cutover. Pausing server-wide writes restores the legacy dashboard cards.

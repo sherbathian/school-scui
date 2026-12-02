@@ -1,13 +1,15 @@
 # R37-E · Dashboard overdue indicator at cutover
 
-Status: Proposed, awaiting Tahir. Depends on R37-C and dashboard policy approval. Frontend build: no. Estimated implementation: 95–145 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Depends on R37-C and dashboard policy approval. Frontend build: no. Estimated implementation: 95–145 changed lines.
 
 ## Goal
 Prevent the dashboard from presenting legacy unpaid and monthly collection totals as current v4 figures.
 
 ## Approved policy
-Use v4 charges, posted receipts and the branch journal. Preserve existing branch, finance and module checks. Legacy cents billing is frozen. The basic dashboard stays in every plan.
-**Proposed, awaiting Tahir:** Decide whether to hide the old cards or replace their data with the approved v4 overdue count and posted-receipt total on finance-enabled branches. Confirm the label if replacement needs frontend changes.
+- Use the R35 cutover gate: v4 receipt posting must be available for the branch. Read-only Finance and a server-wide writes pause retain the existing legacy cards.
+- For users already eligible for the finance cards, show Overdue (v4) with PKR and student count from R37-C, and Collected this month (v4) from PKR receipts for the branch accounting month through today. Exclude receipts with period-assigned reversals effective through today. Use integer minor units and fall back to Asia/Karachi when the branch has no timezone.
+- Hide the legacy unpaid invoice card for linked students at cutover. Student dashboards retain their existing cards elsewhere.
+- Keep the server-supplied labels and the basic dashboard entitlement. No migration, caching or frontend change.
 
 ## Read
 

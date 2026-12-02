@@ -20,6 +20,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
 
     public function test_existing_workspace_props_match_the_role_snapshots(): void
     {
+        $this->withoutVite();
         $school = $this->school();
         foreach ([
             'admin' => self::ADMIN_MODULES,
@@ -38,6 +39,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
 
     public function test_staff_attendance_capability_is_scoped_by_role_and_module(): void
     {
+        $this->withoutVite();
         $school = $this->school();
         foreach (['admin' => 'manage', 'owner' => 'view', 'group_admin' => 'view', 'teacher' => null, 'account' => null] as $role => $capability) {
             $this->actingAs($this->member($school, $role))->get($this->url($school))

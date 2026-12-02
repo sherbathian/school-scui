@@ -46,19 +46,12 @@ final class AdminReportController
             ->orderBy('name')->orderBy('id')->get();
         $branchModules = [];
         $available = $schools->filter(function (School $branch) use ($user, $platform, $modules, &$branchModules): bool {
-            $role = $platform ? null : $user->schoolAccessRole($branch);
-            if (! $platform && (! in_array($role, self::REPORT_ROLES, true)
-                || ! $user->hasSchoolPermission($branch, 'reports.view'))) {
+            if (! $platform && ! self::hasReportRoleAndPermission($user, $branch)) {
                 return false;
             }
             $branchModules[$branch->id] = $modules->forBranch($branch->id);
-            $reports = $branchModules[$branch->id]->firstWhere('slug', 'reports');
-            if (! ($reports['enabled'] ?? false)) {
-                return false;
-            }
-            // Reports is paid. A legacy branch needs an explicit platform switch.
-            return $reports['has_override'] || ($branch->group_id !== null
-                && DB::table('school_subscriptions')->where('school_group_id', $branch->group_id)->exists());
+
+            return BranchFinanceReconciliationReportController::reportsEnabled($branch, $branchModules[$branch->id]->firstWhere('slug', 'reports'));
         });
 
         $branch = $school === null ? $available->first() : $available->find($school);
@@ -178,12 +171,17 @@ final class AdminReportController
         ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
+    public static function hasReportRoleAndPermission(User $user, School $branch): bool
+    {
+        return in_array($user->schoolAccessRole($branch), self::REPORT_ROLES, true)
+            && $user->hasSchoolPermission($branch, 'reports.view');
+    }
+
     private function canViewOverdue(User $user, School $branch, Collection $modules): bool
     {
         return $user->is_active && $branch->status === 'active'
             && $user->schools()->whereKey($branch->id)->wherePivot('is_active', true)->exists()
-            && in_array($user->schoolAccessRole($branch), self::REPORT_ROLES, true)
-            && $user->hasSchoolPermission($branch, 'reports.view')
+            && self::hasReportRoleAndPermission($user, $branch)
             && BranchFinanceReconciliationReportController::reportsEnabled($branch, $modules->firstWhere('slug', 'reports'))
             && ($modules->firstWhere('slug', 'fees')['enabled'] ?? false)
             && $user->hasSchoolPermission($branch, 'fees.view')

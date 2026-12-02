@@ -35,13 +35,16 @@ const websiteLinks = [
 ];
 
 export function AdminLayout({ screen, title, adminName, signOut, busy, branchNavigation, platform = true, role, operations = false, schoolAccess = [], children }) {
-    const { canViewAuditLog, canManageSchoolWebsite } = usePage().props;
+    const { canViewAuditLog, canManageSchoolWebsite, canViewReports } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(null);
     const name = adminName?.trim() || 'Administrator';
     const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
 
     const servicesActive = serviceLinks.some(([key]) => key === screen);
     const websiteActive = websiteLinks.some(([key]) => key === screen);
+    const reportsNavigation = canViewReports && <NavigationLink icon="modules" href={adminPath('/reports')} active={screen === 'reports'}>
+        Reports
+    </NavigationLink>;
     const websiteNavigation = (platform || canManageSchoolWebsite) && websiteLinks.map(([key, label]) =>
         <NavigationLink key={key} icon="directory" href={adminPath(`/services/${key}`)} active={screen === key}>
             {label}
@@ -65,6 +68,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
                 {!platform && <>
                     {canManageSchoolWebsite && <p className="nav-heading">School management</p>}
                     {operations && <NavigationLink icon="school" href={adminPath('/operations')} active={screen === 'operations' && !branchNavigation}>Branch Operations</NavigationLink>}
+                    {reportsNavigation}
                     {websiteNavigation}
                     {branchNavigation}
                     {schoolAccess.includes('members') && <NavigationLink icon="membership" href={adminPath('/members')} active={screen === 'members'}>Branch memberships</NavigationLink>}
@@ -83,6 +87,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
                 <NavigationLink icon="school" href={adminPath('/operations')} active={screen === 'operations' && !branchNavigation}>
                     Branch Operations
                 </NavigationLink>
+                {reportsNavigation}
                 {websiteNavigation}
                 {branchNavigation}
                 <p className="nav-heading">School access</p>

@@ -56,6 +56,14 @@ final class AdminReportController
 
         $branch = $school === null ? $available->first() : $available->find($school);
         abort_unless($branch, 403);
+        $navigation = [
+            'operations' => $platform || array_intersect(
+                $user->schoolhouseOperationModules($branch),
+                $branchModules[$branch->id]->where('enabled', true)->pluck('slug')->all(),
+            ) !== [],
+            'schoolAccess' => array_values(array_filter(['members', 'roles'], fn (string $screen) =>
+                $user->hasSchoolPermission($branch, $screen === 'members' ? 'users.manage' : 'roles.manage'))),
+        ];
         $canCompare = $branch->group_id !== null && in_array((int) $branch->group_id, $comparisonGroups, true);
         $catalogue = AttendanceReports::CATALOGUE + StudentReports::CATALOGUE + StaffReports::CATALOGUE;
         $candidates = $allBranches ? $available : collect([$branch]);
@@ -80,7 +88,7 @@ final class AdminReportController
         if ($overdue === 'v4-overdue' || ($overdue === null && ! $csv && ! $print && array_key_first($options) === 'v4-overdue')) {
             abort_unless($canViewOverdue, 403);
 
-            return $this->overdue($request, $branch, $available, $options, $platform, $canCompare, $csv, $print);
+            return $this->overdue($request, $branch, $available, $options, $platform, $canCompare, $csv, $print, $navigation);
         }
         $requested = $overdue;
         if ($requested !== null && (! is_string($requested) || ! isset($catalogue[$requested]))) {
@@ -147,6 +155,7 @@ final class AdminReportController
         }
 
         return Inertia::render('Admin/Reports', [
+            ...$navigation,
             'adminName' => $user->name,
             'platform' => $platform,
             'branch' => $branch->only('id', 'name'),
@@ -188,7 +197,7 @@ final class AdminReportController
             && app(BranchFinanceAvailability::class)->allows($branch->id);
     }
 
-    private function overdue(Request $request, School $branch, Collection $available, array $options, bool $platform, bool $canCompare, bool $csv, bool $print): Response
+    private function overdue(Request $request, School $branch, Collection $available, array $options, bool $platform, bool $canCompare, bool $csv, bool $print, array $navigation): Response
     {
         $school = $branch->id;
         $timezone = DB::table('branch_accounting_settings')->where('school_id', $school)->value('timezone') ?? 'Asia/Karachi';
@@ -250,6 +259,7 @@ final class AdminReportController
         Inertia::setRootView('admin.app');
 
         return Inertia::render('Admin/Reports', [
+            ...$navigation,
             'adminName' => $request->user()->name, 'platform' => $platform,
             'branch' => $branch->only('id', 'name'), 'branches' => $available->values()->map->only('id', 'name'),
             'allBranches' => false, 'canCompare' => $canCompare, 'canViewReport' => true, 'print' => false,

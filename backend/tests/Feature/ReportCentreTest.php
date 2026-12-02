@@ -18,6 +18,20 @@ class ReportCentreTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_reports_page_preserves_authorized_sidebar_links(): void
+    {
+        $this->withoutVite();
+        $school = School::factory()->create();
+        $this->switchModule($school, 'reports', true);
+        $this->actingAs($this->member($school, 'admin'));
+
+        $this->get('/admin/reports')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('operations', true)->where('schoolAccess', ['members', 'roles']));
+        $this->actingAs($this->member($school, 'account'));
+        $this->get('/admin/reports')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('schoolAccess', []));
+    }
+
     public function test_sidebar_reports_access_matches_report_centre_entitlement(): void
     {
         $this->withoutVite();

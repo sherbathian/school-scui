@@ -24,13 +24,16 @@ class RequireSchoolPermission
 
         $permission = $this->requiredPermission($request);
         $module = is_string($permission) ? str($permission)->before('.')->toString() : null;
+        if ($module === 'staff_attendance') {
+            $module = 'attendance';
+        }
         $writing = ! in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
         $allowDuringGrace = $request->isMethod('POST') && in_array($request->route()->getActionName(), [
             FeeInvoiceController::class.'@recordPayment',
             FamilyFeeReceiptController::class.'@store',
         ], true);
 
-        if ($user->isSuperAdmin()) {
+        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage'], true)) {
             if ($module) {
                 $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
@@ -50,6 +53,15 @@ class RequireSchoolPermission
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
+        if ($permission === 'staff_attendance.manage') {
+            $adminRoles = ['admin', 'school_admin'];
+            $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
+                ->wherePivotIn('role', $adminRoles)->exists();
+            // Organisation ownership takes precedence in the general permission resolver.
+            $allowed = $isBranchAdmin && ($allowed || $user->roles()->where('roles.team_id', $schoolId)
+                ->whereIn('roles.name', $adminRoles)
+                ->whereHas('permissions', fn ($query) => $query->where('name', $permission))->exists());
+        }
         abort_unless($allowed, 403, 'You do not have permission to perform this action for the selected school.');
         if ($module) {
             $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
@@ -78,6 +90,7 @@ class RequireSchoolPermission
             'student-inquiries' => 'inquiries',
             'guardians' => 'guardians',
             'attendance' => 'attendance',
+            'staff-attendance' => 'staff_attendance',
             'grades', 'sections', 'subjects', 'sessions' => 'academics',
             'staff', 'staff-lookups' => 'staff',
             'fee-years', 'fee-students', 'fee-types', 'legacy-fee-types', 'fee-discounts', 'fee-groups', 'fee-masters', 'fee-invoices', 'family-fee-receipts' => 'fees',

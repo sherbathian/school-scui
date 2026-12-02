@@ -16,7 +16,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices'];
+    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices', 'exams'];
 
     public function test_existing_workspace_props_match_the_role_snapshots(): void
     {
@@ -25,7 +25,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
         foreach ([
             'admin' => self::ADMIN_MODULES,
             'owner' => self::ADMIN_MODULES,
-            'teacher' => ['attendance', 'notices'],
+            'teacher' => ['attendance', 'notices', 'exams'],
             'account' => ['fees', 'expenses', 'notices'],
         ] as $role => $modules) {
             $this->actingAs($this->member($school, $role))->get($this->url($school))

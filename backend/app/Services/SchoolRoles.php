@@ -33,7 +33,7 @@ class SchoolRoles
 
                 $permissions = match ($name) {
                     'admin' => array_values(array_diff($this->assignablePermissions(), ['audit.view', 'fees.receipt.post', 'fees.receipt.reverse', 'fees.period.manage', 'fees.audit.view', 'fees.reconciliation.view'])),
-                    'teacher' => ['students.view', 'guardians.view', 'attendance.view', 'attendance.manage', 'academics.view', 'staff.view', 'notices.view'],
+                    'teacher' => ['students.view', 'guardians.view', 'attendance.view', 'attendance.manage', 'academics.view', 'staff.view', 'notices.view', 'exams.view'],
                     'account' => ['fees.view', 'fees.manage', 'expenses.view', 'expenses.manage', 'reports.view', 'notices.view'],
                     'student' => ['students.view', 'attendance.view', 'fees.view'],
                 };

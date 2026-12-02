@@ -495,14 +495,32 @@
     padding-inline-start: .4rem;
 }
 .topbar-branch {
-    width: min(19rem, 100%);
+    flex: 0 1 22rem;
     min-width: 0;
 }
 .topbar-branch .branch-picker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem;
+    max-width: none;
     margin-bottom: 0;
 }
-.topbar-branch .branch-picker > label {
+.topbar-branch .branch-picker > label,
+.topbar-branch .branch-picker .branch-picker-clear {
+    margin: 0;
     font-size: .75rem;
+}
+.topbar-branch .branch-picker-field input {
+    min-width: 0;
+    padding-block: .375rem;
+    text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+    .topbar-branch {
+        order: 1;
+        flex: 1 0 100%;
+    }
 }
 .report-category {
     display: flex;

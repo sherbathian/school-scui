@@ -18,6 +18,31 @@ class ReportCentreTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_sidebar_reports_access_matches_report_centre_entitlement(): void
+    {
+        $this->withoutVite();
+        $school = School::factory()->create();
+        $other = School::factory()->create();
+        $admin = $this->member($school, 'admin');
+        $this->switchModule($other, 'reports', true);
+        $check = fn (bool $visible) => $this->get('/admin/dashboard')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('canViewReports', $visible));
+
+        $this->actingAs($admin);
+        $check(false);
+        $this->switchModule($school, 'reports', true);
+        $check(true);
+        $this->get('/admin/reports')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('canViewReports', true));
+        $this->actingAs($this->member($school, 'teacher'));
+        $check(false);
+        $this->actingAs($this->member($school, 'student'));
+        $check(false);
+        $this->actingAs($admin);
+        $this->switchModule($school, 'reports', false);
+        $check(false);
+    }
+
     public function test_reports_require_branch_access_role_and_explicit_legacy_enablement(): void
     {
         $this->withoutVite();

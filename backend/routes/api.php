@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\BranchAccountingPeriodController;
 use App\Http\Controllers\Api\BranchFinanceAuditController;
 use App\Http\Controllers\Api\BranchFinanceReconciliationReportController;
+use App\Http\Controllers\Api\V4DefaultersController;
 use App\Http\Controllers\Api\BranchNoticeController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FamilyFeeReceiptController;
@@ -206,6 +207,7 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::get('/schools/{school}/notices', [BranchNoticeController::class, 'index'])->whereNumber('school');
     Route::post('/schools/{school}/notices', [BranchNoticeController::class, 'store'])->whereNumber('school');
     Route::patch('/schools/{school}/notices/{notice}', [BranchNoticeController::class, 'update'])->whereNumber(['school', 'notice']);
+    Route::get('/schools/{school}/v4-defaulters', V4DefaultersController::class)->whereNumber('school');
     Route::get('/schools/{school}/finance-reconciliation', [BranchFinanceReconciliationReportController::class, 'index'])->whereNumber('school');
     Route::get('/schools/{school}/finance-reader', [BranchFinanceReconciliationReportController::class, 'index'])->whereNumber('school')->name('finance.pilot.reader');
     Route::get('/schools/{school}/finance-audit', [BranchFinanceAuditController::class, 'index'])->whereNumber('school');

@@ -111,6 +111,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R1 · Dashboard framework | done | The framework, four platform and branch widgets, and the student's monthly attendance are on main. |
 | R2 · Non-finance widgets | done | All role widgets are on main, including effective module adoption. |
 | R3 · Report centre v1 | done | All planned reports and the browser page registration fix are on main. |
+| R35 · Per-branch legacy billing freeze | in review | Guards legacy invoice, payment and fee item writes while v4 posting is available. |
 | R36 · Branch notices | in review | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. |
 | R37-A · Printable v4 challans | in review | Adds a read-only student and billing-month print view from existing v4 charge amounts. Pilot with IFS first. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
@@ -301,3 +302,8 @@ The branch journal supports balanced posting and branch-scoped reversals. New re
 ## R32 · Student discounts at charge creation
 
 New v4 charges apply matching student discounts once at assignment. Existing charges keep their stored amounts, and finance-enabled branches journal the net for new charges.
+
+R35 legacy billing retirement checklist (a separate task)
+
+- [ ] Complete a clean month-end close.
+- [ ] Run the R7-A parallel reconciliation report and confirm zero unexplained variance for two to three consecutive months.

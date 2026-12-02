@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\School;
+use App\Services\LegacyBillingFreeze;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,7 @@ class FeeInvoiceController extends Controller
     public function store(Request $request, int $school): JsonResponse
     {
         $schoolRecord = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($schoolRecord->id);
         $validated = $request->validate([
             'student_id' => ['required', 'integer'],
             'fee_type_id' => ['required', 'integer'],
@@ -108,6 +110,7 @@ class FeeInvoiceController extends Controller
     public function destroy(Request $request, int $school, int $feeInvoice): JsonResponse
     {
         $schoolRecord = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($schoolRecord->id);
         $invoice = $schoolRecord->feeInvoices()->with('payments')->findOrFail($feeInvoice);
         if ($invoice->payments->isNotEmpty()) {
             throw ValidationException::withMessages([
@@ -122,6 +125,7 @@ class FeeInvoiceController extends Controller
     public function recordPayment(Request $request, int $school, int $feeInvoice): JsonResponse
     {
         $schoolRecord = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($schoolRecord->id);
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
             'paid_on' => ['sometimes', 'date', 'before_or_equal:today'],

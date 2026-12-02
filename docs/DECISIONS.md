@@ -119,3 +119,5 @@ R40 (approved 2 Dec 2026) makes Finance and Finance posting explicit branch opt-
 Production master switches and the PKR requirement still gate access. The configured pilot keeps its existing path. Existing permissions and accounting periods still gate receipt writes. R35 will use write availability for its freeze trigger.
 
 The standard reconciliation route keeps its current branch report. The pilot reader retains the server-wide source selector as a recovery lever.
+
+R35 freezes legacy invoice, payment and fee item writes, including the CSV paths through those endpoints, only while v4 receipt posting is available for the branch. Read-only Finance and the server-wide writes pause leave legacy writes available. Legacy reads, exports, reconciliation and historical family receipt imports remain available.

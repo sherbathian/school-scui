@@ -107,6 +107,10 @@ Route::middleware('auth')->group(function (): void {
             ->whereNumber('school')->name('admin.reports.all.print');
         Route::get('/reports/{school}', \App\Http\Controllers\AdminReportController::class)
             ->whereNumber('school')->name('admin.reports.branch');
+        Route::get('/reports/{school}/v4-overdue/csv', \App\Http\Controllers\AdminReportController::class)
+            ->whereNumber('school')->name('admin.reports.overdue.csv');
+        Route::get('/reports/{school}/v4-overdue/print', \App\Http\Controllers\AdminReportController::class)
+            ->whereNumber('school')->name('admin.reports.overdue.print');
         Route::get('/reports/{school}/csv', \App\Http\Controllers\AdminReportController::class)
             ->whereNumber('school')->name('admin.reports.csv');
         Route::get('/reports/{school}/print', \App\Http\Controllers\AdminReportController::class)

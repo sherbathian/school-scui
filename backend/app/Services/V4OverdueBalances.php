@@ -6,11 +6,29 @@ use App\Models\StudentFeeCharge;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class V4OverdueBalances
 {
     public function forBranch(int $school, string $date, array $filters): array
+    {
+        $rows = $this->rowsForBranch($school, $date, $filters);
+
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $pagination = new LengthAwarePaginator($rows->forPage($page, 50)->values(), $rows->count(), 50, $page, [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+            'query' => ['as_of' => $date] + $filters,
+        ]);
+
+        return $pagination->toArray() + [
+            'currency' => 'PKR', 'as_of' => $date,
+            'grades' => DB::table('grades')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
+            'sections' => DB::table('sections')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
+        ];
+    }
+
+    public function rowsForBranch(int $school, string $date, array $filters): Collection
     {
         $paid = $this->effectiveAllocations($school, $date);
         $charges = StudentFeeCharge::query()->where('student_fee_charges.school_id', $school)
@@ -62,7 +80,7 @@ class V4OverdueBalances
         }
 
         $asOf = CarbonImmutable::parse($date);
-        $rows = collect($rows)->map(function (array $row) use ($asOf): array {
+        return collect($rows)->map(function (array $row) use ($asOf): array {
             $row['days_overdue'] = (int) CarbonImmutable::parse($row['oldest_due_date'])->diffInDays($asOf);
 
             return $row;
@@ -76,18 +94,6 @@ class V4OverdueBalances
             'name' => [['student_name', 'asc'], ['student_id', 'asc']],
             default => [['overdue_minor', 'desc'], ['student_id', 'asc']],
         })->values();
-
-        $page = LengthAwarePaginator::resolveCurrentPage();
-        $pagination = new LengthAwarePaginator($rows->forPage($page, 50)->values(), $rows->count(), 50, $page, [
-            'path' => LengthAwarePaginator::resolveCurrentPath(),
-            'query' => ['as_of' => $date] + $filters,
-        ]);
-
-        return $pagination->toArray() + [
-            'currency' => 'PKR', 'as_of' => $date,
-            'grades' => DB::table('grades')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
-            'sections' => DB::table('sections')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
-        ];
     }
 
     private function effectiveAllocations(int $school, string $date): Builder

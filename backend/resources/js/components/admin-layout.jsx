@@ -143,7 +143,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
                         <Link href={adminPath('/listings')}>Listings</Link><span aria-hidden="true">›</span><span aria-current="page">{title}</span>
                     </>}
                 </nav>
-                {onBranchSelect && branches.length > 0 && <div className="topbar-branch">
+                {onBranchSelect && branches.length > (platform ? 0 : 1) && <div className="topbar-branch">
                     <BranchPicker branch={branch} branches={branches} onSelect={onBranchSelect} />
                 </div>}
                 <div className="admin-account" aria-label="Signed-in account">

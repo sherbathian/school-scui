@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\SchoolRoleController;
 use App\Http\Controllers\Api\SchoolSessionController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\StaffAttendanceController;
 use App\Http\Controllers\Api\StaffLookupController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentInquiryController;
@@ -184,6 +185,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/students/{student}/enrollments', [StudentController::class, 'enroll']);
     Route::get('/schools/{school}/attendance', [AttendanceController::class, 'index']);
     Route::put('/schools/{school}/attendance', [AttendanceController::class, 'update']);
+    Route::get('/schools/{school}/staff-attendance', [StaffAttendanceController::class, 'index']);
+    Route::put('/schools/{school}/staff-attendance', [StaffAttendanceController::class, 'update']);
     Route::get('/schools/{school}/fee-types', [FeeTypeController::class, 'index']);
     Route::post('/schools/{school}/fee-types', [FeeTypeController::class, 'store']);
     Route::get('/schools/{school}/fee-types/{feeType}', [FeeTypeController::class, 'show']);

@@ -105,7 +105,8 @@ class AdminDashboardController extends Controller
                         ->where('attendance_date', '<', $nextMonth);
                     $cards['Days present this month'] = $attendance->where('status', 'present')->distinct()->count('attendance_date');
                 }
-                if ($student && in_array('fees', $enabled, true)) {
+                if ($student && in_array('fees', $enabled, true)
+                    && ! app(BranchFinanceAvailability::class)->allows($school->id, writing: true)) {
                     $cards['My unpaid fee invoices'] = $this->unpaidInvoices($school)->where('student_id', $student->id)->count();
                 }
             }

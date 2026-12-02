@@ -79,6 +79,19 @@ class V4DashboardOverdueTest extends TestCase
         $this->actingAs($this->member($other, 'admin'))->get($url)->assertNotFound();
     }
 
+    public function test_students_lose_legacy_invoice_card_only_at_cutover(): void
+    {
+        $school = $this->branch();
+        $other = School::factory()->create();
+        foreach ([$school, $other] as $branch) {
+            $student = Student::factory()->for($branch)->create();
+            $this->actingAs($this->member($branch, 'student', $student->id))->get("/admin/dashboard/{$branch->id}")
+                ->assertOk()->assertInertia(fn (Assert $page) => $branch->is($school)
+                    ? $page->missing('cards.My unpaid fee invoices')->missing('cards.Overdue (v4)')
+                    : $page->where('cards.My unpaid fee invoices', 0));
+        }
+    }
+
     public function test_read_only_paused_and_unconfigured_branches_keep_legacy_cards(): void
     {
         $school = $this->branch();

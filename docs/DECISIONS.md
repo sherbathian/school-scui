@@ -121,3 +121,5 @@ Production master switches and the PKR requirement still gate access. The config
 The standard reconciliation route keeps its current branch report. The pilot reader retains the server-wide source selector as a recovery lever.
 
 R35 freezes legacy invoice, payment and fee item writes, including the CSV paths through those endpoints, only while v4 receipt posting is available for the branch. Read-only Finance and the server-wide writes pause leave legacy writes available. Legacy reads, exports, reconciliation and historical family receipt imports remain available.
+
+R37-C uses current v4 charge status and charges through the cutoff billing month, plus receipt and reversal accounting dates through the as-of day. Overdue starts the day after the due date. The Fees gate and `fees.view` grant read-only access without Reports. The view uses PKR and omits guardian phones.

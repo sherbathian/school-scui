@@ -1,11 +1,10 @@
 import { adminPath } from '../../admin-path.js';
 import { Catalogue } from './Directory.jsx';
 import '../../../css/branch-workspace.css';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { api } from '../../admin-api.js';
-import { NavigationGroup } from '../../components/admin-navigation.jsx';
-import { BranchPicker } from '../../components/branch-picker.jsx';
+import { BranchNavigation, visibleBranchSections } from '../../components/branch-navigation.jsx';
 import { AdminLayout } from '../../components/admin-layout.jsx';
 import AcademicStructure from './branch/AcademicStructure.jsx';
 import BranchNotices from './branch/BranchNotices.jsx';
@@ -19,20 +18,6 @@ import StaffManagement from './branch/StaffManagement.jsx';
 import StudentInquiries from './branch/StudentInquiries.jsx';
 import StudentRoster from './branch/StudentRoster.jsx';
 
-const sections = [
-    ['academics', 'Academics', ['grades', 'Grades'], ['sections', 'Sections'], ['subjects', 'Subjects'], ['sessions', 'Academic years']],
-    ['students', 'Students', ['students', 'Student roster'], ['student-transfers', 'Student transfers']],
-    ['attendance', 'Attendance', ['attendance', 'Attendance register']],
-    ['guardians', 'Guardians', ['guardians', 'Guardian records']],
-    ['inquiries', 'Admissions', ['inquiries', 'Student inquiries']],
-    ['staff', 'Staff', ['staff-directory', 'Staff directory'], ['staff-create', 'Add staff'], ['staff-departments', 'Departments'],
-        ['staff-designations', 'Designations'], ['staff-leave-types', 'Leave types']],
-    ['fees', 'Fees', ['fee-types', 'Fee types'], ['discounts', 'Fee discounts'], ['student-fee-discounts', 'Student fee discounts'], ['groups', 'Fee groups'],
-        ['masters', 'Fee masters & charges'], ['fee-items', 'Legacy fee items'], ['invoices', 'Invoices & payments']],
-    ['notices', 'Notices', ['notices', 'Branch notices']],
-    ['expenses', 'Expenses', ['expense-heads', 'Expense heads'], ['expense-add', 'Add expenses'], ['expense-search', 'Expenses list']],
-];
-
 export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
@@ -42,7 +27,8 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
     const [recordFeedback, setRecordFeedback] = useState(null);
     const [school, setSchool] = useState(null);
     const [modules, setModules] = useState(platform ? [] : allowedModules);
-    const [view, setView] = useState('');
+    const { url } = usePage();
+    const [view, setView] = useState(() => new URLSearchParams(url.split('?')[1]).get('view') ?? '');
     const [error, setError] = useState('');
     const [signingOut, setSigningOut] = useState(false);
     const [student, setStudent] = useState(null);
@@ -63,13 +49,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         return () => controller.abort();
     }, [branch, platform, allowedModules]);
 
-    const visible = sections.filter(([module]) => modules.includes(module))
-        .map(([key, label, ...views]) => [key, label, ...views.filter(([view]) =>
-            platform || (!['student-transfers', 'student-fee-discounts'].includes(view)
-                && (branchAcademicsEnabled || !['groups', 'masters'].includes(view))))]);
-    if (financePilotGrants.length) {
-        visible.push(['finance-pilot', 'Finance pilot', ['finance-pilot', 'Receipt workspace']]);
-    }
+    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants);
     const selected = visible.find(([, , ...views]) => views.some(([key]) => key === view)) ?? visible[0];
     const [module, , firstView] = selected ?? [];
     const activeView = selected?.slice(2).some(([key]) => key === view) ? view : firstView?.[0];
@@ -176,26 +156,16 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
     }
 
     const sectionTitle = selected?.slice(2).find(([key]) => key === activeView)?.[1];
-    const moduleIcons = { academics: 'academics', students: 'users', attendance: 'attendance', guardians: 'guardians',
-        inquiries: 'claims', notices: 'claims', staff: 'staff', fees: 'fees', expenses: 'expenses', 'finance-pilot': 'fees' };
-    const branchNavigation = visible.length > 0 && <div className="nav-branch">
-        {visible.map(([key, label, ...views]) => <NavigationGroup key={key}
-            icon={moduleIcons[key]} label={label} active={key === module}>
-            {views.map(([value, name]) => <button className="nav-item" type="button" key={value}
-                aria-current={value === activeView ? 'page' : undefined}
-                onClick={() => navigate(value)}>{name}</button>)}
-        </NavigationGroup>)}
-    </div>;
+    const branchNavigation = <BranchNavigation branch={branch} sections={visible} activeView={activeView} onNavigate={navigate} />;
 
     return <AdminLayout screen="operations" title={sectionTitle ?? 'Branch Operations'}
-        {...{ adminName, signOut, branchNavigation, platform, schoolAccess }} operations busy={signingOut}>
+        {...{ adminName, signOut, branchNavigation, platform, schoolAccess, branch, branches }}
+        onBranchSelect={id => router.visit(id ? adminPath(`/branches/${id}/operations`) : adminPath('/operations'))} operations busy={signingOut}>
         <Head title={`${sectionTitle ?? 'Branch Operations'} · Schoolhouse`} />
         <div className="page-heading branch-page-heading">
             <div><h1>{sectionTitle ?? 'Branch Operations'}</h1>{branch && <p>{branch.name}</p>}</div>
             {platform && branch && activeView !== 'expense-add' && <Link className="admin-link-button" href={adminPath(`/branches/${branch.id}/modules`)}>Branch modules</Link>}
         </div>
-        {(platform || branches.length > 1) && <BranchPicker branch={branch} branches={branches} onSelect={id =>
-            router.visit(id ? adminPath(`/branches/${id}/operations`) : adminPath('/operations'))} />}
         {error && <p id="feedback" role="alert" data-error>{error}</p>}
         {branch && !school && !error && <p role="status">Loading branch…</p>}
         {school && !visible.length && <p>No school management modules are enabled for this branch.</p>}

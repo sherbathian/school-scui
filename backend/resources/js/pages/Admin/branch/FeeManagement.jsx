@@ -1,3 +1,4 @@
+import { useAcademicYear } from '../../../components/academic-year-context.js';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { apiRequest } from './api.js'
 import DataTools from './DataTools.jsx'
@@ -24,7 +25,9 @@ function formatAmount(amount) {
 export default function FeeManagement({ school, expanded = false, standalone = false, activeView = 'all', canManage = false }) {
   const [open, setOpen] = useState(expanded)
   const currentYear = school.active_session?.academic_year || currentAcademicYear()
-  const [academicYear, setAcademicYear] = useState(currentYear)
+  const [localYear, setAcademicYear] = useState(currentYear)
+  const sidebarYear = useAcademicYear()
+  const academicYear = standalone && sidebarYear ? sidebarYear : localYear
   const [years, setYears] = useState([])
   const historical = academicYear !== currentYear
   const [feeTypes, setFeeTypes] = useState([])
@@ -274,7 +277,7 @@ export default function FeeManagement({ school, expanded = false, standalone = f
         <div className="academic-panel fee-panel">
           <div className="academic-section-heading">
             <h4>Fees</h4>
-            <label>Academic year
+            {(!standalone || !sidebarYear) && <label>Academic year
               <select value={academicYear} disabled={loading || Boolean(busyKey)} onChange={event => {
                 setLoading(true)
                 setFeeTypes([])
@@ -285,7 +288,7 @@ export default function FeeManagement({ school, expanded = false, standalone = f
               }}>
                 {[...new Set([currentYear, ...years])].map(year => <option key={year} value={year}>{year}{year === currentYear ? ' (current)' : ''}</option>)}
               </select>
-            </label>
+            </label>}
           </div>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           {loading ? <p className="muted-copy" role="status">Loading fees…</p> : null}

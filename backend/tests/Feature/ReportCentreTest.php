@@ -18,6 +18,28 @@ class ReportCentreTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_reports_and_operations_share_the_selected_branch_navigation_context(): void
+    {
+        $this->withoutVite();
+        $school = School::factory()->create();
+        $other = School::factory()->create();
+        $this->switchModule($school, 'reports', true);
+        $this->switchModule($school, 'fees', false);
+        DB::table('school_sessions')->insert([
+            'school_id' => $school->id, 'title' => 'Current', 'starts_on' => '2026-01-01',
+            'ends_on' => '2027-01-01', 'is_current' => true,
+        ]);
+        $this->actingAs($this->member($school, 'admin'));
+        foreach (["/admin/reports/{$school->id}", "/admin/branches/{$school->id}/operations"] as $path) {
+            $this->get($path)->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('branchContext.branch.id', $school->id)
+                ->where('branchContext.reports', true)
+                ->where('branchContext.currentYear', '2026-2027')
+                ->where('branchContext.modules', fn ($modules) => $modules->contains('academics') && ! $modules->contains('fees')));
+        }
+        $this->get("/admin/branches/{$other->id}/operations")->assertNotFound();
+    }
+
     public function test_reports_page_preserves_authorized_sidebar_links(): void
     {
         $this->withoutVite();

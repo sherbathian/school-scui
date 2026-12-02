@@ -48,7 +48,7 @@ class PostedFamilyReceiptApiTest extends TestCase
         $this->charge($other->id);
         $this->withoutVite();
         $this->get("/admin/branches/{$branch->id}/operations")->assertOk()
-            ->assertInertia(fn ($page) => $page->where('financePilotGrants', ['post']));
+            ->assertInertia(fn ($page) => $page->where('financePilotGrants', ['post', 'overdue']));
         $this->getJson("$url/charges")->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $charge)->assertJsonMissingPath('data.0.student_name');
         $this->getJson($url)->assertForbidden();

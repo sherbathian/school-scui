@@ -87,7 +87,7 @@ class V4DefaultersTest extends TestCase
             ->assertJsonPath('data.0.admission_number', 'FIRST')->assertJsonPath('data.0.overdue_minor', 3001)
             ->assertJsonPath('data.0.oldest_due_date', '2026-09-30')->assertJsonCount(2, 'data.0.charges')
             ->assertJsonPath('data.0.student_name', '<script>alert(1)</script> Example')
-            ->assertJsonCount(50, 'data')->assertJsonPath('missing_due_date_count', 0);
+            ->assertJsonCount(50, 'data')->assertJsonMissingPath('missing_due_date_count');
         $this->getJson($url)->assertDontSee('<script>alert(1)</script>', false);
         $this->getJson($url.'?sort=name')->assertOk()->assertJsonPath('data.0.admission_number', 'FIRST');
         $this->getJson($url.'?sort=oldest')->assertOk()->assertJsonPath('data.0.admission_number', 'FIRST');

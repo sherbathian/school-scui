@@ -16,7 +16,7 @@ class V4OverdueBalances
         $charges = StudentFeeCharge::query()->where('student_fee_charges.school_id', $school)
             ->where('billing_month', '<=', substr($date, 0, 7))
             ->whereNotIn('status', ['void', 'voided', 'cancelled', 'canceled'])
-            ->where(fn ($query) => $query->where('due_date', '<', $date)->orWhereNull('due_date'))
+            ->where('due_date', '<', $date)
             ->whereHas('student', fn ($query) => $query->where('school_id', $school))
             ->leftJoinSub($paid, 'effective', 'effective.charge_id', '=', 'student_fee_charges.id')
             ->select('student_fee_charges.*')->addSelect('effective.paid')
@@ -30,7 +30,6 @@ class V4OverdueBalances
             ])->lazyById(500, 'student_fee_charges.id', 'id');
 
         $rows = [];
-        $missing = 0;
         foreach ($charges as $charge) {
             $remaining = (int) str_replace('.', '', $charge->amount) - (int) $charge->paid;
             $student = $charge->student;
@@ -38,10 +37,6 @@ class V4OverdueBalances
             if ($remaining <= 0
                 || (isset($filters['grade']) && (int) $filters['grade'] !== $enrollment?->grade_id)
                 || (isset($filters['section']) && (int) $filters['section'] !== $enrollment?->section_id)) {
-                continue;
-            }
-            if ($charge->due_date === null) {
-                $missing++;
                 continue;
             }
 
@@ -89,7 +84,7 @@ class V4OverdueBalances
         ]);
 
         return $pagination->toArray() + [
-            'currency' => 'PKR', 'as_of' => $date, 'missing_due_date_count' => $missing,
+            'currency' => 'PKR', 'as_of' => $date,
             'grades' => DB::table('grades')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
             'sections' => DB::table('sections')->where('school_id', $school)->orderBy('title')->get(['id', 'title']),
         ];

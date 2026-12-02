@@ -7,7 +7,7 @@ Show authorized branch users who has an overdue v4 balance.
 
 ## Approved policy
 - Use v4 net charges and receipt allocations effective through the as-of date. A reversal restores the balance on its accounting date. Use integer minor units and exclude zero and credit balances. No late fees.
-- A positive balance is overdue after its stored due date. Count positive-balance charges with no due date separately. Exclude `void`, `voided`, `cancelled` and `canceled` as in R37-A.
+- A positive balance is overdue after its stored due date. The v4 charge schema requires a due date. Exclude `void`, `voided`, `cancelled` and `canceled` as in R37-A.
 - Default the as-of date to today in the branch accounting timezone, with `Asia/Karachi` as the fallback. Accept past dates and reject future dates.
 - Group by student and show name, admission number, class, section, guardian name, total, oldest overdue due date, age in days and nested fee type, month, due date and balance. Show guardian phone only if an existing separate student-view permission applies.
 - Filter by class, section, date and age (1–30, 31–60 and over 60 days). Sort by total descending, oldest due date or name. Show 50 students per page.

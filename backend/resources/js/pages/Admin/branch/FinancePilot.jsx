@@ -403,7 +403,6 @@ function OverdueBalances({ path, list }) {
         {error && <p role="alert">{error}</p>}
         {page && <>
             <p>{page.currency} · As of {page.as_of}</p>
-            {page.missing_due_date_count > 0 && <p>{page.missing_due_date_count} charges with balances have no due date.</p>}
             {page.data.length === 0 && <p>No overdue balances.</p>}
             {page.data.map(row => <details key={row.student_id}>
                 <summary>{row.student_name} · {row.admission_number} · {money(row.overdue_minor)} · {row.days_overdue} days overdue</summary>

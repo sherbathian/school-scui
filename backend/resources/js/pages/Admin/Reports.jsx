@@ -157,7 +157,7 @@ export default function Reports({
             {Object.values(errors).map(message => <p role="alert" key={message}>{message}</p>)}
             <div className="reports-actions">
                 <a className="admin-link-button" href={`${exportPath}/csv?${filterQuery}`}>Download CSV</a>
-                <a className="admin-link-button" href={`${exportPath}/print?${filterQuery}`}>Print view</a>
+                <a className="admin-link-button" href={`${exportPath}/print?${filterQuery}`} target="_blank" rel="noopener noreferrer">Print view</a>
             </div>
             </div>
             {overdue && <section className="report-totals" aria-label="Overdue totals">

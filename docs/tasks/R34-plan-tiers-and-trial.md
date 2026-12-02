@@ -1,6 +1,6 @@
 # R34 · Plan tiers and trial
 
-Status: Approved by Tahir on 1 Dec 2026. Depends on R4 and R33. Frontend build: no.
+Status: Approved by Tahir on 1 Dec 2026. Depends on R4 and R33. Frontend build: no. Implementation in review.
 
 ## Goal
 

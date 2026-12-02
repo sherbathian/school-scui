@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\School;
 use App\Models\Student;
+use App\Services\BranchModules;
 use App\Services\OrganisationStudentLimit;
 use App\Services\SchoolOrganisations;
 use Database\Seeders\PlanTierSeeder;
@@ -53,6 +54,61 @@ class PlanTiersAndTrialTest extends TestCase
         $this->assertDatabaseMissing('plan_modules', ['plan_id' => $plan]);
         $this->assertSame($school->group_id, app(SchoolOrganisations::class)->ensureFor($school));
         $this->assertEquals([$subscription], DB::table('school_subscriptions')->where('school_group_id', $school->group_id)->get()->all());
+    }
+
+    public function test_verified_provisioning_starts_a_configured_trial_and_r33_handles_its_lifecycle(): void
+    {
+        $this->travelTo(now()->parse('2026-12-03 12:00:00'));
+        $starts = now();
+        $this->assertSame(30, config('subscriptions.trial_days'));
+        config(['subscriptions.trial_days' => 9]);
+        $this->seed(PlanTierSeeder::class);
+        $school = $this->school();
+        $student = Student::factory()->for($school)->create();
+
+        $this->assertTrue(School::publicDirectory()->whereKey($school)->exists());
+        $group = app(SchoolOrganisations::class)->ensureFor($school);
+        $trial = DB::table('plans')->where('slug', 'trial')->value('id');
+        $ends = $starts->copy()->addDays(9);
+        $this->assertDatabaseHas('school_subscriptions', [
+            'school_group_id' => $group, 'plan_id' => $trial, 'status' => 'trial',
+            'starts_at' => $starts->toDateTimeString(), 'ends_at' => $ends->toDateTimeString(), 'grace_ends_at' => null,
+        ]);
+        $modules = app(BranchModules::class);
+        $catalogue = $modules->forBranch($school->id);
+        $this->assertSame([], array_diff($this->moduleIds(), $catalogue->where('entitled', true)->pluck('id')->all()));
+        $this->assertFalse($catalogue->firstWhere('slug', 'finance')['enabled']);
+        $this->assertTrue($catalogue->firstWhere('slug', 'students')['enabled']);
+        $this->assertFalse($catalogue->firstWhere('slug', 'students')['read_only']);
+        $this->assertTrue(School::publicDirectory()->whereKey($school)->exists());
+
+        $this->travelTo($ends);
+        $this->assertTrue($modules->forBranch($school->id)->firstWhere('slug', 'students')['read_only']);
+        $this->assertTrue(School::publicDirectory()->whereKey($school)->exists());
+        $this->travelTo($ends->copy()->addDays(14)->subSecond());
+        $this->assertTrue($modules->forBranch($school->id)->firstWhere('slug', 'students')['enabled']);
+        $this->travelTo($ends->copy()->addDays(14));
+        $this->assertFalse($modules->forBranch($school->id)->firstWhere('slug', 'students')['enabled']);
+        $this->assertTrue(School::publicDirectory()->whereKey($school)->exists());
+        $this->assertModelExists($student);
+        $this->assertModelExists($school);
+    }
+
+    public function test_unverified_provisioning_does_not_start_a_subscription(): void
+    {
+        $this->seed(PlanTierSeeder::class);
+        $school = $this->school(['verified_at' => null]);
+        $group = app(SchoolOrganisations::class)->ensureFor($school);
+        $this->assertDatabaseMissing('school_subscriptions', ['school_group_id' => $group]);
+    }
+
+    public function test_provisioning_without_a_trial_plan_retains_the_open_ended_default(): void
+    {
+        $plan = DB::table('plans')->insertGetId(['name' => 'Demo', 'slug' => 'demo', 'is_default' => true]);
+        $group = app(SchoolOrganisations::class)->ensureFor($this->school());
+        $this->assertDatabaseHas('school_subscriptions', [
+            'school_group_id' => $group, 'plan_id' => $plan, 'status' => 'active', 'ends_at' => null,
+        ]);
     }
 
     public function test_r4_enforces_tier_caps_and_prefers_an_explicit_subscription_override(): void

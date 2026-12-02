@@ -76,7 +76,7 @@ class StaffAttendanceController extends Controller
             return [
                 'staff_id' => $person->id, 'staff_no' => $person->staff_no,
                 'first_name' => $person->first_name, 'last_name' => $person->last_name,
-                'status' => $record?->status, 'note' => $record?->note === null ? null : e($record->note),
+                'status' => $record?->status, 'note' => $record?->note,
                 'marked_by_user_id' => $record?->marked_by_user_id, 'updated_at' => $record?->updated_at?->toISOString(),
             ];
         })]);

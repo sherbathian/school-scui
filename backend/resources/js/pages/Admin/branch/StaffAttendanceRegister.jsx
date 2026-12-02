@@ -103,62 +103,78 @@ export default function StaffAttendanceRegister({ schoolId, canManage }) {
         }
     }
 
-    return <form className="admin-panel" onSubmit={save} aria-label="Staff attendance register">
-        <div className="form-grid">
-            <label>Attendance date
-                <input type="date" value={date} max={today} disabled={saving}
-                    onChange={event => changeDate(event.target.value)} />
-            </label>
-            <div className="admin-actions">
-                <button type="button" className="admin-link-button" disabled={saving || date <= '0001-01-01'}
-                    onClick={() => changeDate(shiftDay(date, -1))}>Previous day</button>
-                <button type="button" className="admin-link-button" disabled={saving || date >= today}
-                    onClick={() => changeDate(shiftDay(date, 1))}>Next day</button>
+    return <form className="overflow-hidden rounded-xl border border-slate-200 bg-white" onSubmit={save} aria-label="Staff attendance register">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-4 border-b border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+            <div className="flex flex-wrap items-end gap-2">
+                <label className="grid min-w-0 gap-1.5 text-sm font-medium">Attendance date
+                    <input className="w-40" type="date" value={date} max={today} disabled={saving}
+                        onChange={event => changeDate(event.target.value)} />
+                </label>
+                <div className="flex gap-1.5">
+                    <button type="button" className="admin-link-button" disabled={saving || date <= '0001-01-01'}
+                        onClick={() => changeDate(shiftDay(date, -1))}>Previous day</button>
+                    <button type="button" className="admin-link-button" disabled={saving || date >= today}
+                        onClick={() => changeDate(shiftDay(date, 1))}>Next day</button>
+                </div>
             </div>
-            <label>Search staff
+            <label className="grid w-full gap-1.5 text-sm font-medium sm:w-64 sm:grow lg:ml-auto lg:max-w-xs">Search staff
                 <input type="search" placeholder="Name or staff number" value={search}
                     onChange={event => setSearch(event.target.value)} />
             </label>
         </div>
-        {loading && <p role="status">Loading staff attendance…</p>}
-        {error && <p role="alert">{error}</p>}
-        {success && <p role="status">{success}</p>}
-        {!loading && error && !rows.length && <button type="button" className="admin-link-button"
-            onClick={() => { setError(''); setLoading(true); setLoadAttempt(attempt => attempt + 1); }}>Retry loading</button>}
-        {!loading && (!error || rows.length > 0) && <>
-            <p>{statuses.map(([value, label]) => `${label} ${totals[value]}`).join(' · ')} · Unmarked {totals.unmarked}</p>
-            {canManage && <div className="admin-actions">
-                <button type="button" className="admin-link-button" disabled={saving || !rows.length} onClick={markAllPresent}>Mark all present</button>
-                <button type="submit" className="admin-link-button" disabled={saving || !dirty || totals.unmarked > 0}>
-                    {saving ? 'Saving…' : 'Save'}
-                </button>
-                {dirty && <span role="status">Unsaved changes</span>}
-            </div>}
-            {filtered.length ? <div className="table-scroll">
-                <table className="admin-table">
-                    <thead><tr><th scope="col">Staff no.</th><th scope="col">Name</th><th scope="col">Status</th>
-                        <th scope="col">Note</th><th scope="col">Last updated</th></tr></thead>
-                    <tbody>{filtered.map(row => {
-                        const name = `${row.first_name} ${row.last_name}`;
-                        return <tr key={row.staff_id} className={row.status ? undefined : 'bg-amber-50'}>
-                            <td>{row.staff_no}</td>
-                            <th scope="row">{name}</th>
-                            <td>{canManage ? <div className="flex flex-wrap gap-1" role="group" aria-label={`Status for ${name}`}>
-                                {statuses.map(([value, label]) => <button key={value} type="button"
-                                    className={`admin-link-button ${row.status === value ? 'bg-emerald-100 font-semibold' : ''}`}
-                                    aria-pressed={row.status === value} disabled={saving}
-                                    onClick={() => updateRow(row.staff_id, { status: value })}>{label}</button>)}
-                            </div> : statuses.find(([value]) => value === row.status)?.[1] ?? 'Unmarked'}</td>
-                            <td>{canManage ? <>
-                                <input aria-label={`Note for ${name}`} value={row.note ?? ''} maxLength={200} disabled={saving}
-                                    onChange={event => updateRow(row.staff_id, { note: event.target.value })} />
-                                <small>{(row.note ?? '').length}/200</small>
-                            </> : row.note || '—'}</td>
-                            <td>{row.updated_at ? <time dateTime={row.updated_at}>{new Date(row.updated_at).toLocaleString()}</time> : '—'}</td>
-                        </tr>;
-                    })}</tbody>
-                </table>
-            </div> : <p>{rows.length ? 'No staff match your search.' : 'No active staff for this date.'}</p>}
-        </>}
+        <div className="space-y-4 p-4 sm:p-5">
+            {loading && <p className="text-sm text-slate-600" role="status">Loading staff attendance…</p>}
+            {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
+            {success && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{success}</p>}
+            {!loading && error && !rows.length && <button type="button" className="admin-link-button"
+                onClick={() => { setError(''); setLoading(true); setLoadAttempt(attempt => attempt + 1); }}>Retry loading</button>}
+            {!loading && (!error || rows.length > 0) && <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <dl className="flex flex-wrap gap-1.5 text-sm">
+                        {[...statuses, ['unmarked', 'Unmarked']].map(([value, label]) =>
+                            <div key={value} className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 ${value === 'unmarked' && totals.unmarked
+                                ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+                                <dt>{label}</dt><dd className="font-semibold tabular-nums">{totals[value]}</dd>
+                            </div>)}
+                    </dl>
+                    {canManage && <div className="flex flex-wrap items-center gap-2">
+                        {dirty && <span className="mr-1 text-sm font-medium text-amber-800" role="status">Unsaved changes</span>}
+                        <button type="button" className="admin-link-button" disabled={saving || !rows.length}
+                            onClick={markAllPresent}>Mark all present</button>
+                        <button type="submit" className="admin-link-button" disabled={saving || !dirty || totals.unmarked > 0}>
+                            {saving ? 'Saving…' : 'Save'}
+                        </button>
+                    </div>}
+                </div>
+                {filtered.length ? <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="admin-table w-full">
+                        <thead className="bg-slate-50"><tr><th scope="col">Staff no.</th><th scope="col">Name</th><th scope="col">Status</th>
+                            <th scope="col">Note</th><th scope="col">Last updated</th></tr></thead>
+                        <tbody>{filtered.map(row => {
+                            const name = `${row.first_name} ${row.last_name}`;
+                            return <tr key={row.staff_id} className={row.status ? undefined : 'bg-amber-50/60'}>
+                                <td className="whitespace-nowrap tabular-nums">{row.staff_no}</td>
+                                <th scope="row" className="min-w-32">{name}</th>
+                                <td>{canManage ? <div className="flex min-w-48 flex-wrap gap-1.5" role="group" aria-label={`Status for ${name}`}>
+                                    {statuses.map(([value, label]) => <button key={value} type="button"
+                                        className={`admin-link-button ${row.status === value ? 'bg-emerald-100 font-semibold' : ''}`}
+                                        aria-pressed={row.status === value} disabled={saving}
+                                        onClick={() => updateRow(row.staff_id, { status: value })}>{label}</button>)}
+                                </div> : statuses.find(([value]) => value === row.status)?.[1] ?? 'Unmarked'}</td>
+                                <td className="min-w-48">{canManage ? <div className="grid gap-1">
+                                    <input className="w-full" aria-label={`Note for ${name}`} value={row.note ?? ''} maxLength={200} disabled={saving}
+                                        onChange={event => updateRow(row.staff_id, { note: event.target.value })} />
+                                    <small className="text-right tabular-nums text-slate-600">{(row.note ?? '').length}/200</small>
+                                </div> : <span className="break-words">{row.note || '—'}</span>}</td>
+                                <td className="whitespace-nowrap text-sm text-slate-600">{row.updated_at
+                                    ? <time dateTime={row.updated_at}>{new Date(row.updated_at).toLocaleString()}</time> : '—'}</td>
+                            </tr>;
+                        })}</tbody>
+                    </table>
+                </div> : <p className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-600">
+                    {rows.length ? 'No staff match your search.' : 'No active staff for this date.'}
+                </p>}
+            </>}
+        </div>
     </form>;
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\LegacyFeeType;
 use App\Models\School;
+use App\Services\LegacyBillingFreeze;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +28,7 @@ class LegacyFeeTypeController extends Controller
     public function store(Request $request, int $school): JsonResponse
     {
         $record = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($record->id);
         $validated = $request->validate([
             'historical' => ['sometimes', 'boolean'],
             'title' => ['required', 'string', 'max:150'],
@@ -54,6 +56,7 @@ class LegacyFeeTypeController extends Controller
     public function update(Request $request, int $school, int $feeType): JsonResponse
     {
         $record = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($record->id);
         $type = $record->legacyFeeTypes()->findOrFail($feeType);
         $activeYear = $this->activeAcademicYear($record);
         $validated = $request->validate([
@@ -82,6 +85,7 @@ class LegacyFeeTypeController extends Controller
     public function destroy(Request $request, int $school, int $feeType): JsonResponse
     {
         $record = $this->accessibleSchool($request, $school, 'manage');
+        app(LegacyBillingFreeze::class)->assertWritable($record->id);
         $record->legacyFeeTypes()->findOrFail($feeType)->update(['status' => 'inactive']);
 
         return response()->json([], 204);

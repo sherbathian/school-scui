@@ -30,7 +30,7 @@ class StaffAttendanceApiTest extends TestCase
         $this->actingAs($admin)->getJson($url.'?attendance_date='.$payload['attendance_date'])
             ->assertOk()->assertJsonPath('data.0.status', null);
         $this->assertDatabaseCount('staff_attendance_records', 0);
-        $this->putJson($url, $payload)->assertOk()->assertJsonPath('data.0.note', '&lt;b&gt;Demo&lt;/b&gt;');
+        $this->putJson($url, $payload)->assertOk()->assertJsonPath('data.0.note', '<b>Demo</b>');
         $original = DB::table('staff_attendance_records')->first();
         $second = $this->member($school, 'admin');
         $this->travel(1)->seconds();
@@ -157,6 +157,20 @@ class StaffAttendanceApiTest extends TestCase
             };
             $this->assertSame($expected, $role->permissions()->orderBy('name')->pluck('name')->all());
         }
+    }
+
+    public function test_notes_round_trip_as_raw_plain_text(): void
+    {
+        $school = School::factory()->create();
+        $staff = $this->staff($school, ['joining_date' => today(), 'status' => 'active']);
+        $url = "/api/schools/{$school->id}/staff-attendance";
+        $date = today()->toDateString();
+        $note = "<script>alert('demo')</script> didn't run";
+        $this->actingAs($this->member($school, 'admin'))->putJson($url, [
+            'attendance_date' => $date,
+            'records' => [['staff_id' => $staff->id, 'status' => 'present', 'note' => $note]],
+        ])->assertOk()->assertJsonPath('data.0.note', $note);
+        $this->getJson($url.'?attendance_date='.$date)->assertOk()->assertJsonPath('data.0.note', $note);
     }
 
     private function staff(School $school, array $attributes = []): Staff

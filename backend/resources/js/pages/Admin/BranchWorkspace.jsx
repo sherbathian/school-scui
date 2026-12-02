@@ -14,6 +14,7 @@ import FeeSetup from './branch/FeeSetup.jsx';
 import FinancePilot from './branch/FinancePilot.jsx';
 import GuardianManagement from './branch/GuardianManagement.jsx';
 import SchoolSessions from './branch/SchoolSessions.jsx';
+import StaffAttendanceRegister from './branch/StaffAttendanceRegister.jsx';
 import StaffManagement from './branch/StaffManagement.jsx';
 import StudentInquiries from './branch/StudentInquiries.jsx';
 import StudentRoster from './branch/StudentRoster.jsx';
@@ -22,7 +23,7 @@ export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
 
-function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
     const [recordBusy, setRecordBusy] = useState(false);
     const [recordFeedback, setRecordFeedback] = useState(null);
     const [school, setSchool] = useState(null);
@@ -49,7 +50,10 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         return () => controller.abort();
     }, [branch, platform, allowedModules]);
 
-    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants);
+    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants)
+        .map(section => section[0] === 'attendance' && staffAttendance
+            ? [...section, ['staff-attendance', 'Staff attendance']]
+            : section);
     const selected = visible.find(([, , ...views]) => views.some(([key]) => key === view)) ?? visible[0];
     const [module, , firstView] = selected ?? [];
     const activeView = selected?.slice(2).some(([key]) => key === view) ? view : firstView?.[0];
@@ -125,6 +129,10 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
                     onNavigate={navigate} admissionSeed={inquiry} onAdmissionComplete={registerInquiry} onAdmissionCancel={() => setInquiry(null)} />;
                 break;
             case 'attendance':
+                if (activeView === 'staff-attendance') {
+                    content = <StaffAttendanceRegister schoolId={branch.id} canManage={staffAttendance === 'manage'} />;
+                    break;
+                }
                 content = academicsEnabled
                     ? <StudentRoster {...props} expanded standalone attendanceOnly canTakeAttendance />
                     : <p>Enable Academic setup to select grades for attendance.</p>;

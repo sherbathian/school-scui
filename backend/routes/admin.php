@@ -225,6 +225,14 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
     abort_if(! $platform && $school && $screen === 'operations' && $allowedModules === [] && $financePilotGrants === [], 403);
     $enabledModules = ! $platform && $school && $screen === 'operations' ? app(BranchModules::class)->forBranch($school->id)
         ->where('enabled', true)->pluck('slug')->all() : [];
+    $staffAttendance = null;
+    if ($screen === 'operations' && ! $platform && $school && in_array('attendance', $enabledModules, true)) {
+        $staffAttendance = match (true) {
+            $user->hasSchoolPermission($school, 'staff_attendance.manage') => 'manage',
+            $user->hasSchoolPermission($school, 'staff_attendance.view') => 'view',
+            default => null,
+        };
+    }
     $schoolAccess = [];
     foreach (['members' => 'users.manage', 'roles' => 'roles.manage'] as $section => $permission) {
         if ($accessibleBranches->contains(fn (School $item) => $user->hasSchoolPermission($item, $permission))) {
@@ -241,6 +249,7 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'platform' => $platform,
         'schoolAccess' => $schoolAccess,
         'financePilotGrants' => $financePilotGrants,
+        'staffAttendance' => $staffAttendance,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),
         'academicsEnabled' => in_array('academics', $enabledModules, true) && $user->hasSchoolPermission($school, 'academics.view'),

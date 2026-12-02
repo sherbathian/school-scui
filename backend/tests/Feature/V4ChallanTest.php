@@ -45,6 +45,8 @@ class V4ChallanTest extends TestCase
                 ->assertSeeText(['Demo School', 'North Campus', 'ADM-14', 'IFS-ADM-14-202612', 'Demo Grade', 'Demo Section',
                     'Demo Guardian', '2026-12-02', '2026-12-15', 'Tuition', 'Lab', 'PKR 100.00', 'PKR 15.25',
                     'PKR 84.75', 'PKR 10.25', 'PKR 95.00', 'Signature and stamp'])
+                ->assertSeeText('Print or save PDF')
+                ->assertSee('onclick="window.print()"', false)
                 ->assertSee('&lt;b&gt;Demo&lt;/b&gt;', false)->assertDontSee('<b>Demo</b>', false)
                 ->assertDontSeeText(['Other month', 'Other student', 'Voided fee', 'Cancelled fee', 'Paid', 'Remaining']);
         }

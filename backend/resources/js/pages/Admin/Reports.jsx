@@ -6,7 +6,7 @@ import { AdminLayout } from '../../components/admin-layout.jsx';
 
 export default function Reports({
     adminName, platform, branch, branches, canViewReport, filters, columns, rows, print,
-    report, title, reportOptions, sessions, grades, sections, allBranches, canCompare, organisationName, errors = {},
+    report, title, reportOptions, sessions, grades, sections, allBranches, canCompare, organisationName, overdue, errors = {},
 }) {
     const [busy, setBusy] = useState(false);
     const [signOutError, setSignOutError] = useState('');
@@ -15,6 +15,11 @@ export default function Reports({
     const scopeName = allBranches ? organisationName : branch.name;
     const filterQuery = new URLSearchParams(Object.entries(filters).filter(([, value]) => value != null)).toString();
     const selected = reportOptions[report];
+    const exportPath = overdue ? `${path}/v4-overdue` : path;
+    const money = minor => {
+        const digits = String(minor).padStart(3, '0');
+        return `${overdue.currency} ${digits.slice(0, -2)}.${digits.slice(-2)}`;
+    };
     const showFilters = selected && (selected.dates || selected.fields.length > 0);
 
     function reportLink(key) {
@@ -22,6 +27,9 @@ export default function Reports({
         const option = reportOptions[key];
         query.set('report', key);
         if (key !== 'low-attendance') query.delete('threshold');
+        if (key !== 'v4-overdue') {
+            for (const field of ['as_of', 'age', 'sort']) query.delete(field);
+        }
         if (!option.dates) {
             query.delete('from');
             query.delete('to');
@@ -51,7 +59,7 @@ export default function Reports({
             <caption>{title}</caption>
             <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
             <tbody>{rows.map((row, index) => <tr key={index}>
-                {row.map((cell, cellIndex) => <td key={columns[cellIndex]}>{cell}</td>)}
+                {row.map((cell, cellIndex) => <td key={columns[cellIndex]} className={overdue ? 'whitespace-pre-line' : undefined}>{cell}</td>)}
             </tr>)}</tbody>
         </table>
     </div> : <p>No records match these filters.</p>;
@@ -101,6 +109,17 @@ export default function Reports({
                     <option value="">All sections</option>
                     {sections.map(section => <option key={section.id} value={section.id}>{section.title}</option>)}
                 </select></label>}
+                {overdue && <>
+                    <label>As of <input name="as_of" type="date" required defaultValue={filters.as_of} /></label>
+                    <label>Days overdue <select name="age" defaultValue={filters.age ?? ''}>
+                        <option value="">All</option><option value="1-30">1–30</option>
+                        <option value="31-60">31–60</option><option value="over60">Over 60</option>
+                    </select></label>
+                    <label>Sort by <select name="sort" defaultValue={filters.sort ?? 'total'}>
+                        <option value="total">Highest balance</option><option value="oldest">Oldest due date</option>
+                        <option value="name">Student name</option>
+                    </select></label>
+                </>}
                 {report === 'low-attendance' && <label>Below (%) <input name="threshold" type="number"
                     min="0" max="100" step="1" required defaultValue={filters.threshold} /></label>}
                 <button type="submit" className="admin-link-button">Apply filters</button>
@@ -108,9 +127,13 @@ export default function Reports({
             {report === 'low-attendance' && <p>Includes students below the threshold with recorded attendance. Present and late count as attended. Excused-only dates are excluded.</p>}
             {Object.values(errors).map(message => <p role="alert" key={message}>{message}</p>)}
             <div className="reports-actions">
-                <a href={`${path}/csv?${filterQuery}`}>Download CSV</a>
-                <a href={`${path}/print?${filterQuery}`}>Print view</a>
+                <a href={`${exportPath}/csv?${filterQuery}`}>Download CSV</a>
+                <a href={`${exportPath}/print?${filterQuery}`}>Print view</a>
             </div>
+            {overdue && <section aria-label="Overdue totals">
+                <p>As of {overdue.as_of} · {overdue.student_count} students · Total overdue {money(overdue.total_minor)}</p>
+                <ul>{overdue.by_class.map(item => <li key={item.class}>{item.class} · {money(item.amount_minor)}</li>)}</ul>
+            </section>}
             {table}
         </> : <p>No reports are available for your permissions and modules at this branch.</p>}
     </AdminLayout>;

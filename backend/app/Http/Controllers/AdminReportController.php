@@ -2,28 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\BranchFinanceReconciliationReportController;
 use App\Models\School;
+use App\Models\User;
+use App\Services\BranchFinanceAvailability;
 use App\Services\BranchModules;
 use App\Services\Reports\AttendanceReports;
 use App\Services\Reports\ReportFilters;
 use App\Services\Reports\StaffReports;
 use App\Services\Reports\StudentReports;
+use App\Services\V4OverdueBalances;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AdminReportController
 {
+    private const REPORT_ROLES = ['admin', 'school_admin', 'account', 'accountant', 'owner', 'group_admin', 'group_viewer'];
+
     public function __invoke(Request $request, BranchModules $modules, AttendanceReports $attendance, StudentReports $students, StaffReports $staff, ?int $school = null): Response
     {
         $user = $request->user();
         abort_unless($user->canEnterSchoolhouse(), 403);
         $platform = Gate::forUser($user)->allows('moderateListings', School::class);
-        $print = $request->routeIs('*admin.reports.print', '*admin.reports.all.print');
-        $csv = $request->routeIs('*admin.reports.csv', '*admin.reports.all.csv');
+        $print = $request->routeIs('*admin.reports.print', '*admin.reports.all.print', '*admin.reports.overdue.print');
+        $csv = $request->routeIs('*admin.reports.csv', '*admin.reports.all.csv', '*admin.reports.overdue.csv');
         $allBranches = $request->routeIs('*admin.reports.all*');
         $schoolQuery = $platform ? School::query() : $user->activeSchools();
         $group = $school === null ? null : (clone $schoolQuery)->whereKey($school)->value('group_id');
@@ -39,7 +47,7 @@ final class AdminReportController
         $branchModules = [];
         $available = $schools->filter(function (School $branch) use ($user, $platform, $modules, &$branchModules): bool {
             $role = $platform ? null : $user->schoolAccessRole($branch);
-            if (! $platform && (! in_array($role, ['admin', 'school_admin', 'account', 'accountant', 'owner', 'group_admin', 'group_viewer'], true)
+            if (! $platform && (! in_array($role, self::REPORT_ROLES, true)
                 || ! $user->hasSchoolPermission($branch, 'reports.view'))) {
                 return false;
             }
@@ -71,7 +79,17 @@ final class AdminReportController
             return [$candidate->id => array_keys($options)];
         });
         $options = array_intersect_key($catalogue, array_flip($access->flatten()->unique()->all()));
-        $requested = $request->query('report');
+        $overdue = $request->routeIs('*admin.reports.overdue.*') ? 'v4-overdue' : $request->query('report');
+        $canViewOverdue = ! $allBranches && $this->canViewOverdue($user, $branch, $branchModules[$branch->id]);
+        if ($canViewOverdue) {
+            $options['v4-overdue'] = ['title' => 'Overdue balances (v4)', 'dates' => false, 'fields' => ['grade', 'section']];
+        }
+        if ($overdue === 'v4-overdue' || ($overdue === null && ! $csv && ! $print && array_key_first($options) === 'v4-overdue')) {
+            abort_unless($canViewOverdue, 403);
+
+            return $this->overdue($request, $branch, $available, $options, $platform, $canCompare, $csv, $print);
+        }
+        $requested = $overdue;
         if ($requested !== null && (! is_string($requested) || ! isset($catalogue[$requested]))) {
             throw ValidationException::withMessages(['report' => 'Select a valid report.']);
         }
@@ -157,6 +175,91 @@ final class AdminReportController
             'sessions' => $sessions,
             'grades' => in_array('grade', $fields, true) ? $this->classOptions('grades', $ids, $allBranches) : [],
             'sections' => in_array('section', $fields, true) ? $this->classOptions('sections', $ids, $allBranches) : [],
+        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
+    }
+
+    private function canViewOverdue(User $user, School $branch, Collection $modules): bool
+    {
+        return $user->is_active && $branch->status === 'active'
+            && $user->schools()->whereKey($branch->id)->wherePivot('is_active', true)->exists()
+            && in_array($user->schoolAccessRole($branch), self::REPORT_ROLES, true)
+            && $user->hasSchoolPermission($branch, 'reports.view')
+            && BranchFinanceReconciliationReportController::reportsEnabled($branch, $modules->firstWhere('slug', 'reports'))
+            && ($modules->firstWhere('slug', 'fees')['enabled'] ?? false)
+            && $user->hasSchoolPermission($branch, 'fees.view')
+            && app(BranchFinanceAvailability::class)->allows($branch->id);
+    }
+
+    private function overdue(Request $request, School $branch, Collection $available, array $options, bool $platform, bool $canCompare, bool $csv, bool $print): Response
+    {
+        $school = $branch->id;
+        $timezone = DB::table('branch_accounting_settings')->where('school_id', $school)->value('timezone') ?? 'Asia/Karachi';
+        $today = today($timezone)->toDateString();
+        $filters = array_filter($request->validate([
+            'as_of' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.$today],
+            'grade' => ['nullable', 'integer', Rule::exists('grades', 'id')->where('school_id', $school)],
+            'section' => ['nullable', 'integer', Rule::exists('sections', 'id')->where('school_id', $school)],
+            'age' => ['nullable', Rule::in(['1-30', '31-60', 'over60'])],
+            'sort' => ['nullable', Rule::in(['total', 'oldest', 'name'])],
+        ]), fn ($value) => $value !== null);
+        $date = $filters['as_of'] ?? $today;
+        $source = app(V4OverdueBalances::class)->rowsForBranch($school, $date, $filters);
+        $format = static fn (int $amount): string => sprintf('%d.%02d', intdiv($amount, 100), $amount % 100);
+        $columns = ['Student', 'Admission number', 'Class', 'Section', 'Guardian', 'Overdue (PKR)', 'Oldest due date', 'Days overdue', 'Charges'];
+        $rows = $source->map(fn (array $row) => [
+            $row['student_name'], $row['admission_number'], $row['class'], $row['section'], $row['guardian_name'],
+            $format($row['overdue_minor']), $row['oldest_due_date'], $row['days_overdue'],
+            implode("\n", array_map(fn (array $charge) => implode(' · ', [
+                $charge['fee_type'], $charge['billing_month'], $charge['due_date'], 'PKR '.$format($charge['remaining_minor']),
+            ]), $row['charges'])),
+        ])->all();
+        $headers = ['Cache-Control' => 'private, no-store'];
+        if ($csv) {
+            $code = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $branch->branch_code);
+            $code = trim($code, '-') ?: $school;
+
+            return response()->streamDownload(function () use ($columns, $rows): void {
+                $stream = fopen('php://output', 'w');
+                fwrite($stream, "\xEF\xBB\xBF");
+                fputcsv($stream, $columns, escape: '');
+                foreach ($rows as $row) {
+                    fputcsv($stream, array_map(fn ($cell) => is_string($cell) && preg_match('/^\\s*[=+@-]|^[\\t\\r\\n]/', $cell)
+                        ? "'".$cell : $cell, $row), escape: '');
+                }
+                fclose($stream);
+            }, "overdue-balances-$code-$date.csv", $headers + ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        $totals = $source->groupBy(fn (array $row) => $row['class'] ?? 'Unassigned')->sortKeys()
+            ->map(fn ($group, $class) => ['class' => (string) $class, 'amount_minor' => $group->sum('overdue_minor')])->values();
+        $overdue = ['rows' => $source->all(), 'as_of' => $date, 'currency' => 'PKR',
+            'total_minor' => $source->sum('overdue_minor'), 'student_count' => $source->count(), 'by_class' => $totals->all()];
+        $grades = $this->classOptions('grades', [$school], false);
+        $sections = $this->classOptions('sections', [$school], false);
+        $title = 'Overdue balances (v4)';
+        $filters = ['as_of' => $date] + $filters;
+        if ($print) {
+            $labels = [
+                'Class' => collect($grades)->firstWhere('id', $filters['grade'] ?? null)?->title ?? 'All',
+                'Section' => collect($sections)->firstWhere('id', $filters['section'] ?? null)?->title ?? 'All',
+                'Days overdue' => ['1-30' => '1–30', '31-60' => '31–60', 'over60' => 'Over 60'][$filters['age'] ?? ''] ?? 'All',
+                'Sort' => ['name' => 'Student name', 'oldest' => 'Oldest due date'][$filters['sort'] ?? ''] ?? 'Highest balance',
+            ];
+
+            return response()->view('admin.v4-overdue-report', compact('branch', 'title', 'overdue', 'columns', 'rows', 'labels', 'format'), 200, $headers);
+        }
+
+        Inertia::setRootView('admin.app');
+
+        return Inertia::render('Admin/Reports', [
+            'adminName' => $request->user()->name, 'platform' => $platform,
+            'branch' => $branch->only('id', 'name'), 'branches' => $available->values()->map->only('id', 'name'),
+            'allBranches' => false, 'canCompare' => $canCompare, 'canViewReport' => true, 'print' => false,
+            'title' => $title, 'report' => 'v4-overdue', 'filters' => $filters, 'sessions' => [],
+            'reportOptions' => array_map(fn (array $option) => [
+                'title' => $option['title'], 'dates' => $option['dates'] ?? true, 'fields' => ReportFilters::fields($option),
+            ], $options),
+            'overdue' => $overdue, 'columns' => $columns, 'rows' => $rows, 'grades' => $grades, 'sections' => $sections,
         ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 

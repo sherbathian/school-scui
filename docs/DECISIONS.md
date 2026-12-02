@@ -125,3 +125,5 @@ R35 freezes legacy invoice, payment and fee item writes, including the CSV paths
 R37-C uses current v4 charge status and charges through the cutoff billing month, plus receipt and reversal accounting dates through the as-of day. Overdue starts the day after the due date. The Fees gate and `fees.view` grant read-only access without Reports. The view uses PKR and omits guardian phones.
 
 R37-C omits the missing-due-date count because `student_fee_charges.due_date` is required in the schema, including on SQLite.
+
+R37-D keeps the Report Centre role and permission checks and adds active branch membership, paid Reports, Fees, fees.view and v4 Finance read access on screen, CSV and print. All formats use the same R37-C filtered rows. Totals appear on screen and print. CSV is BOM-prefixed and formula-safe. Guardian phone is omitted, and exports follow the existing Report Centre pattern without audit writes.

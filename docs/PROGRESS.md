@@ -115,6 +115,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R36 · Branch notices | in review | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. |
 | R37-A · Printable v4 challans | in review | Adds a read-only student and billing-month print view from existing v4 charge amounts. Pilot with IFS first. |
 | R37-C · V4 overdue balances | in review | Adds overdue student balances to Finance with an as-of date, age filters and paging. |
+| R37-D · Paid v4 overdue report | in review | Adds branch totals, student rows, CSV export and A4 print to Reports. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |

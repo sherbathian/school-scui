@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\School;
+use App\Services\BranchFinanceAvailability;
 use App\Services\BranchModules;
 use App\Services\Dashboard\WidgetRegistry;
+use App\Services\V4OverdueBalances;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,9 +80,13 @@ class AdminDashboardController extends Controller
                     ->when($role === 'Teacher', fn ($query) => $query->where('marked_by_user_id', $user->id))->count();
             }
             if (in_array('fees', $enabled, true) && in_array('fees.manage', $permissions, true) && $role !== 'Teacher') {
-                $cards['Unpaid fee invoices'] = $this->unpaidInvoices($school)->count();
-                $received = $scope('fee_payments')->where('paid_on', '>=', $month)->where('paid_on', '<', $nextMonth)->sum('amount_cents');
-                $cards['Fees received this month'] = 'PKR '.number_format($received / 100, 2);
+                if (app(BranchFinanceAvailability::class)->allows($school->id, writing: true)) {
+                    $cards += $this->v4FinanceCards($school);
+                } else {
+                    $cards['Unpaid fee invoices'] = $this->unpaidInvoices($school)->count();
+                    $received = $scope('fee_payments')->where('paid_on', '>=', $month)->where('paid_on', '<', $nextMonth)->sum('amount_cents');
+                    $cards['Fees received this month'] = 'PKR '.number_format($received / 100, 2);
+                }
             }
             if (in_array('expenses', $enabled, true) && in_array('expenses.manage', $permissions, true) && $role !== 'Teacher') {
                 $cards['Expenses recorded this month'] = $scope('expenses')->where('expense_date', '>=', $month)
@@ -122,6 +128,36 @@ class AdminDashboardController extends Controller
             'operations' => $school !== null && ($platform || array_intersect($user->schoolhouseOperationModules($school), $enabled) !== []),
             'reportDate' => today()->toDateString(),
         ])->toResponse($request)->header('Cache-Control', 'private, no-store');
+    }
+
+    private function v4FinanceCards(School $school): array
+    {
+        $timezone = DB::table('branch_accounting_settings')->where('school_id', $school->id)->value('timezone') ?? 'Asia/Karachi';
+        $today = today($timezone);
+        $date = $today->toDateString();
+        $overdue = app(V4OverdueBalances::class)->rowsForBranch($school->id, $date, []);
+        $count = $overdue->count();
+        $collected = DB::table('posted_family_receipts as receipt')->where('receipt.school_id', $school->id)
+            ->where('receipt.currency', 'PKR')->whereNotNull('receipt.period_id')
+            ->whereBetween('receipt.accounting_date', [$today->copy()->startOfMonth()->toDateString(), $date])
+            ->whereNotExists(fn (Builder $query) => $query->selectRaw('1')->from('family_receipt_reversals as reversal')
+                ->whereColumn('reversal.school_id', 'receipt.school_id')
+                ->whereColumn('reversal.receipt_id', 'receipt.id')
+                ->whereColumn('reversal.currency', 'receipt.currency')
+                ->whereNotNull('reversal.period_id')->where('reversal.accounting_date', '<=', $date))
+            ->sum('receipt.amount_minor');
+
+        return [
+            'Overdue (v4)' => $this->formatMinor($overdue->sum('overdue_minor')).' · '.$count.' '.($count === 1 ? 'student' : 'students'),
+            'Collected this month (v4)' => $this->formatMinor((int) $collected),
+        ];
+    }
+
+    private function formatMinor(int $amount): string
+    {
+        $whole = preg_replace('/(?<=\d)(?=(?:\d{3})+$)/', ',', (string) intdiv($amount, 100));
+
+        return sprintf('PKR %s.%02d', $whole, $amount % 100);
     }
 
     private function unpaidInvoices(School $school): Builder

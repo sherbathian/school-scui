@@ -2,6 +2,7 @@ import { adminPath } from '../../admin-path.js';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { api } from '../../admin-api.js';
+import { useBranchAcademicYear } from '../../components/academic-year-context.js';
 import { AdminLayout } from '../../components/admin-layout.jsx';
 
 export default function Reports({
@@ -15,6 +16,24 @@ export default function Reports({
     const scopeName = allBranches ? organisationName : branch.name;
     const filterQuery = new URLSearchParams(Object.entries(filters).filter(([, value]) => value != null)).toString();
     const selected = reportOptions[report];
+    const [year] = useBranchAcademicYear(branch.id);
+    const usesAcademicYear = selected?.fields.includes('session') && !report.startsWith('staff-');
+    const categories = [
+        ['Attendance', ['daily', 'monthly', 'low-attendance']],
+        ['Students', ['student-strength', 'student-movement']],
+        ['Admissions', ['admissions-funnel']],
+        ['Staff', ['staff-directory', 'staff-leave']],
+        ['Finance', ['v4-overdue']],
+    ];
+    const listed = new Set(categories.flatMap(([, keys]) => keys));
+    categories.push(['Other reports', Object.keys(reportOptions).filter(key => !listed.has(key))]);
+    function selectYear(value) {
+        if (!usesAcademicYear || !sessions.includes(value)) return;
+        const query = new URLSearchParams(filterQuery);
+        query.set('report', report);
+        query.set('session', value);
+        router.get(path, Object.fromEntries(query));
+    }
     const exportPath = overdue ? `${path}/v4-overdue` : path;
     const money = minor => {
         const digits = String(minor).padStart(3, '0');
@@ -39,6 +58,9 @@ export default function Reports({
                 query.delete(field);
             }
         }
+        if (option.fields.includes('session') && !key.startsWith('staff-') && sessions.includes(year)) {
+            query.set('session', year);
+        }
         return `${path}?${query}`;
     }
 
@@ -62,7 +84,7 @@ export default function Reports({
                 {row.map((cell, cellIndex) => <td key={columns[cellIndex]} className={overdue ? 'whitespace-pre-line' : undefined}>{cell}</td>)}
             </tr>)}</tbody>
         </table>
-    </div> : <p>No records match these filters.</p>;
+    </div> : <p className="report-empty">{overdue ? 'No overdue balances for these filters.' : 'No records match these filters.'}</p>;
 
     if (print) {
         return <main className="reports-print">
@@ -74,30 +96,37 @@ export default function Reports({
         </main>;
     }
 
-    return <AdminLayout screen="reports" title="Reports" {...{ adminName, platform, signOut, busy, operations, schoolAccess }}>
+    return <AdminLayout screen="reports" title="Reports" {...{ adminName, platform, signOut, busy, operations, schoolAccess, branch, branches }}
+        onBranchSelect={id => router.visit(id ? adminPath(`/reports/${id}`) : adminPath('/reports'))} onYearSelect={selectYear}>
         <Head title="Reports · Schoolhouse" />
         <div className="page-heading">
             <div><h1>Reports</h1><p>{scopeName}</p></div>
             <Link className="admin-link-button" href={adminPath(`/dashboard/${branch.id}`)}>Dashboard</Link>
         </div>
         {signOutError && <p role="alert">{signOutError}</p>}
-        {(canCompare || branches.length > 1) && <label>Branch <select value={allBranches ? 'all' : branch.id}
-            onChange={event => router.visit(event.target.value === 'all' ? `${branchPath}/all` : adminPath(`/reports/${event.target.value}`))}>
-            {canCompare && <option value="all">All my branches in this organisation</option>}
-            {branches.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>}
+        {canCompare && <Link className="admin-link-button" href={allBranches ? branchPath : `${branchPath}/all`}>
+            {allBranches ? 'This branch' : 'All my branches'}
+        </Link>}
         {canViewReport ? <>
             <nav className="reports-options" aria-label="Available reports">
-                {Object.entries(reportOptions).map(([key, option]) => <Link key={key} href={reportLink(key)}
-                    aria-current={key === report ? 'page' : undefined}>{option.title}</Link>)}
+                {categories.map(([label, keys]) => {
+                    const available = keys.filter(key => reportOptions[key]);
+                    return available.length > 0 && <div className="report-category" key={label}>
+                        <span>{label}</span>
+                        {available.map(key => <Link key={key} href={reportLink(key)} aria-current={key === report ? 'page' : undefined}>
+                            {reportOptions[key].title}
+                        </Link>)}
+                    </div>;
+                })}
             </nav>
+            <div className="report-tools">
             {showFilters && <form className="reports-filters" action={path} key={`${branch.id}:${filterQuery}`}>
                 <input type="hidden" name="report" value={report} />
                 {selected.dates && <>
                     <label>From <input name="from" type="date" required defaultValue={filters.from} /></label>
                     <label>To <input name="to" type="date" required defaultValue={filters.to} /></label>
                 </>}
-                {selected.fields.includes('session') && <label>Session <select name="session" defaultValue={filters.session ?? ''}>
+                {selected.fields.includes('session') && <label>Session <select name="session" defaultValue={filters.session ?? (usesAcademicYear && sessions.includes(year) ? year : '')}>
                     <option value="">All sessions</option>
                     {sessions.map(session => <option key={session}>{session}</option>)}
                 </select></label>}
@@ -127,11 +156,16 @@ export default function Reports({
             {report === 'low-attendance' && <p>Includes students below the threshold with recorded attendance. Present and late count as attended. Excused-only dates are excluded.</p>}
             {Object.values(errors).map(message => <p role="alert" key={message}>{message}</p>)}
             <div className="reports-actions">
-                <a href={`${exportPath}/csv?${filterQuery}`}>Download CSV</a>
-                <a href={`${exportPath}/print?${filterQuery}`}>Print view</a>
+                <a className="admin-link-button" href={`${exportPath}/csv?${filterQuery}`}>Download CSV</a>
+                <a className="admin-link-button" href={`${exportPath}/print?${filterQuery}`}>Print view</a>
             </div>
-            {overdue && <section aria-label="Overdue totals">
-                <p>As of {overdue.as_of} · {overdue.student_count} students · Total overdue {money(overdue.total_minor)}</p>
+            </div>
+            {overdue && <section className="report-totals" aria-label="Overdue totals">
+                <p>As of {overdue.as_of}</p>
+                <div className="report-total-grid">
+                    <div><span>Total overdue</span><strong>{money(overdue.total_minor)}</strong></div>
+                    <div><span>Students with overdue balances</span><strong>{overdue.student_count}</strong></div>
+                </div>
                 <ul>{overdue.by_class.map(item => <li key={item.class}>{item.class} · {money(item.amount_minor)}</li>)}</ul>
             </section>}
             {table}

@@ -482,3 +482,68 @@
     .school-page-writing a { color: var(--green); text-decoration: underline; }
     fieldset:has(.school-page-writing) button[aria-pressed="true"] { background: var(--mint); }
 }
+
+.sidebar-year {
+    display: grid;
+    gap: .25rem;
+    margin: .25rem 0 .75rem;
+    font-size: .875rem;
+}
+.branch-operation-items {
+    border-inline-start: 1px solid var(--line);
+    margin-inline-start: .75rem;
+    padding-inline-start: .4rem;
+}
+.topbar-branch {
+    width: min(19rem, 100%);
+    min-width: 0;
+}
+.topbar-branch .branch-picker {
+    margin-bottom: 0;
+}
+.topbar-branch .branch-picker > label {
+    font-size: .75rem;
+}
+.report-category {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    align-items: center;
+}
+.report-category > span {
+    color: var(--muted);
+    font-size: .8rem;
+    width: 100%;
+}
+.report-category a {
+    padding: .35rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+}
+.report-category a[aria-current="page"] {
+    background: #e4f1eb;
+    color: #174c3c;
+}
+.report-tools, .report-totals, .report-empty {
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    padding: .875rem 1rem;
+    margin-block: 1rem;
+}
+.report-tools .reports-actions {
+    justify-content: end;
+    margin-block-end: 0;
+}
+.report-total-grid {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.report-total-grid > div {
+    display: grid;
+    gap: .25rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    padding: .625rem;
+}
+.report-total-grid strong { font-size: 1.15rem; }

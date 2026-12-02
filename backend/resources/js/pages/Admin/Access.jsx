@@ -261,7 +261,9 @@ function AccessPage({ screen, branch, branches, adminName, adminId, platform = t
         return screen !== 'permissions' && (platform || screen !== 'members' || !['admin', 'school_admin'].includes(record.role)) && !record.is_super_admin && !record.is_immutable && record.team_id !== null;
     }
 
-    return <AdminLayout {...{ screen, title, adminName, busy, platform, schoolAccess, operations }} signOut={() => run(async () => {
+    return <AdminLayout {...{ screen, title, adminName, busy, platform, schoolAccess, operations, branch, branches }}
+        onBranchSelect={branchScreen ? id => router.visit(id ? adminPath(`/branches/${id}/${screen}`) : adminPath(`/${screen}`)) : undefined}
+        signOut={() => run(async () => {
         await api('logout', 'POST');
         window.location.assign(adminPath('/login'));
     })}>
@@ -269,13 +271,7 @@ function AccessPage({ screen, branch, branches, adminName, adminId, platform = t
         {!editor && !details && <><div className="page-heading"><div><h1>{title}</h1>{branch && <p>{branch.name}</p>}</div>
             {noun && (!branchScreen || branch) && <Button disabled={busy} onClick={() => { setFeedback(null); setEditor({}); }}>+ New {noun}</Button>}
         </div>
-        {branchScreen && (platform || branches.length > 1) && <label className="mb-4 max-w-sm">Select branch
-            <select value={branch?.id ?? ''} disabled={busy} onChange={event =>
-                router.visit(event.target.value ? adminPath(`/branches/${event.target.value}/${screen}`) : adminPath(`/${screen}`))}>
-                <option value="">Choose a branch</option>
-                {branches.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-        </label>}</>}
+        </>}
         <p id="feedback" role="status" data-error={feedback?.error || undefined}>{feedback?.text}</p>
         {editor && <>
             <RecordHeading icon={editor.id ? 'edit' : 'create'} title={`${editor.id ? 'Edit' : 'New'} ${noun}`} name={editor.name ?? branch?.name}

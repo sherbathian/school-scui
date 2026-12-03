@@ -129,7 +129,12 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                 body: JSON.stringify({ ...selection, records }),
             });
             saved = true;
-            setRegister(current => ({ ...current, students: rows }));
+            setRegister(current => ({
+                ...current,
+                students: rows.map((row, index) => changed(students[index], edits[row.student_id])
+                    ? { ...row, state: null, percentage: null, grade: null }
+                    : row),
+            }));
             setEdits({});
             setRegister(await request(url));
             setNotice('Marks saved.');
@@ -199,10 +204,18 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                 <strong>Maximum marks: {maximum}</strong>
                 <p role="status">{entered} entered · {absent} absent · {unentered} not entered{dirty ? ' · Unsaved changes' : ''}</p>
             </div>
+            {register.preview && <div className="mt-3 grid gap-1">
+                <strong>Examiner preview, not released</strong>
+                <p>Pass mark: {register.scale.pass_percent}% per subject</p>
+                <ul aria-label="Grade scale" className="flex flex-wrap gap-x-4 gap-y-1">
+                    {Object.entries(register.scale.bands).map(([grade, minimum]) =>
+                        <li key={grade}>{grade} ≥ {minimum}%</li>)}
+                </ul>
+            </div>}
             {rows.length ? <div className="crud-table-wrap max-w-full" tabIndex={0} role="region" aria-label="Student marks">
                 <table className="crud-table">
                     <thead><tr><th scope="col">Admission no.</th><th scope="col">Student</th>
-                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th></tr></thead>
+                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th><th scope="col">Grade</th></tr></thead>
                     <tbody>{rows.map((row, index) => {
                         const original = students[index];
                         const rowChanged = changed(original, edits[row.student_id]);
@@ -225,6 +238,8 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                             <td>{invalid || messages.length ? <span id={`marks-error-${row.student_id}`} role="alert">
                                 {[...(invalid ? [`Enter 0 to ${maximum} with up to 2 decimals.`] : []), ...messages].join(' ')}
                             </span> : rowChanged ? (blank(row) && !blank(original) ? 'Will be cleared' : `Changed · ${status}`) : status}</td>
+                            <td>{rowChanged ? '—' : original.state === 'absent' ? 'Absent'
+                                : original.grade ? `${original.percentage}% · ${original.grade}` : '—'}</td>
                         </tr>;
                     })}</tbody>
                 </table>

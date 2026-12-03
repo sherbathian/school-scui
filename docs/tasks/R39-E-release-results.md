@@ -1,13 +1,16 @@
 # R39-E · Audited result release
 
-Status: Proposed, awaiting Tahir. Depends on R39-D and release authority approval. Frontend build: yes. Estimated implementation: 270–440 changed lines.
+Status: Approved by Tahir. Backend in review. Release bar pending. Depends on R39-D. Frontend build: yes. Estimated implementation: 270–440 changed lines.
 
 ## Goal
 Record a controlled, auditable release of an approved set of results.
 
 ## Approved policy
 Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Approve who releases, release granularity, completeness checks, snapshot or locking strategy, and the correction and re-release policy.
+- Branch Admins release a complete, non-empty exam grade and section. Absence counts as entered. Marks viewers can read status and history.
+- Release locks marks for recorded students, including students who move sections, and protects the released grade's exam setup.
+- Each release preserves its version, result hash, student IDs, counts and grading scale. Withdrawals require a reason and preserve prior versions. Release and withdrawal are audited.
+- Printing an actively released section shows its release date and version. Other cards remain provisional. Delivery stays internal.
 
 ## Read
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Exam;
+use App\Models\ExamResultRelease;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,7 @@ class ExamController
         DB::transaction(function () use ($school, $exam): void {
             $record = $this->exams($school)->lockForUpdate()->findOrFail($exam);
             abort_if($record->subjects()->whereHas('marks')->exists(), 409, 'This exam has marks. Archive the exam instead.');
+            abort_if(ExamResultRelease::forExam($school, $exam)->exists(), 409, 'This exam has release history. Archive the exam instead.');
             $record->delete();
         }, 3);
 
@@ -103,16 +105,21 @@ class ExamController
                     }
                 }
 
+                $releasedGrades = ExamResultRelease::forExam($school, $record->id ?? 0)->whereNull('withdrawn_at')->pluck('grade_id')->flip();
+                abort_if($releasedGrades->isNotEmpty() && $record->school_session_id !== (int) $data['school_session_id'],
+                    409, ExamResultRelease::LOCKED_MESSAGE);
                 $record->fill($data + ['starts_on' => null, 'ends_on' => null])->save();
                 $existing = $record->subjects()->lockForUpdate()->get()->keyBy(fn ($row) => "$row->grade_id:$row->subject_id");
                 foreach ($subjects as $index => $subject) {
                     $key = (int) $subject['grade_id'].':'.(int) $subject['subject_id'];
                     $current = $existing->pull($key);
                     if (! $current) {
+                        abort_if($releasedGrades->has($subject['grade_id']), 409, ExamResultRelease::LOCKED_MESSAGE);
                         $record->subjects()->create($subject + ['school_id' => $school]);
                         continue;
                     }
                     if ((int) $subject['max_marks'] !== $current->max_marks) {
+                        abort_if($releasedGrades->has($current->grade_id), 409, ExamResultRelease::LOCKED_MESSAGE);
                         $maximum = $current->marks()->max('marks');
                         if ($maximum !== null && $subject['max_marks'] < $maximum) {
                             throw ValidationException::withMessages(["subjects.$index.max_marks" => 'Maximum marks cannot be below an existing score.']);
@@ -121,6 +128,7 @@ class ExamController
                     }
                 }
                 foreach ($existing as $removed) {
+                    abort_if($releasedGrades->has($removed->grade_id), 409, ExamResultRelease::LOCKED_MESSAGE);
                     abort_if($removed->marks()->exists(), 409, 'This subject has marks. Clear the marks or archive the exam.');
                     $removed->delete();
                 }

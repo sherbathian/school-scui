@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\ExamResultRelease;
 use App\Models\ExamMark;
 use App\Services\CalculateExamGrade;
 use App\Services\ExamResultsPreview;
@@ -40,7 +41,11 @@ class ExamMarkController
             'grade_id' => ['required', 'integer', 'min:1'],
             'section_id' => ['required', 'integer', 'min:1'],
         ]);
-        return response()->json(['data' => $preview->build($record, $selection)]);
+        $release = ExamResultRelease::activeForSection($school, $exam, $selection);
+
+        return response()->json(['data' => $preview->build($record, $selection) + [
+            'release' => $release?->only(['version', 'released_at']),
+        ]]);
     }
 
     private function student(Enrollment $enrollment): array
@@ -67,6 +72,8 @@ class ExamMarkController
             if (count($rows) !== $students->count()) {
                 throw ValidationException::withMessages(['records' => 'The eligible students changed. Reload the register.']);
             }
+            $locked = ExamResultRelease::forExam($school, $exam)->whereNull('withdrawn_at')->get(['student_ids'])
+                ->flatMap(fn ($release) => $release->student_ids)->flip();
             foreach ($rows as $index => $row) {
                 $student = $students->get($row['student_id']);
                 if (! $student || $student->id !== (int) $row['enrollment_id']) {
@@ -77,6 +84,7 @@ class ExamMarkController
                 }
                 $mark = $marks->get($student->student_id);
                 if (! $row['is_absent'] && $row['marks'] === null) {
+                    abort_if($mark && $locked->has($student->student_id), 409, ExamResultRelease::LOCKED_MESSAGE);
                     $mark?->delete();
                     continue;
                 }
@@ -86,6 +94,7 @@ class ExamMarkController
                     'marks' => $row['marks'] === null ? null : number_format((float) $row['marks'], 2, '.', ''),
                 ]);
                 if ($mark->isDirty()) {
+                    abort_if($locked->has($student->student_id), 409, ExamResultRelease::LOCKED_MESSAGE);
                     $mark->marked_by_user_id = $request->user()->id;
                     $mark->save();
                 }

@@ -18,6 +18,7 @@ class BranchAuditLog
         'module.enabled', 'module.disabled', 'module.reset',
         'listing.verified', 'listing.published', 'listing.suspended',
         'claim.approved', 'claim.declined',
+        'exam_results.released', 'exam_results.withdrawn',
     ];
 
     public function canView(?User $user): bool

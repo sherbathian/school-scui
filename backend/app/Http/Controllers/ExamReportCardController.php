@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\ExamResultRelease;
 use App\Services\BranchModules;
 use App\Services\ExamResultsPreview;
 use Illuminate\Http\Request;
@@ -39,12 +40,15 @@ class ExamReportCardController
         $pupils = $branch->students()->with(['guardian' => fn ($query) => $query->where('school_id', $school)])
             ->whereKey($results['students']->pluck('student_id')->all())->get()->keyBy('id');
 
+        $release = ExamResultRelease::activeForSection($school, $exam, $selection);
+        $releaseBanner = $release ? 'Released on '.$release->released_at->format('j F Y').', version '.$release->version : null;
+
         return response()->view('admin.exam-report-card', [
             'branch' => $branch, 'exam' => $record, 'students' => $results['students'], 'scale' => $results['scale'],
             'session' => $branch->schoolSessions()->findOrFail($record->school_session_id)->title,
             'grade' => DB::table('grades')->where('school_id', $school)->where('id', $selection['grade_id'])->value('title'),
             'section' => DB::table('sections')->where('school_id', $school)->where('id', $selection['section_id'])->value('title'),
-            'pupils' => $pupils, 'printedOn' => today()->format('j F Y'), 'provisionalBanner' => self::PROVISIONAL_BANNER,
+            'pupils' => $pupils, 'printedOn' => today()->format('j F Y'), 'provisionalBanner' => $releaseBanner ?? self::PROVISIONAL_BANNER,
         ], 200, ['Cache-Control' => 'private, no-store']);
     }
 }

@@ -1012,3 +1012,28 @@ footer { padding: 23px 0 30px; color: #95a098; font-size: 12px; }
     background: #f9fafc;
 }
 .expense-heads-card > .crud-table-wrap { margin: 0; border: 0; border-radius: 0; }
+
+.exam-list-toolbar,
+.exam-list-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.exam-list-toolbar { justify-content: space-between; }
+.exam-list-toolbar h2, .exam-list-toolbar p { margin: 0; }
+.exam-list-toolbar p { margin-top: 4px; }
+.branch-workspace .exam-archive-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.branch-workspace .exam-archive-filter input[type="checkbox"] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+.exam-editor > fieldset { margin-top: 18px; }
+.exam-editor .section-checklist { margin-top: 16px; }
+.exam-editor .crud-table input { max-width: 10rem; }

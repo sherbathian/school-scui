@@ -20,6 +20,7 @@ const examList = path => `${path}?include_archived=1`;
 
 export default function ExamSetup({ school, canManage }) {
     const [data, setData] = useState(null);
+    const [editing, setEditing] = useState(false);
     const [id, setId] = useState(null);
     const [draft, setDraft] = useState(() => ({ ...blank, school_session_id: school.active_session?.id ?? '' }));
     const [selectedGrades, setSelectedGrades] = useState([]);
@@ -46,6 +47,7 @@ export default function ExamSetup({ school, canManage }) {
     function open(exam) {
         const subjects = exam?.subjects ?? [];
         setId(exam?.id ?? null);
+        setEditing(canManage);
         setDraft({
             name: exam?.name ?? '',
             school_session_id: exam?.school_session_id ?? school.active_session?.id ?? '',
@@ -57,6 +59,13 @@ export default function ExamSetup({ school, canManage }) {
         setFields({});
         setError('');
         setNotice('');
+    }
+
+    function closeEditor() {
+        setEditing(false);
+        setId(null);
+        setFields({});
+        setError('');
     }
 
     async function mutate(url, options, success, onSuccess, mapFields = fields => fields) {
@@ -109,7 +118,7 @@ export default function ExamSetup({ school, canManage }) {
             method: id ? 'PUT' : 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...draft, subjects }),
-        }, 'Exam saved.', open, errors => Object.entries(errors).reduce((mapped, [field, messages]) => {
+        }, 'Exam saved.', closeEditor, errors => Object.entries(errors).reduce((mapped, [field, messages]) => {
             const index = /^subjects\.(\d+)(?:\.|$)/.exec(field)?.[1];
             const row = subjects[index];
             const key = row ? subjectKey(row.grade_id, row.subject_id) : field;
@@ -142,27 +151,34 @@ export default function ExamSetup({ school, canManage }) {
     return <section aria-label="Exam setup">
         {error && <p role="alert" data-error>{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        {canManage && <div className="module-actions">
-            <button type="button" disabled={busy} onClick={() => open(null)}>New exam</button>
-            <label><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} /> Show archived</label>
-        </div>}
-        {!canManage && <details onToggle={event => setShowArchived(event.currentTarget.open)}>
-            <summary>Include archived exams</summary>
-        </details>}
-        {exams.length ? <div className="crud-table-wrap">
-            <table className="crud-table">
-                <thead><tr><th scope="col">Exam</th><th scope="col">Academic session</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Grades</th><th scope="col">Subjects</th><th scope="col">Actions</th></tr></thead>
-                <tbody>{exams.map(exam => <tr key={exam.id}>
-                    <th scope="row">{exam.name} {exam.archived_at && <small className="status-badge">Archived</small>}</th>
-                    <td>{sessionName(exam.school_session_id)}</td><td>{exam.starts_on || '—'}</td><td>{exam.ends_on || '—'}</td>
-                    <td>{new Set(exam.subjects.map(row => row.grade_id)).size}</td>
-                    <td>{exam.subjects.length}</td>
-                    <td><button type="button" disabled={busy} onClick={() => open(exam)} aria-label={`${canManage ? 'Edit' : 'View'} ${exam.name}`}>
-                        {canManage ? 'Edit' : 'View'}
-                    </button></td>
-                </tr>)}</tbody>
-            </table>
-        </div> : <p>No exams to display.</p>}
+        {!editing && <section aria-labelledby="exam-list-heading">
+            <div className="exam-list-toolbar">
+                <h2 id="exam-list-heading">Exam list</h2>
+                {canManage ? <div className="exam-list-controls">
+                    <label className="exam-archive-filter">
+                        <input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />
+                        Show archived
+                    </label>
+                    <button className="primary-button" type="button" disabled={busy} onClick={() => open(null)}>New exam</button>
+                </div> : <details onToggle={event => setShowArchived(event.currentTarget.open)}>
+                    <summary>Include archived exams</summary>
+                </details>}
+            </div>
+            {exams.length ? <div className="crud-table-wrap">
+                <table className="crud-table">
+                    <thead><tr><th scope="col">Exam</th><th scope="col">Academic session</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Grades</th><th scope="col">Subjects</th><th scope="col">Actions</th></tr></thead>
+                    <tbody>{exams.map(exam => <tr key={exam.id}>
+                        <th scope="row">{exam.name} {exam.archived_at && <small className="status-badge">Archived</small>}</th>
+                        <td>{sessionName(exam.school_session_id)}</td><td>{exam.starts_on || '—'}</td><td>{exam.ends_on || '—'}</td>
+                        <td>{new Set(exam.subjects.map(row => row.grade_id)).size}</td>
+                        <td>{exam.subjects.length}</td>
+                        <td><button type="button" disabled={busy} onClick={() => open(exam)} aria-label={`${canManage ? 'Edit' : 'View'} ${exam.name}`}>
+                            {canManage ? 'Edit' : 'View'}
+                        </button></td>
+                    </tr>)}</tbody>
+                </table>
+            </div> : <p>No exams to display.</p>}
+        </section>}
 
         {!canManage && selected && <section aria-label="Exam details">
             <h2>{selected.name}</h2>
@@ -170,9 +186,14 @@ export default function ExamSetup({ school, canManage }) {
             {details(selected)}
         </section>}
 
-        {canManage && <form onSubmit={save}>
-            <h2>{id ? 'Edit exam' : 'New exam'}</h2>
-            <p>{school.name} · {sessionName(draft.school_session_id)}</p>
+        {canManage && editing && <form className="exam-editor" onSubmit={save}>
+            <div className="exam-list-toolbar">
+                <div>
+                    <h2>{id ? 'Edit exam' : 'New exam'}</h2>
+                    <p>{school.name} · {sessionName(draft.school_session_id)}</p>
+                </div>
+                <button type="button" disabled={busy} onClick={closeEditor}>Back to exam list</button>
+            </div>
             <fieldset disabled={busy}>
                 <div className="user-form-grid">
                     <label>Exam name<input required maxLength={120} value={draft.name}
@@ -198,7 +219,7 @@ export default function ExamSetup({ school, canManage }) {
                 </fieldset>
                 {errorMessage('subjects')}
                 {data.grades.filter(grade => selectedGrades.includes(grade.id)).map(grade => <section key={grade.id}>
-                    <h3>{grade.title}</h3>
+                    <h3>Grade {grade.title}</h3>
                     {linkedSubjects(grade.id).length ? <div className="crud-table-wrap">
                         <table className="crud-table">
                             <thead><tr><th scope="col">Subject</th><th scope="col">Maximum marks</th></tr></thead>
@@ -214,7 +235,7 @@ export default function ExamSetup({ school, canManage }) {
                         </table>
                     </div> : <p>No subjects linked to this grade.</p>}
                 </section>)}
-                <div className="module-actions">
+                <div className="exam-list-controls">
                     <button className="primary-button" type="submit">{busy ? 'Working…' : 'Save'}</button>
                     {selected && <>
                         <button type="button" onClick={() => mutate(`${path}/${id}/${selected.archived_at ? 'unarchive' : 'archive'}`, {
@@ -222,7 +243,7 @@ export default function ExamSetup({ school, canManage }) {
                         }, selected.archived_at ? 'Exam unarchived.' : 'Exam archived.')}>{selected.archived_at ? 'Unarchive' : 'Archive'}</button>
                         <button type="button" onClick={() => {
                             if (window.confirm(`Delete “${selected.name}”?`)) {
-                                mutate(`${path}/${id}`, { method: 'DELETE' }, 'Exam deleted.', () => open(null));
+                                mutate(`${path}/${id}`, { method: 'DELETE' }, 'Exam deleted.', closeEditor);
                             }
                         }}>Delete</button>
                     </>}

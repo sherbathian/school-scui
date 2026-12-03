@@ -125,7 +125,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-B · Exam marks entry | in review | Marks API merged in PR #95. Workspace adds entry, read-only viewing, and stale-register recovery. |
 | R39-C · Exam grading preview | in review | Grades from saved marks, examiner register preview, and read-only exam results. |
 | R39-D · Internal printable report cards | in review | Saved results render as provisional A4 cards for individual students or sections. |
-| R39-E · Audited result release | backend in review | Release API, locking, audit history, and released card labels. Workspace controls pending. |
+| R39-E · Audited result release | in review | Release API merged in PR #100. Workspace adds release status and withdrawal controls. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |

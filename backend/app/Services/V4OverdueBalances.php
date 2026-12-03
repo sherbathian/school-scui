@@ -96,7 +96,7 @@ class V4OverdueBalances
         })->values();
     }
 
-    private function effectiveAllocations(int $school, string $date): Builder
+    public function effectiveAllocations(int $school, string $date): Builder
     {
         $receipts = DB::table('posted_family_receipts')->where('school_id', $school)->where('currency', 'PKR')
             ->whereNotNull('period_id')->where('accounting_date', '<=', $date)

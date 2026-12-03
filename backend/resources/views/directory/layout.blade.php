@@ -22,19 +22,19 @@
         </button>
         <div class="header-menu" id="directory-menu">
             <nav aria-label="Main navigation">
-                <details class="public-nav-menu"><summary>Find Schools</summary><div>
+                <details class="public-nav-menu" name="directory-navigation"><summary>Find Schools</summary><div>
                     <a href="{{ route('directory.category', 'schools') }}">All schools</a>
                     <a href="{{ route('directory.category', ['schools', 'islamabad']) }}">Schools in Islamabad</a>
                     <a href="{{ route('directory.category', ['schools', 'rawalpindi']) }}">Schools in Rawalpindi</a>
                 </div></details>
-                <details class="public-nav-menu"><summary>Higher Ed &amp; Skills</summary><div>
+                <details class="public-nav-menu" name="directory-navigation"><summary>Higher Ed &amp; Skills</summary><div>
                     @foreach (array_slice(\App\Http\Controllers\PublicDirectoryController::TYPES, 1, null, true) as $path => [, $label])
                         <a href="{{ route('directory.category', $path) }}">{{ $label }}</a>
                     @endforeach
                     <a href="{{ route('directory.resources', 'courses') }}">Courses</a>
                 </div></details>
                 <a class="header-admissions" href="{{ route('directory.resources', 'admissions') }}">Admissions</a>
-                <details class="public-nav-menu"><summary>Community</summary><div>
+                <details class="public-nav-menu" name="directory-navigation"><summary>Community</summary><div>
                     @foreach (array_diff_key(\App\Http\Controllers\PublicResourcesController::PAGES, array_flip(['courses', 'admissions'])) as $key => [$label])
                         <a href="{{ route('directory.resources', $key) }}">{{ $label }}</a>
                     @endforeach
@@ -57,13 +57,56 @@
 <script>
     const directoryMenu = document.getElementById('directory-menu');
     const directoryMenuToggle = document.querySelector('.header-menu-toggle');
+    const dropdowns = directoryMenu.querySelectorAll('.public-nav-menu');
+    const desktopHover = window.matchMedia('(min-width: 641px) and (any-hover: hover)');
+
+    dropdowns.forEach(dropdown => {
+        dropdown.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'mouse' && desktopHover.matches) {
+                dropdown.open = true;
+            }
+        });
+        dropdown.addEventListener('pointerleave', event => {
+            if (event.pointerType === 'mouse' && desktopHover.matches
+                && !dropdown.querySelector('a:focus-visible')) {
+                dropdown.open = false;
+            }
+        });
+        dropdown.addEventListener('focusout', event => {
+            if (!dropdown.contains(event.relatedTarget) && !dropdown.matches(':hover')) {
+                dropdown.open = false;
+            }
+        });
+    });
+
+    document.addEventListener('click', event => {
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(event.target)) {
+                dropdown.open = false;
+            }
+        });
+    });
+
     directoryMenuToggle.hidden = false;
     directoryMenuToggle.addEventListener('click', () => {
         const wasOpen = directoryMenuToggle.getAttribute('aria-expanded') === 'true';
         directoryMenuToggle.setAttribute('aria-expanded', String(!wasOpen));
     });
     directoryMenu.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && directoryMenuToggle.getAttribute('aria-expanded') === 'true'
+        if (event.key !== 'Escape') {
+            return;
+        }
+
+        const dropdown = directoryMenu.querySelector('.public-nav-menu[open]');
+        if (dropdown) {
+            dropdown.open = false;
+            if (dropdown.contains(event.target)) {
+                dropdown.querySelector('summary').focus();
+            }
+            return;
+        }
+
+        if (directoryMenuToggle.getAttribute('aria-expanded') === 'true'
             && directoryMenuToggle.getClientRects().length) {
             directoryMenuToggle.setAttribute('aria-expanded', 'false');
             directoryMenuToggle.focus();

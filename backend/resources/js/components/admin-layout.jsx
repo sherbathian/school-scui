@@ -44,7 +44,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
     const [savedYear, setYear] = useBranchAcademicYear(activeBranch?.id);
     const years = [...new Set([context?.currentYear, ...(context?.years ?? [])].filter(Boolean))];
     const selectedYear = years.includes(savedYear) ? savedYear : context?.currentYear ?? years[0] ?? '';
-    const moduleSections = context ? visibleBranchSections(context.modules, platform, context.academicsEnabled, context.financeGrants) : [];
+    const moduleSections = context ? visibleBranchSections(context.modules, platform, context.academicsEnabled, context.financeGrants, context.canOpenExams) : [];
     const moduleNavigation = branchNavigation ?? <BranchNavigation branch={activeBranch} sections={moduleSections} />;
     const branchPath = screen => activeBranch ? `/branches/${activeBranch.id}/${screen}` : `/${screen}`;
     const [menuOpen, setMenuOpen] = useState(null);

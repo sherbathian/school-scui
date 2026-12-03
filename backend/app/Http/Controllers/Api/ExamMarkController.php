@@ -6,6 +6,7 @@ use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\ExamMark;
 use App\Services\CalculateExamGrade;
+use App\Services\ExamResultsPreview;
 use Illuminate\Support\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,35 +33,14 @@ class ExamMarkController
             'preview' => true, 'scale' => CalculateExamGrade::legend()]]);
     }
 
-    public function results(Request $request, int $school, int $exam): JsonResponse
+    public function results(Request $request, int $school, int $exam, ExamResultsPreview $preview): JsonResponse
     {
         $record = Exam::query()->where('school_id', $school)->findOrFail($exam);
         $selection = $request->validate([
             'grade_id' => ['required', 'integer', 'min:1'],
             'section_id' => ['required', 'integer', 'min:1'],
         ]);
-        $subjects = $record->subjects()->where('exam_subjects.grade_id', $selection['grade_id'])
-            ->join('subjects', fn ($join) => $join->on('subjects.id', '=', 'exam_subjects.subject_id')
-                ->on('subjects.school_id', '=', 'exam_subjects.school_id'))
-            ->get(['exam_subjects.*', 'subjects.title as name']);
-        abort_if($subjects->isEmpty(), 404);
-        $students = $this->eligibleStudents($record, $school, $selection, false);
-        $marks = ExamMark::query()->where('school_id', $school)->whereIn('exam_subject_id', $subjects->modelKeys())
-            ->whereIn('student_id', $students->keys())->get()->groupBy('student_id');
-        $rows = $students->map(function ($enrollment) use ($subjects, $marks) {
-            $saved = $marks->get($enrollment->student_id, collect())->keyBy('exam_subject_id');
-            $graded = $subjects->map(function ($subject) use ($saved) {
-                $mark = $saved->get($subject->id);
-
-                return ['subject_id' => $subject->subject_id, 'name' => $subject->name, 'max_marks' => $subject->max_marks,
-                    'marks' => $mark?->marks] + CalculateExamGrade::subject($mark?->marks, $mark?->is_absent ?? false, $subject->max_marks);
-            });
-
-            return $this->student($enrollment) + ['subjects' => $graded, 'overall' => CalculateExamGrade::overall($graded)];
-        });
-
-        return response()->json(['data' => ['students' => $rows->values(), 'preview' => true,
-            'archived' => $record->archived_at !== null, 'scale' => CalculateExamGrade::legend()]]);
+        return response()->json(['data' => $preview->build($record, $selection)]);
     }
 
     private function student(Enrollment $enrollment): array

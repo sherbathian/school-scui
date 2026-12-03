@@ -17,38 +17,59 @@
             <span class="brand-mark">@include('directory.icon', ['icon' => 'cap'])</span>
             <span>Taleem<b>Finder</b><small>taleemfinder.pk</small></span>
         </a>
-        <nav aria-label="Main navigation">
-            <details class="public-nav-menu"><summary>Find Schools</summary><div>
-                <a href="{{ route('directory.category', 'schools') }}">All schools</a>
-                <a href="{{ route('directory.category', ['schools', 'islamabad']) }}">Schools in Islamabad</a>
-                <a href="{{ route('directory.category', ['schools', 'rawalpindi']) }}">Schools in Rawalpindi</a>
-            </div></details>
-            <details class="public-nav-menu"><summary>Higher Ed &amp; Skills</summary><div>
-                @foreach (array_slice(\App\Http\Controllers\PublicDirectoryController::TYPES, 1, null, true) as $path => [, $label])
-                    <a href="{{ route('directory.category', $path) }}">{{ $label }}</a>
-                @endforeach
-                <a href="{{ route('directory.resources', 'courses') }}">Courses</a>
-            </div></details>
-            <a class="header-admissions" href="{{ route('directory.resources', 'admissions') }}">Admissions</a>
-            <details class="public-nav-menu"><summary>Community</summary><div>
-                @foreach (array_diff_key(\App\Http\Controllers\PublicResourcesController::PAGES, array_flip(['courses', 'admissions'])) as $key => [$label])
-                    <a href="{{ route('directory.resources', $key) }}">{{ $label }}</a>
-                @endforeach
-            </div></details>
-        </nav>
-        <div class="header-actions">
-            <a class="header-compare" href="{{ route('directory.collection', 'compare') }}">@include('directory.icon', ['icon' => 'compare']) Compare <span>{{ count(session('directory.compare', [])) }}</span></a>
-            <a class="header-saved" aria-label="Saved listings" title="Saved listings" href="{{ route('directory.collection', 'saved') }}">@include('directory.icon', ['icon' => 'bookmark'])</a>
-            <a class="button header-add" href="{{ route('directory.for-schools') }}">@include('directory.icon', ['icon' => 'plus']) Add Your School</a>
-            @auth
-                <a class="button header-account" href="{{ route('directory.dashboard') }}">My account</a>
-            @else
-                <a href="{{ route('directory.sign-in') }}">Sign In</a>
-                <a class="button header-account" href="{{ route('directory.sign-up') }}">Sign Up</a>
-            @endauth
+        <button type="button" class="header-menu-toggle" aria-expanded="false" aria-controls="directory-menu" hidden>
+            <span class="header-menu-icon" aria-hidden="true"></span> Menu
+        </button>
+        <div class="header-menu" id="directory-menu">
+            <nav aria-label="Main navigation">
+                <details class="public-nav-menu"><summary>Find Schools</summary><div>
+                    <a href="{{ route('directory.category', 'schools') }}">All schools</a>
+                    <a href="{{ route('directory.category', ['schools', 'islamabad']) }}">Schools in Islamabad</a>
+                    <a href="{{ route('directory.category', ['schools', 'rawalpindi']) }}">Schools in Rawalpindi</a>
+                </div></details>
+                <details class="public-nav-menu"><summary>Higher Ed &amp; Skills</summary><div>
+                    @foreach (array_slice(\App\Http\Controllers\PublicDirectoryController::TYPES, 1, null, true) as $path => [, $label])
+                        <a href="{{ route('directory.category', $path) }}">{{ $label }}</a>
+                    @endforeach
+                    <a href="{{ route('directory.resources', 'courses') }}">Courses</a>
+                </div></details>
+                <a class="header-admissions" href="{{ route('directory.resources', 'admissions') }}">Admissions</a>
+                <details class="public-nav-menu"><summary>Community</summary><div>
+                    @foreach (array_diff_key(\App\Http\Controllers\PublicResourcesController::PAGES, array_flip(['courses', 'admissions'])) as $key => [$label])
+                        <a href="{{ route('directory.resources', $key) }}">{{ $label }}</a>
+                    @endforeach
+                </div></details>
+            </nav>
+            <div class="header-actions">
+                <a class="header-compare" href="{{ route('directory.collection', 'compare') }}">@include('directory.icon', ['icon' => 'compare']) Compare <span>{{ count(session('directory.compare', [])) }}</span></a>
+                <a class="header-saved" aria-label="Saved listings" title="Saved listings" href="{{ route('directory.collection', 'saved') }}">@include('directory.icon', ['icon' => 'bookmark'])</a>
+                <a class="button header-add" href="{{ route('directory.for-schools') }}">@include('directory.icon', ['icon' => 'plus']) Add Your School</a>
+                @auth
+                    <a class="button header-account" href="{{ route('directory.dashboard') }}">My account</a>
+                @else
+                    <a href="{{ route('directory.sign-in') }}">Sign In</a>
+                    <a class="button header-account" href="{{ route('directory.sign-up') }}">Sign Up</a>
+                @endauth
+            </div>
         </div>
     </div>
 </header>
+<script>
+    const directoryMenu = document.getElementById('directory-menu');
+    const directoryMenuToggle = document.querySelector('.header-menu-toggle');
+    directoryMenuToggle.hidden = false;
+    directoryMenuToggle.addEventListener('click', () => {
+        const wasOpen = directoryMenuToggle.getAttribute('aria-expanded') === 'true';
+        directoryMenuToggle.setAttribute('aria-expanded', String(!wasOpen));
+    });
+    directoryMenu.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && directoryMenuToggle.getAttribute('aria-expanded') === 'true'
+            && directoryMenuToggle.getClientRects().length) {
+            directoryMenuToggle.setAttribute('aria-expanded', 'false');
+            directoryMenuToggle.focus();
+        }
+    });
+</script>
 <main id="content">
     @if(session('directory_message'))
         <p class="wrap notice" role="status">{{ session('directory_message') }}</p>

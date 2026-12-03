@@ -122,6 +122,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R38-A · Staff attendance records and API | in review | Branch-scoped register with transactional saves and distinct read/write permissions. R38-B screen pending. |
 | R38-B · Staff attendance register | in review | Adds the Branch Operations register, view-only access, UTC date selection and full-register saving. |
 | R39-A · Exam setup | merged | Exam setup API and workspace shipped. List-first layout and shared sidebar link are in review. |
+| R39-B · Exam marks entry | backend in review | Marks register API, permissions and exam setup safeguards. Workspace screen pending. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |

@@ -8,9 +8,8 @@
 @section('content')
 <section class="hero home-hero">
     <div class="wrap">
-        <p class="home-region">Education discovery in Islamabad &amp; Rawalpindi</p>
         <h1>Find the right school, college or institute</h1>
-        <p class="intro">Search and compare campuses in Islamabad and Rawalpindi by location and curriculum.</p>
+        <p class="intro">Search by location and curriculum, then compare campuses across Islamabad and Rawalpindi.</p>
         @include('directory.search', ['action' => route('directory.index'), 'homeSearch' => true])
         <div class="chips"><span>Popular searches</span>
             @foreach($cities->whereIn('slug', ['islamabad', 'rawalpindi']) as $city)

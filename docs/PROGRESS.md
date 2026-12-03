@@ -129,6 +129,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-F · Released student results | merged | Linked students can view and print their own active releases while currently enrolled in the released section. Merged in PR #102. |
 | R39-G1 · Verified guardian result access | merged | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. Merged in PR #103. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
+| R45 · Finance cutover check | in review | Read-only branch readiness, legacy overlap and unjournaled receivables checks. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |
 | R5 follow-up · Audit Log navigation | merged | Shows the Audit Log sidebar link for users who can open the page. |

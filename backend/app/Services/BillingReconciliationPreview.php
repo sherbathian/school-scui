@@ -95,6 +95,7 @@ class BillingReconciliationPreview
             'void_gross_minor' => 0,
             'void_balance_minor' => 0,
             'overpaid_invoice_count' => 0,
+            'unpaid_count' => 0,
         ];
         $paymentTotals = [
             'date_basis' => 'paid_on through cutoff for included invoices',
@@ -127,6 +128,7 @@ class BillingReconciliationPreview
                 $paymentTotals['on_void_count'] += $count;
                 $paymentTotals['on_void_minor'] = $this->addAmounts($paymentTotals['on_void_minor'], $paid);
             } else {
+                $invoices['unpaid_count'] += (int) ($balance > 0);
                 $invoices['collectible_minor'] = $this->addAmounts($invoices['collectible_minor'], $balance);
             }
         }

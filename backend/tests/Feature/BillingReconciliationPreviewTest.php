@@ -65,6 +65,38 @@ class BillingReconciliationPreviewTest extends TestCase
         $this->assertArrayNotHasKey('collections_total', $result);
     }
 
+    public function test_preview_counts_only_collectible_invoices_as_of_the_cutoff(): void
+    {
+        $scope = ['school_id' => School::factory()->create()->id];
+        $type = DB::table('legacy_fee_types')->insertGetId($scope + [
+            'title' => 'Synthetic fee', 'amount_cents' => 100, 'academic_year' => '2026-2027',
+        ]);
+        foreach ([['open', 25], ['open', 100], ['void', 0]] as [$status, $paid]) {
+            $student = Student::factory()->create($scope);
+            $invoice = DB::table('fee_invoices')->insertGetId($scope + [
+                'student_id' => $student->id, 'fee_type_id' => $type, 'academic_year' => '2026-2027',
+                'description' => 'Synthetic', 'amount_cents' => 100, 'status' => $status, 'created_at' => '2026-11-01',
+            ]);
+            if ($paid > 0) {
+                DB::table('fee_payments')->insert($scope + [
+                    'fee_invoice_id' => $invoice, 'amount_cents' => $paid, 'paid_on' => '2026-11-10',
+                ]);
+            }
+            if ($paid === 25) {
+                DB::table('fee_payments')->insert($scope + [
+                    'fee_invoice_id' => $invoice, 'amount_cents' => 75, 'paid_on' => '2026-11-20',
+                ]);
+            }
+        }
+
+        foreach ([['2026-11-15', 1, 75], ['2026-11-20', 0, 0]] as [$date, $count, $balance]) {
+            $this->assertSame(0, Artisan::call('billing:reconcile-preview', ['branch' => $scope['school_id'], '--as-of' => $date]));
+            $totals = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['legacy_invoices'];
+            $this->assertSame($count, $totals['unpaid_count']);
+            $this->assertSame($balance, $totals['collectible_minor']);
+        }
+    }
+
     public function test_preview_flags_void_and_overpaid_invoices_and_uses_each_sources_date_basis(): void
     {
         $branch = School::factory()->create();

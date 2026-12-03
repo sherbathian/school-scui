@@ -2,6 +2,8 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 3 Dec 2026 | R45 reuses the overdue report’s effective allocations through its existing query, now public. Missing mapping evidence warns as unverified. Invalid evidence blocks with the preview service’s validation message. | Mandatory evidence or an explicit unverified warning. | Tahir |
+| 3 Dec 2026 | R45 reads the additive unpaid invoice count from the legacy reconciliation preview. The count uses the same positive non-void balances as the collectible total. | Count in the existing pass. | Tahir |
 | 19 Nov 2026 | The workbook supplied under `docs/updated` is the canonical Database Plan v4. The repository copy is `docs/Schoolhouse-Database-Plan-v4.xlsx`. | Earlier local v4 copy or updated v4 copy. | Tahir, confirmed during repository sync |
 | 19 Nov 2026 | Each listing and managed branch share one `schools` row. | Shared row or separate directory and management rows. | Tahir |
 | 19 Nov 2026 | MySQL is the database target for development and integration testing. Confirm the production engine before staging. | MySQL or PostgreSQL for implementation. | Tahir |

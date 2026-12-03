@@ -189,6 +189,7 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::put('/schools/{school}/attendance', [AttendanceController::class, 'update']);
     Route::apiResource('schools.exams', ExamController::class);
     Route::get('/schools/{school}/exams/{exam}/marks', [ExamMarkController::class, 'index'])->whereNumber('exam');
+    Route::get('/schools/{school}/exams/{exam}/results', [ExamMarkController::class, 'results'])->whereNumber('exam');
     Route::put('/schools/{school}/exams/{exam}/marks', [ExamMarkController::class, 'update'])->whereNumber('exam');
     Route::post('/schools/{school}/exams/{exam}/archive', [ExamController::class, 'archive'])->whereNumber('exam');
     Route::post('/schools/{school}/exams/{exam}/unarchive', [ExamController::class, 'unarchive'])->whereNumber('exam');

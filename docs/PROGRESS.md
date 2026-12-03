@@ -127,6 +127,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-D · Internal printable report cards | in review | Saved results render as provisional A4 cards for individual students or sections. |
 | R39-E · Audited result release | in review | Release API merged in PR #100. Workspace adds release status and withdrawal controls. |
 | R39-F · Released student results | in review | Linked students can view and print their own active releases while currently enrolled in the released section. |
+| R39-G1 · Verified guardian result access | in review | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |

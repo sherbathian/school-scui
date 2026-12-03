@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\FeeMasterController;
 use App\Http\Controllers\Api\FeeTypeController;
 use App\Http\Controllers\Api\GradeController;
 use App\Http\Controllers\Api\GuardianController;
+use App\Http\Controllers\Api\GuardianResultAccessController;
 use App\Http\Controllers\Api\LegacyFeeTypeController;
 use App\Http\Controllers\Api\PostedFamilyReceiptController;
 use App\Http\Controllers\Api\SchoolRoleController;
@@ -182,6 +183,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/students/{student}/rejoin', [StudentController::class, 'rejoin']);
     Route::get('/schools/{school}/guardians', [GuardianController::class, 'index']);
     Route::post('/schools/{school}/guardians', [GuardianController::class, 'store']);
+    Route::post('/schools/{school}/guardians/{guardian}/result-access', [GuardianResultAccessController::class, 'store'])->whereNumber('guardian');
+    Route::delete('/schools/{school}/guardians/{guardian}/result-access/{link}', [GuardianResultAccessController::class, 'destroy'])->whereNumber(['guardian', 'link']);
     Route::get('/schools/{school}/guardians/{guardian}', [GuardianController::class, 'show']);
     Route::patch('/schools/{school}/guardians/{guardian}', [GuardianController::class, 'update']);
     Route::delete('/schools/{school}/guardians/{guardian}', [GuardianController::class, 'destroy']);

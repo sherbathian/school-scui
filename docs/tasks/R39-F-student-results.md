@@ -1,13 +1,15 @@
 # R39-F · Released student results
 
-Status: Proposed, awaiting Tahir. Depends on R39-E and student visibility approval. Frontend build: yes. Estimated implementation: 210–390 changed lines.
+Status: Approved by Tahir. In review. Depends on R39-E. Frontend build: yes. Estimated implementation: 210–390 changed lines.
 
 ## Goal
 Show a linked student their own released results.
 
 ## Approved policy
 Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Approve which released fields and print links students can see, and when access starts and ends.
+- Linked students can see and print only their own exam results while their release, account link and enrollment in the released section are active.
+- Show saved subject marks and grades, overall totals and result, and the release date and version. The student card omits guardian details and staff-only fields.
+- Apply the same access checks to the list and direct print requests. Withdrawal, unlinking or leaving the released section ends access.
 
 ## Read
 

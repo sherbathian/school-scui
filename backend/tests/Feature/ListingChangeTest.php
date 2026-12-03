@@ -23,13 +23,17 @@ class ListingChangeTest extends TestCase
         $group = DB::table('school_groups')->insertGetId(['name' => 'Synthetic', 'slug' => 'synthetic']);
         $school = School::factory()->create(['group_id' => $group, 'verified_at' => now(), 'listing_status' => 'published']);
         DB::table('school_group_user')->insert(['school_group_id' => $group, 'user_id' => $owner->id, 'role' => 'owner', 'is_active' => true]);
-        $level = DB::table('education_levels')->insertGetId(['name' => 'Synthetic level', 'slug' => 'synthetic-level']);
-        $facility = DB::table('facilities')->insertGetId(['name' => 'Synthetic facility', 'slug' => 'synthetic-facility']);
         $url = "/institutions/{$school->slug}/changes";
 
         $this->actingAs($other)->post($url, ['description' => 'Cross branch'])->assertNotFound();
         $this->actingAs($owner)->get('https://taleemfinder.pk/dashboard')->assertOk()->assertSee('Suggest listing changes');
-        $this->get($url)->assertOk();
+        $this->get($url)->assertOk()
+            ->assertSee('No education levels are configured in Directory Management yet.')
+            ->assertSee('No facilities are configured in Directory Management yet.')
+            ->assertDontSee('name="fee_level"', false);
+        $level = DB::table('education_levels')->insertGetId(['name' => 'Synthetic level', 'slug' => 'synthetic-level']);
+        $facility = DB::table('facilities')->insertGetId(['name' => 'Synthetic facility', 'slug' => 'synthetic-facility']);
+        $this->get($url)->assertOk()->assertSee('type="checkbox" name="levels[]"', false)->assertSee('type="checkbox" name="facilities[]"', false);
         $this->post($url, [
             'description' => 'Synthetic revised description', 'monthly_fee' => '5000.50',
             'levels' => [$level], 'facilities' => [$facility],

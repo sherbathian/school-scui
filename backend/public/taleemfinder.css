@@ -1057,3 +1057,34 @@ img {
 .account-listings ul { list-style: none; margin: 16px 0 0; padding: 0; }
 .account-listings li { padding-block: 12px; border-top: 1px solid var(--line); }
 .account-listings li:last-child { padding-bottom: 0; }
+
+.listing-change { max-width: 860px; }
+.listing-change-header { display: grid; gap: 8px; margin-bottom: 20px; }
+.listing-change-header a { justify-self: start; }
+.listing-change-header h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.12; }
+.listing-change :is(.listing-change-header, .listing-change-form) p { color: var(--muted); }
+.listing-change-form { display: grid; gap: 14px; }
+.listing-change-form .panel { display: grid; gap: 14px; padding: clamp(16px, 3vw, 24px); }
+.listing-change-form h2 { font-size: 1.18rem; }
+.listing-change-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.listing-change-field { min-width: 0; display: grid; gap: 6px; font-weight: 650; }
+.listing-change-field :is(input, textarea, select) {
+    min-width: 0;
+    min-height: 44px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+}
+.listing-change-field textarea { resize: vertical; }
+.listing-change-field input[type=file] { padding: 7px; }
+.listing-change-form fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.listing-change-form legend { padding-inline: 5px; font-weight: 650; }
+.listing-change-option { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.listing-change-option input { width: 18px; height: 18px; accent-color: var(--teal); }
+.listing-change-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.listing-change :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

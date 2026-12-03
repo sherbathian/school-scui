@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\StaffController;
 use App\Http\Controllers\Api\StaffAttendanceController;
 use App\Http\Controllers\Api\ExamController;
+use App\Http\Controllers\Api\ExamMarkController;
 use App\Http\Controllers\Api\StaffLookupController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentInquiryController;
@@ -187,6 +188,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::get('/schools/{school}/attendance', [AttendanceController::class, 'index']);
     Route::put('/schools/{school}/attendance', [AttendanceController::class, 'update']);
     Route::apiResource('schools.exams', ExamController::class);
+    Route::get('/schools/{school}/exams/{exam}/marks', [ExamMarkController::class, 'index'])->whereNumber('exam');
+    Route::put('/schools/{school}/exams/{exam}/marks', [ExamMarkController::class, 'update'])->whereNumber('exam');
     Route::post('/schools/{school}/exams/{exam}/archive', [ExamController::class, 'archive'])->whereNumber('exam');
     Route::post('/schools/{school}/exams/{exam}/unarchive', [ExamController::class, 'unarchive'])->whereNumber('exam');
     Route::get('/schools/{school}/staff-attendance', [StaffAttendanceController::class, 'index']);

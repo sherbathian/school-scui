@@ -55,7 +55,11 @@ class ExamController
 
     public function destroy(int $school, int $exam): Response
     {
-        $this->exams($school)->findOrFail($exam)->delete();
+        DB::transaction(function () use ($school, $exam): void {
+            $record = $this->exams($school)->lockForUpdate()->findOrFail($exam);
+            abort_if($record->subjects()->whereHas('marks')->exists(), 409, 'This exam has marks. Archive the exam instead.');
+            $record->delete();
+        }, 3);
 
         return response()->noContent();
     }
@@ -100,8 +104,26 @@ class ExamController
                 }
 
                 $record->fill($data + ['starts_on' => null, 'ends_on' => null])->save();
-                $record->subjects()->delete();
-                $record->subjects()->createMany(array_map(fn ($row) => $row + ['school_id' => $school], $subjects));
+                $existing = $record->subjects()->lockForUpdate()->get()->keyBy(fn ($row) => "$row->grade_id:$row->subject_id");
+                foreach ($subjects as $index => $subject) {
+                    $key = (int) $subject['grade_id'].':'.(int) $subject['subject_id'];
+                    $current = $existing->pull($key);
+                    if (! $current) {
+                        $record->subjects()->create($subject + ['school_id' => $school]);
+                        continue;
+                    }
+                    if ((int) $subject['max_marks'] !== $current->max_marks) {
+                        $maximum = $current->marks()->max('marks');
+                        if ($maximum !== null && $subject['max_marks'] < $maximum) {
+                            throw ValidationException::withMessages(["subjects.$index.max_marks" => 'Maximum marks cannot be below an existing score.']);
+                        }
+                        $current->update(['max_marks' => $subject['max_marks']]);
+                    }
+                }
+                foreach ($existing as $removed) {
+                    abort_if($removed->marks()->exists(), 409, 'This subject has marks. Clear the marks or archive the exam.');
+                    $removed->delete();
+                }
 
                 return $record->refresh()->load('subjects');
             }, 3);

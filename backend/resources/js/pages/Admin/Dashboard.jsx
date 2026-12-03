@@ -5,6 +5,8 @@ import { api } from '../../admin-api.js';
 import { AdminLayout } from '../../components/admin-layout.jsx';
 import { NavigationIcon } from '../../components/admin-navigation.jsx';
 
+import StudentResults from './StudentResults.jsx';
+
 const WidgetGrid = lazy(() => import('../../components/dashboard/WidgetGrid.jsx'));
 
 const metricIcons = {
@@ -24,7 +26,11 @@ const metricIcons = {
     Campus: 'school',
 };
 
-export default function Dashboard({ adminName, platform, role, branch, branches, cards, widgets = [], operations, schoolAccess, reportDate, studentLinked }) {
+export default function Dashboard(props) {
+    return props.studentResults ? <StudentResults {...props.studentResults} /> : <BranchDashboard {...props} />;
+}
+
+function BranchDashboard({ adminName, platform, role, branch, branches, cards, widgets = [], operations, schoolAccess, reportDate, studentLinked }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const title = `${role} dashboard`;
@@ -47,6 +53,8 @@ export default function Dashboard({ adminName, platform, role, branch, branches,
         <Head title={`${title} · Schoolhouse`} />
         <div className="page-heading dashboard-heading">
             <div><h1>{title}</h1><p>{branch?.name ?? 'All institutions'} · {date}</p></div>
+            {role === 'Student' && studentLinked && branch && <Link className="admin-link-button"
+                href={adminPath(`/branches/${branch.id}/my-results`)}>My results</Link>}
             {operations && <Link className="admin-link-button" href={adminPath(`/branches/${branch.id}/operations`)}>Open branch operations</Link>}
         </div>
         {error && <p id="feedback" role="alert" data-error>{error}</p>}

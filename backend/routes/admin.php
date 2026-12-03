@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminServicesController;
 use App\Http\Controllers\Api\PostedFamilyReceiptController;
 use App\Http\Controllers\ExamReportCardController;
 use App\Http\Controllers\V4ChallanController;
+use App\Http\Controllers\StudentResultController;
 use App\Http\Resources\AdminListingResource;
 use App\Models\School;
 use App\Services\BranchModules;
@@ -98,6 +99,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/branches/{school}/exams/{exam}/report-cards', ExamReportCardController::class)
         ->whereNumber(['school', 'exam'])->name('admin.exams.report-cards');
+
+    Route::get('/branches/{school}/my-results', StudentResultController::class)
+        ->whereNumber('school')->name('admin.student.results');
 
     Route::get('/audit-log', \App\Http\Controllers\AdminAuditLogController::class)->name('admin.audit-log');
 

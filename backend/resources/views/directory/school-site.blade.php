@@ -17,6 +17,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v={{ filemtime(public_path('favicon.ico')) }}">
     <title>{{ $page->seo_title ?: $page->title }} · {{ $branch->name }}</title>
     @if($page->seo_description)
         <meta name="description" content="{{ $page->seo_description }}">

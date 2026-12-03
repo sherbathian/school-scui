@@ -38,7 +38,8 @@ class PublicSchoolSiteTest extends TestCase
         $host = 'https://example-school.taleemfinder.pk';
         $this->get($host.'/')->assertOk()->assertSee('Example school home')
             ->assertSee('href="/about"', false)->assertDontSee('Private draft');
-        $this->get($host.'/about')->assertOk()->assertSee('About this school');
+        $this->get($host.'/about')->assertOk()->assertSee('About this school')
+            ->assertSee('<link rel="icon" type="image/x-icon" href="/favicon.ico?v=', false);
         foreach (['/draft', '/foreign', '/institutions/'.$other->slug, '/api/health', '/login'] as $path) {
             $this->get($host.$path)->assertNotFound();
         }

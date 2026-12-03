@@ -12,6 +12,17 @@ class PublicDirectoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_pages_reference_a_nonempty_favicon(): void
+    {
+        foreach (['/', '/schools', '/admissions', '/login', '/signup'] as $page) {
+            $this->get($page)->assertOk()->assertSee('<link rel="icon" type="image/x-icon" href="/favicon.ico?v=', false);
+        }
+
+        $icon = file_get_contents(public_path('favicon.ico'));
+        $this->assertStringStartsWith("\x00\x00\x01\x00", $icon);
+        $this->assertGreaterThan(22, strlen($icon));
+    }
+
     public function test_header_dropdowns_share_an_exclusive_disclosure_group(): void
     {
         $response = $this->get('/')->assertOk();

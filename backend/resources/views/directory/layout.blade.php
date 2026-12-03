@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v={{ filemtime(public_path('favicon.ico')) }}">
     <title>@yield('title', 'Find schools, colleges and universities') · TaleemFinder</title>
     <meta name="description" content="@yield('description', 'Find and compare verified educational institutions in Islamabad and Rawalpindi.')">
     @yield('robots')

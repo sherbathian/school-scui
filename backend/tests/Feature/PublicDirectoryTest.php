@@ -12,6 +12,13 @@ class PublicDirectoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_header_dropdowns_share_an_exclusive_disclosure_group(): void
+    {
+        $response = $this->get('/')->assertOk();
+
+        $this->assertSame(3, substr_count($response->getContent(), '<details class="public-nav-menu" name="directory-navigation">'));
+    }
+
     public function test_only_active_verified_published_listings_are_discoverable(): void
     {
         $visible = School::factory()->create(['name' => 'Visible Campus', 'listing_status' => 'published', 'verified_at' => now()]);

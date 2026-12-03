@@ -94,7 +94,7 @@ class RequireSchoolPermission
             'guardians' => 'guardians',
             'attendance' => 'attendance',
             'staff-attendance' => 'staff_attendance',
-            'exams' => ($segments[$schoolIndex + 4] ?? null) === 'marks' ? 'exam_marks' : 'exams',
+            'exams' => in_array($segments[$schoolIndex + 4] ?? null, ['marks', 'results'], true) ? 'exam_marks' : 'exams',
             'grades', 'sections', 'subjects', 'sessions' => 'academics',
             'staff', 'staff-lookups' => 'staff',
             'fee-years', 'fee-students', 'fee-types', 'legacy-fee-types', 'fee-discounts', 'fee-groups', 'fee-masters', 'fee-invoices', 'family-fee-receipts' => 'fees',

@@ -1,13 +1,17 @@
 # R39-C · Exam grading preview
 
-Status: Proposed, awaiting Tahir. Depends on R39-B and grading scale approval. Frontend build: yes. Estimated implementation: 200–370 changed lines.
+Status: Approved by Tahir. In review. Depends on R39-B. Frontend build: yes. Estimated implementation: 200–370 changed lines.
 
 ## Goal
 Compute a consistent examiner preview of grades from stored marks.
 
 ## Approved policy
 Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Approve scale, weighting, thresholds, rounding, pass rules, and the effect of absent or missing marks. If configurable grade scales are required, split their persistence into a separate approved brief.
+- Preview saved subject marks and the overall exam using total marks over total maximum. Each subject must pass for the exam to pass.
+- The pilot scale is A+ at 90%, A at 80%, B at 70%, C at 60%, D at 50%, E at 40%, and F below 40%. The 40% pass mark and scale are placeholders. Branch configuration is deferred.
+- Round percentages half-up to two decimals using integer arithmetic before assigning grades and pass status.
+- Absence counts as zero with its maximum included and fails the subject. Unentered marks are excluded and make the overall result incomplete and provisional.
+- Use the marks view permission for the register preview and the read-only results endpoint, including archived exam results. The register labels grades as examiner previews and shows the scale and pass mark.
 
 ## Read
 

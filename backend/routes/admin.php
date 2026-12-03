@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AdminPlatformController;
 use App\Http\Controllers\Api\AdminServicesController;
 use App\Http\Controllers\Api\PostedFamilyReceiptController;
 use App\Http\Controllers\ExamReportCardController;
+use App\Http\Controllers\ListingChangeController;
 use App\Http\Controllers\V4ChallanController;
 use App\Http\Controllers\StudentResultController;
 use App\Http\Resources\AdminListingResource;
@@ -24,6 +25,9 @@ use Inertia\Inertia;
 $loginUrl = fn (Request $request) => route(
     $request->route()->getDomain() === 'admin.taleemfinder.pk' ? 'management.admin.login' : 'admin.login'
 );
+
+Route::get('/listing-changes', [ListingChangeController::class, 'queue'])->middleware('auth')->name('admin.listing-changes');
+Route::post('/listing-changes/{submission}', [ListingChangeController::class, 'review'])->whereNumber('submission')->middleware('auth');
 
 Route::get('/claims', function (Request $request) use ($loginUrl) {
     if (! Auth::check()) {

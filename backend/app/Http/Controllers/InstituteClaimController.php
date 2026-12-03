@@ -94,7 +94,11 @@ class InstituteClaimController extends Controller
             ->where(fn ($query) => $query->publicDirectory()->orWhere('source', 'self_submitted'))
             ->orderBy('name')->get(['name', 'slug']);
 
-        return response()->view('directory.dashboard', ['listings' => $listings])
+        $editableListings = $user->ownedActiveSchools()->publicDirectory()->orderBy('name')->get(['id', 'name', 'slug']);
+        $changeStatuses = DB::table('listing_changes')->whereIn('school_id', $editableListings->modelKeys())
+            ->where('submitted_by', $user->id)->orderBy('id')->pluck('status', 'school_id');
+
+        return response()->view('directory.dashboard', compact('listings', 'editableListings', 'changeStatuses'))
             ->header('Cache-Control', 'private, no-store');
     }
 

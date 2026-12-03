@@ -1,6 +1,6 @@
 # R39-D · Internal printable report cards
 
-Status: Approved by Tahir. In review. Depends on R39-C. Frontend build: yes. Estimated implementation: 240–400 changed lines.
+Status: Approved by Tahir. Merged in PR #99. Depends on R39-C. Frontend build: yes. Estimated implementation: 240–400 changed lines.
 
 ## Goal
 Render an authorized report card preview from an exam and its computed grades.

@@ -121,13 +121,13 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R37-E · Dashboard v4 cards | in review | Replaces legacy fee summaries when branch v4 posting is available. |
 | R38-A · Staff attendance records and API | in review | Branch-scoped register with transactional saves and distinct read/write permissions. R38-B screen pending. |
 | R38-B · Staff attendance register | in review | Adds the Branch Operations register, view-only access, UTC date selection and full-register saving. |
-| R39-A · Exam setup | merged | Exam setup API and workspace shipped. List-first layout and shared sidebar link are in review. |
-| R39-B · Exam marks entry | in review | Marks API merged in PR #95. Workspace adds entry, read-only viewing, and stale-register recovery. |
-| R39-C · Exam grading preview | in review | Grades from saved marks, examiner register preview, and read-only exam results. |
-| R39-D · Internal printable report cards | in review | Saved results render as provisional A4 cards for individual students or sections. |
-| R39-E · Audited result release | in review | Release API merged in PR #100. Workspace adds release status and withdrawal controls. |
-| R39-F · Released student results | in review | Linked students can view and print their own active releases while currently enrolled in the released section. |
-| R39-G1 · Verified guardian result access | in review | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. |
+| R39-A · Exam setup | merged | Exam setup API and workspace shipped. The list-first layout and shared sidebar link followed in PR #94. Merged in PRs #92 and #93. |
+| R39-B · Exam marks entry | merged | Marks API and workspace support entry, read-only viewing, and stale-register recovery. Merged in PRs #95 and #96. |
+| R39-C · Exam grading preview | merged | Grades from saved marks, examiner register preview, and read-only exam results. Merged in PR #97. |
+| R39-D · Internal printable report cards | merged | Saved results render as provisional A4 cards for individual students or sections. Merged in PR #99. |
+| R39-E · Audited result release | merged | The release API and workspace support release status and withdrawal controls. Merged in PRs #100 and #101. |
+| R39-F · Released student results | merged | Linked students can view and print their own active releases while currently enrolled in the released section. Merged in PR #102. |
+| R39-G1 · Verified guardian result access | merged | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. Merged in PR #103. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |

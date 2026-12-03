@@ -1,6 +1,6 @@
 # R39-G1 · Verified guardian access for results
 
-Status: Proposed, awaiting Tahir. Depends on R39-E and guardian identity approval. Frontend build: no. Estimated implementation: 300–470 changed lines.
+Status: Approved by Tahir. Merged in PR #103. Depends on R39-E and guardian identity approval. Frontend build: no. Estimated implementation: 300–470 changed lines.
 
 ## Goal
 Establish verified account-to-guardian access for the approved branch and student.

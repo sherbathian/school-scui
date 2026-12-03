@@ -1,6 +1,6 @@
 # R39-A · Exam setup
 
-Status: Approved by Tahir. Backend merged in PR #92. Workspace screen implemented and in review. Frontend build: yes. Estimated implementation: 350–475 changed lines.
+Status: Approved by Tahir. Merged in PRs #92 and #93. Frontend build: yes. Estimated implementation: 350–475 changed lines.
 
 ## Goal
 Create a branch exam and associate subjects with eligible academic records.

@@ -1,6 +1,6 @@
 # R39-B · Exam marks entry
 
-Status: Approved by Tahir. Backend merged in PR #95. Marks screen implemented and in review. Frontend build: yes. Estimated implementation: 340–480 changed lines.
+Status: Approved by Tahir. Merged in PRs #95 and #96. Frontend build: yes. Estimated implementation: 340–480 changed lines.
 
 ## Goal
 Let authorized users enter and correct marks for eligible students in a configured exam.

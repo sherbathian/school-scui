@@ -1,6 +1,6 @@
 # R39-C · Exam grading preview
 
-Status: Approved by Tahir. In review. Depends on R39-B. Frontend build: yes. Estimated implementation: 200–370 changed lines.
+Status: Approved by Tahir. Merged in PR #97. Depends on R39-B. Frontend build: yes. Estimated implementation: 200–370 changed lines.
 
 ## Goal
 Compute a consistent examiner preview of grades from stored marks.

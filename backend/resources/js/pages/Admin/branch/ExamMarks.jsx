@@ -1,0 +1,240 @@
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { apiRequest } from './api.js';
+
+const emptySelection = { grade_id: '', section_id: '', subject_id: '' };
+const marksText = row => row.marks ?? '';
+const changed = (row, edit) => Boolean(edit && (marksText(row) !== edit.marks || row.is_absent !== edit.is_absent));
+const blank = row => !row.is_absent && marksText(row) === '';
+
+function invalidMarks(value, maximum) {
+    return value !== '' && (!/^\d+(?:\.\d{1,2})?$/.test(value) || Number(value) > maximum);
+}
+
+async function request(url, options) {
+    const response = await apiRequest(url, options);
+    if (response.status === 204) return null;
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload) {
+        const error = new Error(payload?.message ?? `Request failed (${response.status}).`);
+        error.fields = payload?.errors ?? {};
+        throw error;
+    }
+    return payload.data;
+}
+
+export default function ExamMarks({ school, exam, session, grades, subjects, canManage, navigationGuard, onBack }) {
+    const [selection, setSelection] = useState(emptySelection);
+    const [register, setRegister] = useState(null);
+    const [edits, setEdits] = useState({});
+    const [rowErrors, setRowErrors] = useState({});
+    const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
+    const [reloadNeeded, setReloadNeeded] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [revision, setRevision] = useState(0);
+    const grade = grades.find(item => String(item.id) === selection.grade_id);
+    const eligibleGrades = grades.filter(item => exam.subjects.some(subject => subject.grade_id === item.id));
+    const eligibleSubjects = exam.subjects.filter(subject => subject.grade_id === grade?.id);
+    const endpoint = `/api/schools/${school.id}/exams/${exam.id}/marks`;
+    const ready = Object.values(selection).every(Boolean);
+    const url = ready ? `${endpoint}?${new URLSearchParams(selection)}` : null;
+    const maximum = register?.subject.max_marks;
+    const students = register?.students ?? [];
+    const rows = students.map(row => ({ ...row, ...edits[row.student_id], marks: edits[row.student_id]?.marks ?? marksText(row) }));
+    const dirty = students.some(row => changed(row, edits[row.student_id]));
+    const invalid = rows.some(row => invalidMarks(row.marks, maximum));
+    const entered = rows.filter(row => !blank(row) && !row.is_absent && !invalidMarks(row.marks, maximum)).length;
+    const absent = rows.filter(row => row.is_absent).length;
+    const unentered = rows.filter(blank).length;
+
+    useEffect(() => {
+        if (!url) return;
+        const controller = new AbortController();
+        setLoading(true);
+        request(url, { signal: controller.signal })
+            .then(result => {
+                if (!controller.signal.aborted) setRegister(result);
+            })
+            .catch(failure => {
+                if (!controller.signal.aborted) {
+                    setError(failure.message);
+                    setReloadNeeded(true);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+        return () => controller.abort();
+    }, [url, revision]);
+
+    function confirmNavigation() {
+        return !saving && (!dirty || window.confirm('Discard unsaved marks?'));
+    }
+
+    useEffect(() => {
+        if (!dirty && !saving) return;
+        const confirm = () => !saving && window.confirm('Discard unsaved marks?');
+        navigationGuard.current = confirm;
+        const unsubscribe = router.on('before', confirm);
+        const beforeUnload = event => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', beforeUnload);
+        return () => {
+            navigationGuard.current = null;
+            unsubscribe();
+            window.removeEventListener('beforeunload', beforeUnload);
+        };
+    }, [dirty, saving, navigationGuard]);
+
+    function resetRegister() {
+        setRegister(null);
+        setEdits({});
+        setRowErrors({});
+        setError('');
+        setNotice('');
+        setReloadNeeded(false);
+        setLoading(false);
+    }
+
+    function select(field, value) {
+        if (!confirmNavigation()) return;
+        resetRegister();
+        setSelection(current => field === 'grade_id' ? { ...emptySelection, grade_id: value } : { ...current, [field]: value });
+    }
+
+    function edit(row, values) {
+        setEdits(current => ({ ...current, [row.student_id]: { marks: row.marks, is_absent: row.is_absent, ...values } }));
+        setRowErrors(current => ({ ...current, [row.student_id]: undefined }));
+        setNotice('');
+    }
+
+    async function save(event) {
+        event.preventDefault();
+        if (!dirty || invalid || saving || reloadNeeded) return;
+        setSaving(true);
+        setError('');
+        setNotice('');
+        setRowErrors({});
+        let saved = false;
+        try {
+            const records = rows.map(({ student_id, enrollment_id, marks, is_absent }) => ({
+                student_id, enrollment_id, marks: marks === '' ? null : Number(marks), is_absent,
+            }));
+            await request(endpoint, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...selection, records }),
+            });
+            saved = true;
+            setRegister(current => ({ ...current, students: rows }));
+            setEdits({});
+            setRegister(await request(url));
+            setNotice('Marks saved.');
+        } catch (failure) {
+            const fields = failure.fields ?? {};
+            const messages = {};
+            let stale = saved || Boolean(fields.records);
+            for (const [field, errors] of Object.entries(fields)) {
+                const match = /^records\.(\d+)\.(.+)$/.exec(field);
+                const row = match && rows[Number(match[1])];
+                if (!row) continue;
+                messages[row.student_id] = [...(messages[row.student_id] ?? []), ...errors];
+                stale ||= ['student_id', 'enrollment_id'].includes(match[2]);
+            }
+            setRowErrors(messages);
+            setReloadNeeded(stale);
+            setError(saved ? 'Marks saved, but the register could not reload. Select Reload register.' : failure.message);
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    function focusNext(event) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        const inputs = Array.from(event.currentTarget.form.querySelectorAll('input[data-mark]:enabled'));
+        inputs[inputs.indexOf(event.currentTarget) + 1]?.focus();
+    }
+
+    return <section aria-labelledby="marks-register-heading" className="grid min-w-0 grid-cols-1 gap-4">
+        <div className="exam-list-toolbar">
+            <div>
+                <h2 id="marks-register-heading">{exam.name} · {canManage ? 'Enter marks' : 'View marks'}</h2>
+                <p>{school.name} · {session}</p>
+            </div>
+            <button type="button" disabled={saving} onClick={() => { if (confirmNavigation()) onBack(); }}>Back to exam list</button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+            <label>Grade<select disabled={saving} value={selection.grade_id} onChange={event => select('grade_id', event.target.value)}>
+                <option value="">Select grade</option>
+                {eligibleGrades.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select></label>
+            <label>Section<select disabled={!grade || saving} value={selection.section_id} onChange={event => select('section_id', event.target.value)}>
+                <option value="">Select section</option>
+                {grade?.sections.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select></label>
+            <label>Subject<select disabled={!grade || saving} value={selection.subject_id} onChange={event => select('subject_id', event.target.value)}>
+                <option value="">Select subject</option>
+                {eligibleSubjects.map(item => <option key={item.id} value={item.subject_id}>
+                    {subjects.find(subject => subject.id === item.subject_id)?.title}
+                </option>)}
+            </select></label>
+        </div>
+        <p>Shows students enrolled today in the selected grade and section for this exam’s academic session.</p>
+        {loading && <p role="status">Loading register…</p>}
+        {notice && <p role="status">{notice}</p>}
+        {error && <p role="alert" data-error>{error}</p>}
+        {reloadNeeded && <div>
+            <button type="button" disabled={saving} onClick={() => {
+                if (!confirmNavigation()) return;
+                resetRegister();
+                setRevision(value => value + 1);
+            }}>Reload register</button>
+        </div>}
+        {register && <form className="min-w-0" onSubmit={save}>
+            <div className="exam-list-toolbar">
+                <strong>Maximum marks: {maximum}</strong>
+                <p role="status">{entered} entered · {absent} absent · {unentered} not entered{dirty ? ' · Unsaved changes' : ''}</p>
+            </div>
+            {rows.length ? <div className="crud-table-wrap max-w-full" tabIndex={0} role="region" aria-label="Student marks">
+                <table className="crud-table">
+                    <thead><tr><th scope="col">Admission no.</th><th scope="col">Student</th>
+                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th></tr></thead>
+                    <tbody>{rows.map((row, index) => {
+                        const original = students[index];
+                        const rowChanged = changed(original, edits[row.student_id]);
+                        const messages = rowErrors[row.student_id] ?? [];
+                        const invalid = invalidMarks(row.marks, maximum);
+                        const status = row.is_absent ? 'Absent' : blank(row) ? 'Not entered' : 'Scored';
+                        return <tr key={row.student_id}>
+                            <td>{row.admission_number}</td><th scope="row">{row.name}</th>
+                            <td>{canManage ? <input data-mark inputMode="decimal" className="min-h-10 min-w-24"
+                                value={row.marks} disabled={row.is_absent || saving}
+                                aria-label={`Marks for ${row.name} (${row.admission_number})`}
+                                aria-invalid={invalid || messages.length > 0}
+                                aria-describedby={invalid || messages.length ? `marks-error-${row.student_id}` : undefined}
+                                onKeyDown={focusNext} onChange={event => edit(row, { marks: event.target.value })} /> : row.marks || '—'}</td>
+                            {canManage && <td><label className="flex min-h-10 min-w-10 items-center justify-center">
+                                <input type="checkbox" aria-label={`Absent: ${row.name} (${row.admission_number})`}
+                                    checked={row.is_absent} disabled={saving}
+                                    onChange={event => edit(row, { marks: '', is_absent: event.target.checked })} />
+                            </label></td>}
+                            <td>{invalid || messages.length ? <span id={`marks-error-${row.student_id}`} role="alert">
+                                {[...(invalid ? [`Enter 0 to ${maximum} with up to 2 decimals.`] : []), ...messages].join(' ')}
+                            </span> : rowChanged ? (blank(row) && !blank(original) ? 'Will be cleared' : `Changed · ${status}`) : status}</td>
+                        </tr>;
+                    })}</tbody>
+                </table>
+            </div> : <p>No students match this selection.</p>}
+            {canManage && <div className="exam-list-toolbar">
+                <p>Saving a blank row clears its saved entry.</p>
+                <button type="submit" className="primary-button" disabled={!dirty || invalid || saving || reloadNeeded}>
+                    {saving ? 'Saving…' : 'Save marks'}
+                </button>
+            </div>}
+        </form>}
+    </section>;
+}

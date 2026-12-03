@@ -2,7 +2,7 @@ import { adminPath } from '../../admin-path.js';
 import { Catalogue } from './Directory.jsx';
 import '../../../css/branch-workspace.css';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../admin-api.js';
 import { BranchNavigation, visibleBranchSections } from '../../components/branch-navigation.jsx';
 import { AdminLayout } from '../../components/admin-layout.jsx';
@@ -24,7 +24,8 @@ export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
 
-function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, examMarks, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+    const confirmMarksNavigation = useRef(null);
     const [recordBusy, setRecordBusy] = useState(false);
     const [recordFeedback, setRecordFeedback] = useState(null);
     const [school, setSchool] = useState(null);
@@ -60,6 +61,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
     const activeView = selected?.slice(2).some(([key]) => key === view) ? view : firstView?.[0];
 
     function navigate(next) {
+        if (next !== activeView && confirmMarksNavigation.current?.() === false) return;
         setRecordFeedback(null);
         setStudent(null);
         setInquiry(null);
@@ -77,6 +79,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
     }
 
     async function signOut() {
+        if (confirmMarksNavigation.current?.() === false) return;
         setSigningOut(true);
         try {
             await api('logout', 'POST');
@@ -114,7 +117,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         } else switch (module) {
             case 'academics':
                 if (activeView === 'exams') {
-                    content = <ExamSetup school={school} canManage={examSetup === 'manage'} />;
+                    content = <ExamSetup school={school} canManage={examSetup === 'manage'} examMarks={examMarks} navigationGuard={confirmMarksNavigation} />;
                     break;
                 }
                 content = activeView === 'sessions' ? <SchoolSessions {...props}

@@ -63,6 +63,22 @@ class ExamSetupWorkspaceTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('examSetup', null));
     }
 
+    public function test_dashboard_shares_exam_navigation_for_an_enabled_branch_admin(): void
+    {
+        $this->withoutVite();
+        $school = $this->school();
+        $this->actingAs($this->member($school, 'admin'))->get('/admin/dashboard/'.$school->id)
+            ->assertInertia(fn (Assert $page) => $page->where('branchContext.canOpenExams', true));
+
+        DB::table('school_modules')->insert([
+            'school_id' => $school->id,
+            'module_id' => DB::table('modules')->where('slug', 'exams')->value('id'),
+            'is_enabled' => false,
+        ]);
+        $this->get('/admin/dashboard/'.$school->id)
+            ->assertInertia(fn (Assert $page) => $page->where('branchContext.canOpenExams', false));
+    }
+
     private function school(): School
     {
         $group = DB::table('school_groups')->insertGetId(['name' => 'Demo', 'slug' => fake()->unique()->slug()]);

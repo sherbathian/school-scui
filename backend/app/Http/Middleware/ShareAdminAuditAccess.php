@@ -64,6 +64,8 @@ class ShareAdminAuditAccess
         return [
             'branch' => $branch->only('id', 'name'),
             'modules' => $modules,
+            'canOpenExams' => ! $platform && in_array('exams', $modules, true)
+                && ($user->hasSchoolPermission($branch, 'exams.view') || $user->hasSchoolPermission($branch, 'exams.manage')),
             'academicsEnabled' => in_array('academics', $enabled, true) && $user->hasSchoolPermission($branch, 'academics.view'),
             'financeGrants' => app(PostedFamilyReceiptController::class)->workspaceGrants($user, $branch, $this->modules),
             'reports' => $reports,

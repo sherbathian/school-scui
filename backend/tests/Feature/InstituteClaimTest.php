@@ -15,6 +15,13 @@ class InstituteClaimTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_account_puts_sign_out_next_to_the_account_heading(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $this->actingAs($user)->get('https://taleemfinder.pk/dashboard')->assertOk()
+            ->assertSeeInOrder(['My account</h1>', e($user->name), 'action="'.route('institute.logout').'"', 'Sign out</button>', 'Saved schools', 'My listings'], false);
+    }
+
     public function test_pending_claim_cannot_be_approved_before_email_verification(): void
     {
         $school = School::factory()->create(['listing_status' => 'published', 'verified_at' => now()]);

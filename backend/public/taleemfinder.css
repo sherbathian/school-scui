@@ -1039,3 +1039,21 @@ img {
     .featured-listing .listing-actions :is(a, button) { min-height: 44px; }
     .featured-listing .listing-actions > a { display: inline-flex; align-items: center; justify-content: center; }
 }
+
+.account-dashboard { display: grid; gap: 20px; }
+.account-heading,
+.account-listings-heading,
+.account-listings li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.account-heading h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; }
+.account-heading p, .account-listings > p { color: var(--muted); margin-top: 8px; }
+.account-dashboard .button { min-height: 44px; }
+.account-dashboard :is(button, a):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.account-listings ul { list-style: none; margin: 16px 0 0; padding: 0; }
+.account-listings li { padding-block: 12px; border-top: 1px solid var(--line); }
+.account-listings li:last-child { padding-bottom: 0; }

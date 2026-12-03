@@ -1,6 +1,6 @@
 # R39-E · Audited result release
 
-Status: Approved by Tahir. Backend in review. Release bar pending. Depends on R39-D. Frontend build: yes. Estimated implementation: 270–440 changed lines.
+Status: Approved by Tahir. Backend merged in PR #100. Release controls in review. Depends on R39-D. Frontend build: yes. Estimated implementation: 270–440 changed lines.
 
 ## Goal
 Record a controlled, auditable release of an approved set of results.

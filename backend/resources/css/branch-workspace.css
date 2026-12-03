@@ -1037,3 +1037,15 @@ footer { padding: 23px 0 30px; color: #95a098; font-size: 12px; }
 .exam-editor > fieldset { margin-top: 18px; }
 .exam-editor .section-checklist { margin-top: 16px; }
 .exam-editor .crud-table input { max-width: 10rem; }
+
+.branch-workspace .exam-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.branch-workspace .exam-list-actions .primary-button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+}

@@ -155,13 +155,13 @@ export default function ExamSetup({ school, canManage, examMarks, navigationGuar
         </div>
     );
 
-    return <section aria-label="Exam setup">
+    return <div aria-label="Exam setup" role="region" className="min-w-0">
         {error && <p role="alert" data-error>{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        {!editing && <section aria-labelledby="exam-list-heading">
+        {!editing && <div aria-labelledby="exam-list-heading" role="region">
             <div className="exam-list-toolbar">
                 <h2 id="exam-list-heading">Exam list</h2>
-                {canManage ? <div className="exam-list-controls">
+                {canManage ? <div className="exam-list-controls exam-list-actions">
                     <label className="exam-archive-filter">
                         <input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />
                         Show archived
@@ -189,7 +189,7 @@ export default function ExamSetup({ school, canManage, examMarks, navigationGuar
                     </tr>)}</tbody>
                 </table>
             </div> : <p>No exams to display.</p>}
-        </section>}
+        </div>}
 
         {!canManage && selected && <section aria-label="Exam details">
             <h2>{selected.name}</h2>
@@ -261,5 +261,5 @@ export default function ExamSetup({ school, canManage, examMarks, navigationGuar
                 </div>
             </fieldset>
         </form>}
-    </section>;
+    </div>;
 }

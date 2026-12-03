@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adminPath } from '../../../admin-path.js';
 import { apiRequest } from './api.js';
 
@@ -34,6 +34,10 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
     const [reloadNeeded, setReloadNeeded] = useState(false);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [release, setRelease] = useState(null);
+    const [releaseError, setReleaseError] = useState('');
+    const [reason, setReason] = useState('');
+    const withdrawalDialog = useRef(null);
     const [revision, setRevision] = useState(0);
     const grade = grades.find(item => String(item.id) === selection.grade_id);
     const eligibleGrades = grades.filter(item => exam.subjects.some(subject => subject.grade_id === item.id));
@@ -43,6 +47,9 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
     const url = ready ? `${endpoint}?${new URLSearchParams(selection)}` : null;
     const cardPath = adminPath(`/branches/${school.id}/exams/${exam.id}/report-cards`);
     const cardQuery = new URLSearchParams({ grade_id: selection.grade_id, section_id: selection.section_id });
+    const releasePath = endpoint.replace(/\/marks$/, '/release');
+    const releaseUrl = selection.grade_id && selection.section_id ? `${releasePath}?${cardQuery}` : null;
+    const locked = release?.state === 'released';
     const maximum = register?.subject.max_marks;
     const students = register?.students ?? [];
     const rows = students.map(row => ({ ...row, ...edits[row.student_id], marks: edits[row.student_id]?.marks ?? marksText(row) }));
@@ -71,6 +78,38 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             });
         return () => controller.abort();
     }, [url, revision]);
+
+    useEffect(() => {
+        if (!releaseUrl) return;
+        const controller = new AbortController();
+        request(releaseUrl, { signal: controller.signal })
+            .then(status => { if (!controller.signal.aborted) setRelease(status); })
+            .catch(failure => { if (!controller.signal.aborted) setReleaseError(failure.message); });
+        return () => controller.abort();
+    }, [releaseUrl, revision]);
+
+    async function updateRelease(withdraw) {
+        if (saving || dirty) return;
+        setSaving(true);
+        setReleaseError('');
+        setNotice('');
+        try {
+            const action = withdraw ? `${releasePath}/withdraw` : releasePath;
+            const result = await request(action, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ grade_id: selection.grade_id, section_id: selection.section_id, ...(withdraw && { reason }) }),
+            });
+            withdrawalDialog.current?.close();
+            setRelease(current => ({ ...current, state: withdraw ? 'ready' : 'released', active_release: withdraw ? null : result }));
+            setRegister(null);
+            setRevision(value => value + 1);
+            setNotice(withdraw ? 'Release withdrawn.' : 'Results released.');
+        } catch (failure) {
+            setReleaseError(failure.message);
+        } finally {
+            setSaving(false);
+        }
+    }
 
     function confirmNavigation() {
         return !saving && (!dirty || window.confirm('Discard unsaved marks?'));
@@ -106,6 +145,10 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
     function select(field, value) {
         if (!confirmNavigation()) return;
         resetRegister();
+        if (field !== 'subject_id') {
+            setRelease(null);
+            setReleaseError('');
+        }
         setSelection(current => field === 'grade_id' ? { ...emptySelection, grade_id: value } : { ...current, [field]: value });
     }
 
@@ -117,7 +160,7 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
 
     async function save(event) {
         event.preventDefault();
-        if (!dirty || invalid || saving || reloadNeeded) return;
+        if (!dirty || invalid || saving || reloadNeeded || locked) return;
         setSaving(true);
         setError('');
         setNotice('');
@@ -140,6 +183,13 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             }));
             setEdits({});
             setRegister(await request(url));
+            try {
+                setRelease(await request(releaseUrl));
+                setReleaseError('');
+            } catch (failure) {
+                setRelease(null);
+                setReleaseError(failure.message);
+            }
             setNotice('Marks saved.');
         } catch (failure) {
             const fields = failure.fields ?? {};
@@ -202,6 +252,44 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                 setRevision(value => value + 1);
             }}>Reload register</button>
         </div>}
+        {releaseUrl && <div className="rounded-lg border border-emerald-900/15 bg-emerald-50/60 p-3">
+            <div className="exam-list-toolbar">
+                <strong aria-live="polite">{locked
+                    ? `Released on ${new Date(release.active_release.released_at).toLocaleDateString()} by ${release.active_release.released_by} (version ${release.active_release.version})`
+                    : release?.state === 'ready' ? 'Ready to release'
+                    : release?.missing_entries ? `Incomplete (${release.missing_entries} missing entries)`
+                    : release ? 'Not released' : releaseError ? 'Release status unavailable' : 'Checking release status…'}</strong>
+                {release?.can_release && (locked
+                    ? <button type="button" disabled={saving} onClick={() => {
+                        setReason('');
+                        setReleaseError('');
+                        withdrawalDialog.current?.showModal();
+                    }}>Withdraw release</button>
+                    : <button type="button" disabled={saving || dirty || release.state !== 'ready'}
+                        onClick={() => updateRelease(false)}>Release results</button>)}
+            </div>
+            {locked && <p>Released results are locked. Withdraw the release to correct marks.</p>}
+            {release?.can_release && dirty && <p>Save your marks before releasing results.</p>}
+            {releaseError && <p role="alert">{releaseError}</p>}
+        </div>}
+        <dialog ref={withdrawalDialog} aria-labelledby="withdraw-release-heading"
+            className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border bg-white p-5 backdrop:bg-black/40"
+            onCancel={event => { if (saving) event.preventDefault(); }}>
+            <form onSubmit={event => { event.preventDefault(); updateRelease(true); }}>
+                <h3 id="withdraw-release-heading">Withdraw release</h3>
+                <label>Reason<textarea required minLength={10} maxLength={500} value={reason}
+                    onChange={event => setReason(event.target.value)} disabled={saving} /></label>
+                <p>{reason.length} / 500 characters · Minimum 10</p>
+                {releaseError && <p role="alert">{releaseError}</p>}
+                <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={saving} onClick={() => {
+                        setReleaseError('');
+                        withdrawalDialog.current?.close();
+                    }}>Cancel</button>
+                    <button type="submit" disabled={saving || reason.trim().length < 10}>Withdraw release</button>
+                </div>
+            </form>
+        </dialog>
         {register && <form className="min-w-0" onSubmit={save}>
             <div className="exam-list-toolbar">
                 <strong>Maximum marks: {maximum}</strong>
@@ -210,7 +298,7 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             </div>
             <p>Report cards use saved marks only.</p>
             {register.preview && <div className="mt-3 grid gap-1">
-                <strong>Examiner preview, not released</strong>
+                <strong>{locked ? 'Released grades' : 'Examiner preview, not released'}</strong>
                 <p>Pass mark: {register.scale.pass_percent}% per subject</p>
                 <ul aria-label="Grade scale" className="flex flex-wrap gap-x-4 gap-y-1">
                     {Object.entries(register.scale.bands).map(([grade, minimum]) =>
@@ -230,14 +318,14 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                         return <tr key={row.student_id}>
                             <td>{row.admission_number}</td><th scope="row">{row.name}</th>
                             <td>{canManage ? <input data-mark inputMode="decimal" className="min-h-10 min-w-24"
-                                value={row.marks} disabled={row.is_absent || saving}
+                                value={row.marks} disabled={row.is_absent || saving || locked}
                                 aria-label={`Marks for ${row.name} (${row.admission_number})`}
                                 aria-invalid={invalid || messages.length > 0}
                                 aria-describedby={invalid || messages.length ? `marks-error-${row.student_id}` : undefined}
                                 onKeyDown={focusNext} onChange={event => edit(row, { marks: event.target.value })} /> : row.marks || '—'}</td>
                             {canManage && <td><label className="flex min-h-10 min-w-10 items-center justify-center">
                                 <input type="checkbox" aria-label={`Absent: ${row.name} (${row.admission_number})`}
-                                    checked={row.is_absent} disabled={saving}
+                                    checked={row.is_absent} disabled={saving || locked}
                                     onChange={event => edit(row, { marks: '', is_absent: event.target.checked })} />
                             </label></td>}
                             <td>{invalid || messages.length ? <span id={`marks-error-${row.student_id}`} role="alert">
@@ -253,7 +341,7 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             </div> : <p>No students match this selection.</p>}
             {canManage && <div className="exam-list-toolbar">
                 <p>Saving a blank row clears its saved entry.</p>
-                <button type="submit" className="primary-button" disabled={!dirty || invalid || saving || reloadNeeded}>
+                <button type="submit" className="primary-button" disabled={!dirty || invalid || saving || reloadNeeded || locked}>
                     {saving ? 'Saving…' : 'Save marks'}
                 </button>
             </div>}

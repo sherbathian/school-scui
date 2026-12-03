@@ -27,7 +27,7 @@ class RequireSchoolPermission
         if ($module === 'staff_attendance') {
             $module = 'attendance';
         }
-        if ($module === 'exam_marks') {
+        if (in_array($module, ['exam_marks', 'exam_results'], true)) {
             $module = 'exams';
         }
         $writing = ! in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
@@ -36,7 +36,7 @@ class RequireSchoolPermission
             FamilyFeeReceiptController::class.'@store',
         ], true);
 
-        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage'], true)) {
+        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage', 'exam_results.release'], true)) {
             if ($module) {
                 $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
@@ -56,7 +56,7 @@ class RequireSchoolPermission
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
-        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage'], true)) {
+        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release'], true)) {
             $adminRoles = ['admin', 'school_admin'];
             $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
                 ->wherePivotIn('role', $adminRoles)->exists();
@@ -84,6 +84,10 @@ class RequireSchoolPermission
 
         if ($resource === 'schools') {
             return $action === 'view' ? 'schools.view' : 'schools.manage';
+        }
+
+        if ($resource === 'exams' && ($segments[$schoolIndex + 4] ?? null) === 'release') {
+            return $action === 'view' ? 'exam_marks.view' : 'exam_results.release';
         }
 
         $module = match ($resource) {

@@ -11,7 +11,7 @@ use LengthException;
 
 class ExamResultsPreview
 {
-    public function build(Exam $record, array $selection, ?int $student = null, ?int $limit = null): array
+    public function build(Exam $record, array $selection, ?int $student = null, ?int $limit = null, bool $lockRoster = false): array
     {
         $school = $record->school_id;
         $subjects = $record->subjects()->where('exam_subjects.grade_id', $selection['grade_id'])
@@ -19,7 +19,7 @@ class ExamResultsPreview
                 ->on('subjects.school_id', '=', 'exam_subjects.school_id'))
             ->get(['exam_subjects.*', 'subjects.title as name']);
         abort_if($subjects->isEmpty(), 404);
-        $students = $this->eligibleStudents($record, $school, $selection, $student);
+        $students = $this->eligibleStudents($record, $school, $selection, $student, $lockRoster);
         if ($student !== null) {
             abort_unless($students->has($student), 404);
         }
@@ -48,7 +48,7 @@ class ExamResultsPreview
             'archived' => $record->archived_at !== null, 'scale' => CalculateExamGrade::legend()];
     }
 
-    private function eligibleStudents(Exam $record, int $school, array $selection, ?int $student): Collection
+    private function eligibleStudents(Exam $record, int $school, array $selection, ?int $student, bool $lockRoster): Collection
     {
         abort_unless(DB::table('grade_section')->where('school_id', $school)
             ->where('grade_id', $selection['grade_id'])->where('section_id', $selection['section_id'])->exists(), 404);
@@ -60,6 +60,6 @@ class ExamResultsPreview
             ->where('academic_year', $year)->where('enrolled_on', '<=', $today)
             ->where(fn ($query) => $query->whereNull('ended_on')->orWhere('ended_on', '>=', $today))
             ->when($student !== null, fn ($query) => $query->where('student_id', $student))
-            ->orderBy('enrolled_on')->orderBy('id')->get()->keyBy('student_id')->sortKeys();
+            ->orderBy('enrolled_on')->orderBy('id')->when($lockRoster, fn ($query) => $query->lockForUpdate())->get()->keyBy('student_id')->sortKeys();
     }
 }

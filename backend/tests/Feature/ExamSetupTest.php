@@ -115,7 +115,7 @@ class ExamSetupTest extends TestCase
             }
             if ($role === 'owner') {
                 $expected = DB::table('permissions')->where('guard_name', 'web')->where('name', 'not like', 'platform.%')
-                    ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage'])
+                    ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release'])
                     ->pluck('name')->sort()->values()->all();
                 $this->assertSame($expected, collect($user->permissionsForSchool($school))->sort()->values()->all());
                 $this->assign($user, $school, 'admin');

@@ -1,13 +1,16 @@
 # R39-D · Internal printable report cards
 
-Status: Proposed, awaiting Tahir. Depends on R39-C and print content approval. Frontend build: yes. Estimated implementation: 240–400 changed lines.
+Status: Approved by Tahir. In review. Depends on R39-C. Frontend build: yes. Estimated implementation: 240–400 changed lines.
 
 ## Goal
 Render an authorized report card preview from an exam and its computed grades.
 
 ## Approved policy
 Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Approve fields, branding, print size, provisional labels and intended internal viewers.
+- Render one A4 portrait card per eligible student from the same saved results as the exam preview. Print a student or a section of up to 200.
+- Show branch and exam details, session, student and guardian, subject and overall grades, missing subjects, grade scale, print date, and blank teacher and principal signature lines.
+- Require active branch access, the Exams module and marks view permission, including for archived exams. Cards remain internal and read-only.
+- Display PROVISIONAL, NOT RELEASED in the header and footer until release is implemented in R39-E. Use the browser print dialog.
 
 ## Read
 

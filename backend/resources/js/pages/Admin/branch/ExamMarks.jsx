@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { adminPath } from '../../../admin-path.js';
 import { apiRequest } from './api.js';
 
 const emptySelection = { grade_id: '', section_id: '', subject_id: '' };
@@ -40,6 +41,8 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
     const endpoint = `/api/schools/${school.id}/exams/${exam.id}/marks`;
     const ready = Object.values(selection).every(Boolean);
     const url = ready ? `${endpoint}?${new URLSearchParams(selection)}` : null;
+    const cardPath = adminPath(`/branches/${school.id}/exams/${exam.id}/report-cards`);
+    const cardQuery = new URLSearchParams({ grade_id: selection.grade_id, section_id: selection.section_id });
     const maximum = register?.subject.max_marks;
     const students = register?.students ?? [];
     const rows = students.map(row => ({ ...row, ...edits[row.student_id], marks: edits[row.student_id]?.marks ?? marksText(row) }));
@@ -202,8 +205,10 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
         {register && <form className="min-w-0" onSubmit={save}>
             <div className="exam-list-toolbar">
                 <strong>Maximum marks: {maximum}</strong>
+                <a className="admin-link-button" href={`${cardPath}?${cardQuery}`} target="_blank" rel="noopener noreferrer">Print section</a>
                 <p role="status">{entered} entered · {absent} absent · {unentered} not entered{dirty ? ' · Unsaved changes' : ''}</p>
             </div>
+            <p>Report cards use saved marks only.</p>
             {register.preview && <div className="mt-3 grid gap-1">
                 <strong>Examiner preview, not released</strong>
                 <p>Pass mark: {register.scale.pass_percent}% per subject</p>
@@ -215,7 +220,7 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             {rows.length ? <div className="crud-table-wrap max-w-full" tabIndex={0} role="region" aria-label="Student marks">
                 <table className="crud-table">
                     <thead><tr><th scope="col">Admission no.</th><th scope="col">Student</th>
-                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th><th scope="col">Grade</th></tr></thead>
+                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th><th scope="col">Grade</th><th scope="col">Report card</th></tr></thead>
                     <tbody>{rows.map((row, index) => {
                         const original = students[index];
                         const rowChanged = changed(original, edits[row.student_id]);
@@ -240,6 +245,8 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                             </span> : rowChanged ? (blank(row) && !blank(original) ? 'Will be cleared' : `Changed · ${status}`) : status}</td>
                             <td>{rowChanged ? '—' : original.state === 'absent' ? 'Absent'
                                 : original.grade ? `${original.percentage}% · ${original.grade}` : '—'}</td>
+                            <td><a href={`${cardPath}?${cardQuery}&student_id=${row.student_id}`}
+                                target="_blank" rel="noopener noreferrer" aria-label={`Report card for ${row.name}`}>Report card</a></td>
                         </tr>;
                     })}</tbody>
                 </table>

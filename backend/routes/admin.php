@@ -233,6 +233,14 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
             default => null,
         };
     }
+    $examSetup = null;
+    if (in_array('exams', $enabledModules, true)) {
+        $examSetup = match (true) {
+            $user->hasSchoolPermission($school, 'exams.manage') => 'manage',
+            $user->hasSchoolPermission($school, 'exams.view') => 'view',
+            default => null,
+        };
+    }
     $schoolAccess = [];
     foreach (['members' => 'users.manage', 'roles' => 'roles.manage'] as $section => $permission) {
         if ($accessibleBranches->contains(fn (School $item) => $user->hasSchoolPermission($item, $permission))) {
@@ -250,6 +258,7 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'schoolAccess' => $schoolAccess,
         'financePilotGrants' => $financePilotGrants,
         'staffAttendance' => $staffAttendance,
+        'examSetup' => $examSetup,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),
         'academicsEnabled' => in_array('academics', $enabledModules, true) && $user->hasSchoolPermission($school, 'academics.view'),

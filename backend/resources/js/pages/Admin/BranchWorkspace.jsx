@@ -8,6 +8,7 @@ import { BranchNavigation, visibleBranchSections } from '../../components/branch
 import { AdminLayout } from '../../components/admin-layout.jsx';
 import AcademicStructure from './branch/AcademicStructure.jsx';
 import BranchNotices from './branch/BranchNotices.jsx';
+import ExamSetup from './branch/ExamSetup.jsx';
 import ExpenseManagement from './branch/ExpenseManagement.jsx';
 import FeeManagement from './branch/FeeManagement.jsx';
 import FeeSetup from './branch/FeeSetup.jsx';
@@ -23,7 +24,7 @@ export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
 
-function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
     const [recordBusy, setRecordBusy] = useState(false);
     const [recordFeedback, setRecordFeedback] = useState(null);
     const [school, setSchool] = useState(null);
@@ -50,7 +51,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         return () => controller.abort();
     }, [branch, platform, allowedModules]);
 
-    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants)
+    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup)
         .map(section => section[0] === 'attendance' && staffAttendance
             ? [...section, ['staff-attendance', 'Staff attendance']]
             : section);
@@ -112,6 +113,10 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
             </>;
         } else switch (module) {
             case 'academics':
+                if (activeView === 'exams') {
+                    content = <ExamSetup school={school} canManage={examSetup === 'manage'} />;
+                    break;
+                }
                 content = activeView === 'sessions' ? <SchoolSessions {...props}
                     onCurrentChange={session => setSchool(current => ({
                         ...current,

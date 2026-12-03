@@ -33,7 +33,7 @@ class RequireSchoolPermission
             FamilyFeeReceiptController::class.'@store',
         ], true);
 
-        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage'], true)) {
+        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage'], true)) {
             if ($module) {
                 $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
@@ -53,7 +53,7 @@ class RequireSchoolPermission
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
-        if ($permission === 'staff_attendance.manage') {
+        if (in_array($permission, ['staff_attendance.manage', 'exams.manage'], true)) {
             $adminRoles = ['admin', 'school_admin'];
             $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
                 ->wherePivotIn('role', $adminRoles)->exists();
@@ -91,6 +91,7 @@ class RequireSchoolPermission
             'guardians' => 'guardians',
             'attendance' => 'attendance',
             'staff-attendance' => 'staff_attendance',
+            'exams' => 'exams',
             'grades', 'sections', 'subjects', 'sessions' => 'academics',
             'staff', 'staff-lookups' => 'staff',
             'fee-years', 'fee-students', 'fee-types', 'legacy-fee-types', 'fee-discounts', 'fee-groups', 'fee-masters', 'fee-invoices', 'family-fee-receipts' => 'fees',

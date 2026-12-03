@@ -70,8 +70,8 @@ class BranchNoticeTest extends TestCase
     {
         $school = School::factory()->create();
         $expected = [
-            'admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices'],
-            'teacher' => ['attendance', 'notices'],
+            'admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices', 'exams'],
+            'teacher' => ['attendance', 'notices', 'exams'],
             'account' => ['fees', 'expenses', 'notices'],
             'student' => [],
         ];

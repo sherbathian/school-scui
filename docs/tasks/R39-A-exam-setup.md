@@ -1,13 +1,16 @@
 # R39-A · Exam setup
 
-Status: Proposed, awaiting Tahir. Depends on exam scope and module approval. Frontend build: yes. Estimated implementation: 350–475 changed lines.
+Status: Approved by Tahir. Backend in review. Workspace screen pending. Frontend build: yes. Estimated implementation: 350–475 changed lines.
 
 ## Goal
 Create a branch exam and associate subjects with eligible academic records.
 
 ## Approved policy
 Enforce branch membership, module access and approved permissions on the server. Use synthetic test records.
-**Proposed, awaiting Tahir:** Approve exam scope, naming, schedule fields, subject maximums and setup authority.
+- Each exam belongs to one branch and academic session. Names are unique within that scope. Dates are optional and ordered.
+- Select linked grade and subject pairs and assign whole-number maximum marks from 1 to 1,000. Updates replace all subjects in one transaction.
+- Branch Admins can manage exams. Owners, group admins and teachers can view. An owner with the scoped Branch Admin grant can manage.
+- Exams depend on Academic setup and stay read-only during grace. Existing tier plans receive the module. Archive hides an exam from the default list.
 
 ## Read
 

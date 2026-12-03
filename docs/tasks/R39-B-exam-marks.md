@@ -1,6 +1,6 @@
 # R39-B · Exam marks entry
 
-Status: Approved by Tahir. Backend in review. Marks screen pending. Frontend build: yes. Estimated implementation: 340–480 changed lines.
+Status: Approved by Tahir. Backend merged in PR #95. Marks screen implemented and in review. Frontend build: yes. Estimated implementation: 340–480 changed lines.
 
 ## Goal
 Let authorized users enter and correct marks for eligible students in a configured exam.
@@ -13,7 +13,7 @@ Enforce branch membership, module access and approved permissions on the server.
 - Select students by the exam session's academic year, grade and section, using today's inclusive enrollment dates. Departed students retain saved marks.
 - Save the full eligible roster atomically. Blank rows clear records. Only changes update the editor and timestamp.
 - Keep marked subject rows and their IDs. Reject removal or exam deletion while marks exist, and reject maximums below saved scores.
-- The follow-up workspace will provide a mobile-friendly register with read-only views, row validation and save feedback.
+- The workspace provides a mobile-friendly register with read-only views, row validation and save feedback.
 
 ## Read
 

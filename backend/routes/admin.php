@@ -234,10 +234,16 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         };
     }
     $examSetup = null;
+    $examMarks = null;
     if (in_array('exams', $enabledModules, true)) {
         $examSetup = match (true) {
             $user->hasSchoolPermission($school, 'exams.manage') => 'manage',
             $user->hasSchoolPermission($school, 'exams.view') => 'view',
+            default => null,
+        };
+        $examMarks = match (true) {
+            $user->hasSchoolPermission($school, 'exam_marks.manage') => 'manage',
+            $user->hasSchoolPermission($school, 'exam_marks.view') => 'view',
             default => null,
         };
     }
@@ -259,6 +265,7 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'financePilotGrants' => $financePilotGrants,
         'staffAttendance' => $staffAttendance,
         'examSetup' => $examSetup,
+        'examMarks' => $examMarks,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),
         'academicsEnabled' => in_array('academics', $enabledModules, true) && $user->hasSchoolPermission($school, 'academics.view'),

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ExamMarks from './ExamMarks.jsx';
 import { apiRequest } from './api.js';
 
 async function request(path, options) {
@@ -18,7 +19,8 @@ const blank = { name: '', school_session_id: '', starts_on: '', ends_on: '' };
 const subjectKey = (gradeId, subjectId) => `${gradeId}:${subjectId}`;
 const examList = path => `${path}?include_archived=1`;
 
-export default function ExamSetup({ school, canManage }) {
+export default function ExamSetup({ school, canManage, examMarks, navigationGuard }) {
+    const [marksExam, setMarksExam] = useState(null);
     const [data, setData] = useState(null);
     const [editing, setEditing] = useState(false);
     const [id, setId] = useState(null);
@@ -135,6 +137,11 @@ export default function ExamSetup({ school, canManage }) {
     const exams = data.exams.filter(exam => showArchived || !exam.archived_at);
     const selected = data.exams.find(exam => exam.id === id);
     const sessionName = sessionId => data.sessions.find(session => session.id === Number(sessionId))?.title ?? '—';
+    if (marksExam && examMarks) {
+        return <ExamMarks school={school} exam={marksExam} session={sessionName(marksExam.school_session_id)}
+            grades={data.grades} subjects={data.subjects} canManage={examMarks === 'manage'}
+            navigationGuard={navigationGuard} onBack={() => setMarksExam(null)} />;
+    }
     const details = exam => (
         <div className="crud-table-wrap">
             <table className="crud-table">
@@ -172,9 +179,13 @@ export default function ExamSetup({ school, canManage }) {
                         <td>{sessionName(exam.school_session_id)}</td><td>{exam.starts_on || '—'}</td><td>{exam.ends_on || '—'}</td>
                         <td>{new Set(exam.subjects.map(row => row.grade_id)).size}</td>
                         <td>{exam.subjects.length}</td>
-                        <td><button type="button" disabled={busy} onClick={() => open(exam)} aria-label={`${canManage ? 'Edit' : 'View'} ${exam.name}`}>
+                        <td><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => open(exam)} aria-label={`${canManage ? 'Edit' : 'View'} ${exam.name}`}>
                             {canManage ? 'Edit' : 'View'}
-                        </button></td>
+                        </button>
+                            {examMarks && !exam.archived_at && <button type="button" disabled={busy} onClick={() => setMarksExam(exam)}>
+                                {examMarks === 'manage' ? 'Enter marks' : 'View marks'}
+                            </button>}
+                        </div></td>
                     </tr>)}</tbody>
                 </table>
             </div> : <p>No exams to display.</p>}

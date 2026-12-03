@@ -1,6 +1,6 @@
 # R39-F · Released student results
 
-Status: Approved by Tahir. In review. Depends on R39-E. Frontend build: yes. Estimated implementation: 210–390 changed lines.
+Status: Approved by Tahir. Merged in PR #102. Depends on R39-E. Frontend build: yes. Estimated implementation: 210–390 changed lines.
 
 ## Goal
 Show a linked student their own released results.

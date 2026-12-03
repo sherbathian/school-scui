@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InstituteClaimController;
+use App\Http\Controllers\ListingChangeController;
 use App\Http\Controllers\PublicDirectoryController;
 use App\Http\Controllers\PublicResourcesController;
 use App\Http\Controllers\SchoolPagePreviewController;
@@ -69,6 +70,10 @@ Route::post('/institute/sign-in', [InstituteClaimController::class, 'login'])->m
 Route::get('/institute/new', [InstituteClaimController::class, 'submissions'])->middleware('auth')->name('institute.new');
 Route::post('/institute/new', [InstituteClaimController::class, 'submit'])->middleware(['auth', 'throttle:6,1']);
 Route::post('/institute/sign-out', [InstituteClaimController::class, 'logout'])->middleware('auth')->name('institute.logout');
+Route::get('/institutions/{slug}/changes', [ListingChangeController::class, 'form'])->middleware('auth')->name('institute.changes');
+Route::post('/institutions/{slug}/changes', [ListingChangeController::class, 'submit'])->middleware(['auth', 'throttle:6,1']);
+Route::get('/listing-change-files/{submission}/{index}', [ListingChangeController::class, 'image'])
+    ->whereNumber(['submission', 'index'])->middleware('auth')->name('listing-changes.image');
 Route::get('/institutions/{slug}/claim', [InstituteClaimController::class, 'show'])->name('institute.claim');
 Route::post('/institutions/{slug}/claim', [InstituteClaimController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
 Route::post('/institutions/{slug}/claim/code', [InstituteClaimController::class, 'sendCode'])

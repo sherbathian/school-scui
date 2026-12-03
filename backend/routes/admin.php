@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AdminDirectoryController;
 use App\Http\Controllers\Api\AdminPlatformController;
 use App\Http\Controllers\Api\AdminServicesController;
 use App\Http\Controllers\Api\PostedFamilyReceiptController;
+use App\Http\Controllers\ExamReportCardController;
 use App\Http\Controllers\V4ChallanController;
 use App\Http\Resources\AdminListingResource;
 use App\Models\School;
@@ -94,6 +95,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/branches/{school}/students/{student}/challans/{month}', V4ChallanController::class)
         ->whereNumber(['school', 'student'])->where('month', '[0-9]{4}-(0[1-9]|1[0-2])')
         ->name('admin.fees.challan');
+
+    Route::get('/branches/{school}/exams/{exam}/report-cards', ExamReportCardController::class)
+        ->whereNumber(['school', 'exam'])->name('admin.exams.report-cards');
 
     Route::get('/audit-log', \App\Http\Controllers\AdminAuditLogController::class)->name('admin.audit-log');
 

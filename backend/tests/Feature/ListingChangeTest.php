@@ -68,6 +68,10 @@ class ListingChangeTest extends TestCase
         $this->assertDatabaseHas('school_education_level', ['school_id' => $school->id, 'education_level_id' => $level]);
         $this->assertDatabaseHas('school_facility', ['school_id' => $school->id, 'facility_id' => $facility]);
         $photo = DB::table('school_media')->where('school_id', $school->id)->value('id');
+        $this->get("/institutions/{$school->slug}")->assertOk()
+            ->assertSee('data-gallery-photo', false)
+            ->assertSee('<dialog class="profile-photo-viewer"', false)
+            ->assertSee('Close photo');
         $this->get("/institutions/{$school->slug}/media/{$photo}")->assertOk();
 
         $this->actingAs($owner)->post($url, ['description' => 'Synthetic declined description'])->assertRedirect('/dashboard');

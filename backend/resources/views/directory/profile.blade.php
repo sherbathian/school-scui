@@ -76,7 +76,7 @@
                 @if($asset->path && preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpg|jpeg|png|webp|pdf)\z~', $asset->path))
                     @if($asset->kind === 'photo' && !str_ends_with($asset->path, '.pdf'))
                         <figure class="profile-photo">
-                            <a href="{{ route('directory.media', [$listing->slug, $asset->id]) }}">
+                            <a href="{{ route('directory.media', [$listing->slug, $asset->id]) }}" data-gallery-photo>
                                 <img loading="lazy" src="{{ route('directory.media', [$listing->slug, $asset->id]) }}" alt="{{ $asset->alt_text ?: 'Campus photo' }}">
                             </a>
                             @if($asset->caption)<figcaption>{{ $asset->caption }}</figcaption>@endif
@@ -89,6 +89,46 @@
                 @endif
             @empty<p>No media has been published for this campus.</p>@endforelse
             </div>
+            <dialog class="profile-photo-viewer" aria-label="Campus photo">
+                <div class="profile-photo-viewer-bar">
+                    <a class="button outline" data-full-photo target="_blank" rel="noopener">Open original in new tab ↗</a>
+                    <form method="dialog"><button class="button outline" type="submit" autofocus>Close photo</button></form>
+                </div>
+                <img alt="">
+                <p class="profile-photo-caption" hidden></p>
+            </dialog>
+            <script>
+                (() => {
+                    const gallery = document.getElementById('gallery');
+                    const viewer = gallery.querySelector('dialog');
+                    if (typeof viewer.showModal !== 'function') return;
+
+                    const image = viewer.querySelector('img');
+                    const caption = viewer.querySelector('.profile-photo-caption');
+                    const original = viewer.querySelector('[data-full-photo]');
+                    let trigger;
+
+                    gallery.addEventListener('click', event => {
+                        const photo = event.target.closest('[data-gallery-photo]');
+                        if (!photo || event.defaultPrevented || event.button !== 0
+                            || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+                        event.preventDefault();
+                        trigger = photo;
+                        image.alt = photo.querySelector('img').alt;
+                        image.src = photo.href;
+                        original.href = photo.href;
+                        caption.textContent = photo.closest('figure').querySelector('figcaption')?.textContent ?? '';
+                        caption.hidden = !caption.textContent;
+                        viewer.showModal();
+                    });
+
+                    viewer.addEventListener('close', () => {
+                        trigger?.focus({ preventScroll: true });
+                        image.removeAttribute('src');
+                    });
+                })();
+            </script>
         </section>
         <section class="panel" id="reviews"><h2>Reviews</h2>
             @forelse($reviews as $review)<article class="profile-record"><p class="resource-meta">{{ $review->rating }}/5 · {{ ucfirst($review->relationship) }}</p>

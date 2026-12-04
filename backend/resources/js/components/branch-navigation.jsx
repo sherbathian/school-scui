@@ -16,11 +16,14 @@ const sections = [
     ['expenses', 'Expenses', ['expense-heads', 'Expense heads'], ['expense-add', 'Add expenses'], ['expense-search', 'Expenses list']],
 ];
 
-export function visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup = null) {
+export function visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup = null, teachingAssignments = null) {
     const visible = sections.filter(([module]) => modules.includes(module))
         .map(([key, label, ...views]) => [key, label, ...views.filter(([view]) =>
             platform || (!['student-transfers', 'student-fee-discounts'].includes(view)
                 && (branchAcademicsEnabled || !['groups', 'masters'].includes(view))))]);
+    if (teachingAssignments) {
+        visible.find(([key]) => key === 'academics')?.push(['teacher-assignments', 'Teacher assignments']);
+    }
     if (examSetup && modules.includes('exams')) {
         const academics = visible.find(([key]) => key === 'academics');
         if (academics) academics.push(['exams', 'Exams']);

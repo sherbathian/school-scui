@@ -16,6 +16,13 @@ class ConfigureProductionPortals
             URL::forceScheme('https');
         }
 
+        if ($host === 'admin.taleemfinder.pk') {
+            $response = $next($request);
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+            return $response;
+        }
+
         if ($host !== 'taleemfinder.pk') {
             return $next($request);
         }

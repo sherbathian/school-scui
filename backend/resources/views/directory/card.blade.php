@@ -1,11 +1,5 @@
-@php
-    $logo = $listing->logo_path;
-    $logoUrl = is_string($logo) && preg_match('~\A(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif|avif)\z~i', $logo)
-        && \Illuminate\Support\Facades\Storage::disk('public')->exists($logo)
-        ? route('directory.logo', $listing->slug) : null;
-@endphp
 <article class="listing{{ ($featuredCard ?? false) ? ' featured-listing' : '' }}">
-    <div class="initial" aria-hidden="true">@if($logoUrl)<img src="{{ $logoUrl }}" alt="" loading="lazy" width="48" height="48">@else{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($listing->short_name ?: $listing->name, 0, 2)) }}@endif</div>
+    @include('directory.listing-logo', ['class' => 'initial', 'size' => 48, 'loading' => 'lazy', 'initialName' => $listing->short_name ?: $listing->name])
     <div class="listing-details">
         <span class="tag verified">✓ Verified</span>
         <h3><a href="{{ route('directory.profile', $listing->slug) }}">{{ $listing->name }}</a></h3>

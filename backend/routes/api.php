@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\SchoolSessionController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\StaffController;
 use App\Http\Controllers\Api\StaffAttendanceController;
+use App\Http\Controllers\Api\TeachingAssignmentController;
 use App\Http\Controllers\Api\ExamController;
 use App\Http\Controllers\Api\ExamMarkController;
 use App\Http\Controllers\Api\ExamResultReleaseController;
@@ -191,6 +192,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/students/{student}/enrollments', [StudentController::class, 'enroll']);
     Route::get('/schools/{school}/attendance', [AttendanceController::class, 'index']);
     Route::put('/schools/{school}/attendance', [AttendanceController::class, 'update']);
+    Route::get('/schools/{school}/teaching-assignments', [TeachingAssignmentController::class, 'index'])->whereNumber('school');
+    Route::put('/schools/{school}/teaching-assignments', [TeachingAssignmentController::class, 'update'])->whereNumber('school');
     Route::apiResource('schools.exams', ExamController::class);
     Route::get('/schools/{school}/exams/{exam}/release', [ExamResultReleaseController::class, 'show'])->whereNumber('exam');
     Route::post('/schools/{school}/exams/{exam}/release', [ExamResultReleaseController::class, 'store'])->whereNumber('exam');

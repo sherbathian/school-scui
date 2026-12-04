@@ -30,13 +30,16 @@ class RequireSchoolPermission
         if (in_array($module, ['exam_marks', 'exam_results'], true)) {
             $module = 'exams';
         }
+        if ($module === 'teaching') {
+            $module = 'academics';
+        }
         $writing = ! in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
         $allowDuringGrace = $request->isMethod('POST') && in_array($request->route()->getActionName(), [
             FeeInvoiceController::class.'@recordPayment',
             FamilyFeeReceiptController::class.'@store',
         ], true);
 
-        if ($user->isSuperAdmin() && ! in_array($permission, ['staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage', 'exam_results.release'], true)) {
+        if ($user->isSuperAdmin() && ! in_array($permission, ['teaching.view', 'staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage', 'exam_results.release', 'teaching.manage'], true)) {
             if ($module) {
                 $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
@@ -53,10 +56,14 @@ class RequireSchoolPermission
 
         abort_if($user->schoolAccessRole($school) === 'student', 403);
 
+        if ($permission === 'teaching.view') {
+            abort_unless(in_array($user->schoolAccessRole($school), ['admin', 'school_admin', 'owner', 'group_admin'], true), 403);
+        }
+
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
-        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release'], true)) {
+        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage'], true)) {
             $adminRoles = ['admin', 'school_admin'];
             $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
                 ->wherePivotIn('role', $adminRoles)->exists();
@@ -97,6 +104,7 @@ class RequireSchoolPermission
             'student-inquiries' => 'inquiries',
             'guardians' => 'guardians',
             'attendance' => 'attendance',
+            'teaching-assignments' => 'teaching',
             'staff-attendance' => 'staff_attendance',
             'exams' => in_array($segments[$schoolIndex + 4] ?? null, ['marks', 'results'], true) ? 'exam_marks' : 'exams',
             'grades', 'sections', 'subjects', 'sessions' => 'academics',

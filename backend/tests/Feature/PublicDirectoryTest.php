@@ -12,6 +12,20 @@ class PublicDirectoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_institution_categories_share_card_controls_and_published_fees(): void
+    {
+        foreach (['schools' => 'school', 'colleges' => 'college', 'universities' => 'university', 'institutes' => 'training_institute'] as $path => $type) {
+            $school = School::factory()->create(['name' => 'Example Campus', 'institute_type' => $type,
+                'verified_at' => now(), 'listing_status' => 'published']);
+            DB::table('school_listing_fees')->insert(['school_id' => $school->id, 'monthly_fee' => 1234, 'currency' => 'PKR']);
+            $this->get('/'.$path.'?view=grid')->assertOk()
+                ->assertSee('class="button outline institution-save"', false)
+                ->assertSee('aria-label="Save Example Campus"', false)
+                ->assertSee('class="button outline institution-compare"', false)
+                ->assertSee('PKR 1,234.00');
+        }
+    }
+
     public function test_home_keeps_the_institution_action_in_the_main_header(): void
     {
         $this->get('/')->assertOk()

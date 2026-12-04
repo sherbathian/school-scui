@@ -8,6 +8,7 @@ use App\Models\ExamResultRelease;
 use App\Models\ExamMark;
 use App\Services\CalculateExamGrade;
 use App\Services\ExamResultsPreview;
+use App\Services\TeacherExamMarkAccess;
 use Illuminate\Support\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,9 +18,11 @@ use Illuminate\Validation\ValidationException;
 
 class ExamMarkController
 {
+    public function __construct(private readonly TeacherExamMarkAccess $teacherAccess) {}
+
     public function index(Request $request, int $school, int $exam): JsonResponse
     {
-        [$subject, $students, $marks] = $this->register($request, $school, $exam, false);
+        [$subject, $students, $marks, $selection] = $this->register($request, $school, $exam, false);
 
         $rows = $students->map(function ($enrollment) use ($marks, $subject) {
             $mark = $marks->get($enrollment->student_id);
@@ -30,8 +33,13 @@ class ExamMarkController
             ] + CalculateExamGrade::subject($mark?->marks, $mark?->is_absent ?? false, $subject->max_marks);
         });
 
-        return response()->json(['data' => ['subject' => $subject, 'students' => $rows->values(),
-            'preview' => true, 'scale' => CalculateExamGrade::legend()]]);
+        $data = ['subject' => $subject, 'students' => $rows->values(),
+            'preview' => true, 'scale' => CalculateExamGrade::legend()];
+        if ($request->attributes->get(TeacherExamMarkAccess::REQUEST_ATTRIBUTE)) {
+            $data['locked'] = ExamResultRelease::activeForSection($school, $exam, $selection) !== null;
+        }
+
+        return response()->json(['data' => $data]);
     }
 
     public function results(Request $request, int $school, int $exam, ExamResultsPreview $preview): JsonResponse
@@ -113,13 +121,17 @@ class ExamMarkController
             'subject_id' => ['required', 'integer', 'min:1'],
             'section_id' => ['required', 'integer', 'min:1'],
         ]);
+        if ($request->attributes->get(TeacherExamMarkAccess::REQUEST_ATTRIBUTE)) {
+            $this->teacherAccess->authorize($request->user(), $record, $selection, $writing);
+        }
+
         $subject = $record->subjects()->where('grade_id', $selection['grade_id'])
             ->where('subject_id', $selection['subject_id'])->when($writing, fn ($query) => $query->lockForUpdate())->firstOrFail();
         $students = $this->eligibleStudents($record, $school, $selection, $writing);
         $marks = ExamMark::query()->where('school_id', $school)->where('exam_subject_id', $subject->id)
             ->whereIn('student_id', $students->keys())->when($writing, fn ($query) => $query->lockForUpdate())->get()->keyBy('student_id');
 
-        return [$subject, $students, $marks];
+        return [$subject, $students, $marks, $selection];
     }
 
     private function eligibleStudents(Exam $record, int $school, array $selection, bool $writing): Collection

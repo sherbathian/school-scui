@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import ExamMarks from './ExamMarks.jsx';
 import { apiRequest } from './api.js';
@@ -20,6 +21,12 @@ const subjectKey = (gradeId, subjectId) => `${gradeId}:${subjectId}`;
 const examList = path => `${path}?include_archived=1`;
 
 export default function ExamSetup({ school, canManage, examMarks, navigationGuard }) {
+    const { teacherMarkAssignments = [], teacherMarksReadOnly = false } = usePage().props;
+    const teacherMode = examMarks === 'teacher';
+    const assignedRegisters = exam => teacherMarkAssignments.filter(row =>
+        row.school_session_id === exam.school_session_id && exam.subjects.some(subject =>
+            subject.grade_id === row.grade_id && subject.subject_id === row.subject_id));
+    const canManageMarks = examMarks === 'manage' || (teacherMode && !teacherMarksReadOnly);
     const [marksExam, setMarksExam] = useState(null);
     const [data, setData] = useState(null);
     const [editing, setEditing] = useState(false);
@@ -139,7 +146,8 @@ export default function ExamSetup({ school, canManage, examMarks, navigationGuar
     const sessionName = sessionId => data.sessions.find(session => session.id === Number(sessionId))?.title ?? '—';
     if (marksExam && examMarks) {
         return <ExamMarks school={school} exam={marksExam} session={sessionName(marksExam.school_session_id)}
-            grades={data.grades} subjects={data.subjects} canManage={examMarks === 'manage'}
+            grades={data.grades} subjects={data.subjects} canManage={canManageMarks}
+            teacherAssignments={teacherMode ? assignedRegisters(marksExam) : null}
             navigationGuard={navigationGuard} onBack={() => setMarksExam(null)} />;
     }
     const details = exam => (
@@ -182,8 +190,8 @@ export default function ExamSetup({ school, canManage, examMarks, navigationGuar
                         <td><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => open(exam)} aria-label={`${canManage ? 'Edit' : 'View'} ${exam.name}`}>
                             {canManage ? 'Edit' : 'View'}
                         </button>
-                            {examMarks && !exam.archived_at && <button type="button" disabled={busy} onClick={() => setMarksExam(exam)}>
-                                {examMarks === 'manage' ? 'Enter marks' : 'View marks'}
+                            {examMarks && !exam.archived_at && (!teacherMode || assignedRegisters(exam).length > 0) && <button type="button" disabled={busy} onClick={() => setMarksExam(exam)}>
+                                {canManageMarks ? 'Enter marks' : 'View marks'}
                             </button>}
                         </div></td>
                     </tr>)}</tbody>

@@ -15,6 +15,7 @@ use App\Http\Resources\AdminListingResource;
 use App\Models\School;
 use App\Services\BranchModules;
 use App\Services\SchoolWebsiteAccess;
+use App\Services\TeacherExamMarkAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -250,6 +251,8 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
     }
     $examSetup = null;
     $examMarks = null;
+    $teacherMarkAssignments = null;
+    $teacherMarksReadOnly = false;
     if (in_array('exams', $enabledModules, true)) {
         $examSetup = match (true) {
             $user->hasSchoolPermission($school, 'exams.manage') => 'manage',
@@ -261,6 +264,12 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
             $user->hasSchoolPermission($school, 'exam_marks.view') => 'view',
             default => null,
         };
+        if ($user->schoolAccessRole($school) === 'teacher') {
+            $teacherMarkAssignments = $examMarks && in_array('academics', $enabledModules, true)
+                ? app(TeacherExamMarkAccess::class)->choices($user, $school->id) : collect();
+            $examMarks = $teacherMarkAssignments->isNotEmpty() ? 'teacher' : null;
+            $teacherMarksReadOnly = $branchModules->firstWhere('slug', 'exams')['read_only'];
+        }
     }
     $teachingAssignments = null;
     if (in_array('academics', $enabledModules, true)
@@ -294,6 +303,8 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'staffAttendance' => $staffAttendance,
         'examSetup' => $examSetup,
         'examMarks' => $examMarks,
+        'teacherMarkAssignments' => $teacherMarkAssignments,
+        'teacherMarksReadOnly' => $teacherMarksReadOnly,
         'teachingAssignments' => $teachingAssignments,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),

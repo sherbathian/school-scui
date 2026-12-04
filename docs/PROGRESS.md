@@ -134,6 +134,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |
 | R45 · Finance cutover check | merged | Read-only branch readiness, legacy overlap and unjournaled receivables checks. Merged in PR #106. |
 | R46 · Guardian-link audit | in review | Records verification and revocation atomically and exposes both actions through the branch Audit Log. |
+| R47 · Teacher marks entry | in review | Teachers can enter marks for their assigned subjects and sections. Branch Admins retain release and withdrawal controls. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |
 | R5 follow-up · Audit Log navigation | merged | Shows the Audit Log sidebar link for users who can open the page. |

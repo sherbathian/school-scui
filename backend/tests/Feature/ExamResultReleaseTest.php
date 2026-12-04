@@ -110,7 +110,7 @@ class ExamResultReleaseTest extends TestCase
         $this->postJson($url.'/withdraw', $payload)->assertUnauthorized();
         foreach (['teacher', 'owner', 'group_admin', 'account', 'student'] as $role) {
             $this->actingAs($this->admin($school, $role));
-            if (in_array($role, ['account', 'student'], true)) {
+            if (in_array($role, ['teacher', 'account', 'student'], true)) {
                 $this->getJson($read)->assertForbidden();
             } else {
                 $this->getJson($read)->assertOk()->assertJsonPath('data.can_release', false);

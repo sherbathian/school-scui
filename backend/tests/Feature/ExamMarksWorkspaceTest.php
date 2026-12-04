@@ -43,7 +43,7 @@ class ExamMarksWorkspaceTest extends TestCase
     {
         $this->withoutVite();
         $school = $this->school();
-        foreach (['admin' => 'manage', 'owner' => 'view', 'group_admin' => 'view', 'teacher' => 'view', 'account' => null] as $role => $capability) {
+        foreach (['admin' => 'manage', 'owner' => 'view', 'group_admin' => 'view', 'teacher' => null, 'account' => null] as $role => $capability) {
             $this->actingAs($this->member($school, $role))->get($this->url($school))
                 ->assertInertia(fn (Assert $page) => $page->component('Admin/BranchWorkspace')->where('examMarks', $capability));
         }

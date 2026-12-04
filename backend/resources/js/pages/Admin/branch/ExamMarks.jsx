@@ -24,7 +24,7 @@ async function request(url, options) {
     return payload.data;
 }
 
-export default function ExamMarks({ school, exam, session, grades, subjects, canManage, navigationGuard, onBack }) {
+export default function ExamMarks({ school, exam, session, grades, subjects, canManage, teacherAssignments, navigationGuard, onBack }) {
     const [selection, setSelection] = useState(emptySelection);
     const [register, setRegister] = useState(null);
     const [edits, setEdits] = useState({});
@@ -40,16 +40,23 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
     const withdrawalDialog = useRef(null);
     const [revision, setRevision] = useState(0);
     const grade = grades.find(item => String(item.id) === selection.grade_id);
-    const eligibleGrades = grades.filter(item => exam.subjects.some(subject => subject.grade_id === item.id));
-    const eligibleSubjects = exam.subjects.filter(subject => subject.grade_id === grade?.id);
+    const scoped = teacherAssignments != null;
+    const assignmentsForGrade = teacherAssignments?.filter(row => row.grade_id === grade?.id);
+    const eligibleGrades = grades.filter(item => scoped
+        ? teacherAssignments.some(row => row.grade_id === item.id)
+        : exam.subjects.some(subject => subject.grade_id === item.id));
+    const eligibleSections = grade?.sections.filter(section => !scoped
+        || assignmentsForGrade.some(row => row.section_id === section.id));
+    const eligibleSubjects = exam.subjects.filter(subject => subject.grade_id === grade?.id && (!scoped
+        || assignmentsForGrade.some(row => String(row.section_id) === selection.section_id && row.subject_id === subject.subject_id)));
     const endpoint = `/api/schools/${school.id}/exams/${exam.id}/marks`;
     const ready = Object.values(selection).every(Boolean);
     const url = ready ? `${endpoint}?${new URLSearchParams(selection)}` : null;
     const cardPath = adminPath(`/branches/${school.id}/exams/${exam.id}/report-cards`);
     const cardQuery = new URLSearchParams({ grade_id: selection.grade_id, section_id: selection.section_id });
     const releasePath = endpoint.replace(/\/marks$/, '/release');
-    const releaseUrl = selection.grade_id && selection.section_id ? `${releasePath}?${cardQuery}` : null;
-    const locked = release?.state === 'released';
+    const releaseUrl = !scoped && selection.grade_id && selection.section_id ? `${releasePath}?${cardQuery}` : null;
+    const locked = scoped ? register?.locked === true : release?.state === 'released';
     const maximum = register?.subject.max_marks;
     const students = register?.students ?? [];
     const rows = students.map(row => ({ ...row, ...edits[row.student_id], marks: edits[row.student_id]?.marks ?? marksText(row) }));
@@ -149,7 +156,11 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             setRelease(null);
             setReleaseError('');
         }
-        setSelection(current => field === 'grade_id' ? { ...emptySelection, grade_id: value } : { ...current, [field]: value });
+        setSelection(current => {
+            if (field === 'grade_id') return { ...emptySelection, grade_id: value };
+            if (scoped && field === 'section_id') return { ...current, section_id: value, subject_id: '' };
+            return { ...current, [field]: value };
+        });
     }
 
     function edit(row, values) {
@@ -232,9 +243,9 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             </select></label>
             <label>Section<select disabled={!grade || saving} value={selection.section_id} onChange={event => select('section_id', event.target.value)}>
                 <option value="">Select section</option>
-                {grade?.sections.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+                {eligibleSections?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select></label>
-            <label>Subject<select disabled={!grade || saving} value={selection.subject_id} onChange={event => select('subject_id', event.target.value)}>
+            <label>Subject<select disabled={!grade || saving || (scoped && !selection.section_id)} value={selection.subject_id} onChange={event => select('subject_id', event.target.value)}>
                 <option value="">Select subject</option>
                 {eligibleSubjects.map(item => <option key={item.id} value={item.subject_id}>
                     {subjects.find(subject => subject.id === item.subject_id)?.title}
@@ -293,10 +304,11 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
         {register && <form className="min-w-0" onSubmit={save}>
             <div className="exam-list-toolbar">
                 <strong>Maximum marks: {maximum}</strong>
-                <a className="admin-link-button" href={`${cardPath}?${cardQuery}`} target="_blank" rel="noopener noreferrer">Print section</a>
+                {!scoped && <a className="admin-link-button" href={`${cardPath}?${cardQuery}`} target="_blank" rel="noopener noreferrer">Print section</a>}
                 <p role="status">{entered} entered · {absent} absent · {unentered} not entered{dirty ? ' · Unsaved changes' : ''}</p>
             </div>
-            <p>Report cards use saved marks only.</p>
+            {!scoped && <p>Report cards use saved marks only.</p>}
+            {scoped && locked && <p>Released marks are locked. Ask a Branch Admin if a correction is needed.</p>}
             {register.preview && <div className="mt-3 grid gap-1">
                 <strong>{locked ? 'Released grades' : 'Examiner preview, not released'}</strong>
                 <p>Pass mark: {register.scale.pass_percent}% per subject</p>
@@ -308,7 +320,7 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
             {rows.length ? <div className="crud-table-wrap max-w-full" tabIndex={0} role="region" aria-label="Student marks">
                 <table className="crud-table">
                     <thead><tr><th scope="col">Admission no.</th><th scope="col">Student</th>
-                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th><th scope="col">Grade</th><th scope="col">Report card</th></tr></thead>
+                        <th scope="col">Marks</th>{canManage && <th scope="col">Absent</th>}<th scope="col">Status</th><th scope="col">Grade</th>{!scoped && <th scope="col">Report card</th>}</tr></thead>
                     <tbody>{rows.map((row, index) => {
                         const original = students[index];
                         const rowChanged = changed(original, edits[row.student_id]);
@@ -333,8 +345,8 @@ export default function ExamMarks({ school, exam, session, grades, subjects, can
                             </span> : rowChanged ? (blank(row) && !blank(original) ? 'Will be cleared' : `Changed · ${status}`) : status}</td>
                             <td>{rowChanged ? '—' : original.state === 'absent' ? 'Absent'
                                 : original.grade ? `${original.percentage}% · ${original.grade}` : '—'}</td>
-                            <td><a href={`${cardPath}?${cardQuery}&student_id=${row.student_id}`}
-                                target="_blank" rel="noopener noreferrer" aria-label={`Report card for ${row.name}`}>Report card</a></td>
+                            {!scoped && <td><a href={`${cardPath}?${cardQuery}&student_id=${row.student_id}`}
+                                target="_blank" rel="noopener noreferrer" aria-label={`Report card for ${row.name}`}>Report card</a></td>}
                         </tr>;
                     })}</tbody>
                 </table>

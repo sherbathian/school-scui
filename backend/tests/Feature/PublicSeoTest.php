@@ -104,7 +104,9 @@ class PublicSeoTest extends TestCase
         $school = School::factory()->create(['city_id' => $city, 'area_id' => $area, 'verified_at' => now(), 'listing_status' => 'published', 'updated_at' => '2026-11-25']);
         $hidden = School::factory()->create(['city_id' => $city, 'institute_type' => 'college']);
         $host = 'https://taleemfinder.pk';
-        $this->get($host.'/sitemap.xml')->assertOk()
+        $sitemap = $this->get($host.'/sitemap.xml')->assertOk();
+        $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $sitemap->getContent());
+        $sitemap
             ->assertSee('<loc>'.$host.'/schools/islamabad/f-8</loc>', false)->assertSee('<loc>'.$host.'/schools/islamabad</loc>', false)
             ->assertSee('<loc>'.$host.'/institutions/'.$school->slug.'</loc><lastmod>2026-11-25</lastmod>', false)
             ->assertSee('/for-schools')->assertSee('/community-privacy')->assertSee('/admissions')

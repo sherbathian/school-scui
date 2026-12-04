@@ -28,31 +28,14 @@ class PublicDirectoryController extends Controller
 
     public function home(Request $request): View
     {
-        $listings = $this->listings()
-            ->addSelect([
-                'curriculum' => DB::table('boards')->join('school_board', 'boards.id', '=', 'school_board.board_id')
-                    ->whereColumn('school_board.school_id', 'schools.id')->where('boards.is_active', true)
-                    ->orderBy('boards.sort_order')->orderBy('boards.name')->limit(1)->select('boards.name'),
-                'education_level' => DB::table('education_levels')->join('school_education_level', 'education_levels.id', '=', 'school_education_level.education_level_id')
-                    ->whereColumn('school_education_level.school_id', 'schools.id')
-                    ->orderBy('education_levels.sort_order')->orderBy('education_levels.name')->limit(1)->select('education_levels.name'),
-                'monthly_fee' => DB::table('school_listing_fees')->whereColumn('school_id', 'schools.id')->whereNotNull('monthly_fee')
-                    ->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
-                    ->orderByDesc('effective_from')->orderByDesc('id')->limit(1)->select('monthly_fee'),
-                'fee_currency' => DB::table('school_listing_fees')->whereColumn('school_id', 'schools.id')->whereNotNull('monthly_fee')
-                    ->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
-                    ->orderByDesc('effective_from')->orderByDesc('id')->limit(1)->select('currency'),
-            ])
+        $listings = $this->cardListings()
             ->orderByDesc('schools.is_featured')->orderByDesc('schools.published_at')->orderByDesc('schools.id')->limit(3)->get();
-        $facilities = DB::table('facilities')->join('school_facility', 'facilities.id', '=', 'school_facility.facility_id')
-            ->whereIn('school_facility.school_id', $listings->modelKeys())->where('facilities.is_active', true)
-            ->orderBy('facilities.sort_order')->orderBy('facilities.name')->get(['school_facility.school_id', 'facilities.name'])->groupBy('school_id');
 
         return view('directory.home', [
             'seoSchema' => [['@type' => 'Organization', 'name' => 'TaleemFinder', 'url' => self::seoUrl('directory.home')]],
             'savedSlugs' => $this->savedSlugs($request),
             'listings' => $listings,
-            'facilities' => $facilities,
+            'cardFacilities' => $this->cardFacilities($listings->modelKeys()),
             'cities' => $this->cities(),
             'boards' => DB::table('boards')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'areas' => DB::table('areas')->join('cities', 'cities.id', '=', 'areas.city_id')
@@ -89,7 +72,7 @@ class PublicDirectoryController extends Controller
         abort_if($areaSlug !== null && ! $selectedArea, 404);
         $categoryName = self::TYPES[$category][1] ?? 'Education directory';
 
-        $listings = $this->listings()
+        $listings = $this->cardListings()
             ->when($category, fn (Builder $query) => $query->where('schools.institute_type', self::TYPES[$category][0]))
             ->when($city !== '', fn (Builder $query) => $query->where('cities.slug', $city))
             ->when($area !== '', fn (Builder $query) => $query->where('areas.slug', $area))
@@ -127,6 +110,7 @@ class PublicDirectoryController extends Controller
             'savedSlugs' => $this->savedSlugs($request),
             'boards' => DB::table('boards')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'levels' => DB::table('education_levels')->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
+            'cardFacilities' => $this->cardFacilities($listings->getCollection()->modelKeys()),
             'listings' => $listings, 'category' => $category, 'filters' => $filters, 'cities' => $cities, 'areas' => $areas,
             'categoryLabel' => self::CATEGORY_LABELS[$category] ?? null,
             'title' => $title,
@@ -190,6 +174,10 @@ class PublicDirectoryController extends Controller
             [$listing->name, $seoCanonical],
         ])];
 
+        $similarListings = $this->cardListings()->where('schools.id', '!=', $school)
+            ->where('schools.institute_type', $listing->institute_type)->where('schools.city_id', $listing->city_id)
+            ->orderBy('schools.name')->limit(3)->get();
+
         return view('directory.profile', [
             'listing' => $listing, 'savedSlugs' => $this->savedSlugs($request), 'tags' => $tags,
             'fees' => DB::table('school_listing_fees')->leftJoin('education_levels', 'education_levels.id', '=', 'school_listing_fees.education_level_id')
@@ -200,9 +188,8 @@ class PublicDirectoryController extends Controller
             'reviews' => DB::table('reviews')->where('school_id', $school)->where('status', 'approved')->latest()->limit(6)
                 ->get(['rating', 'title', 'body', 'relationship', 'school_reply']),
             'programs' => DB::table('programs')->where('school_id', $school)->where('status', 'active')->orderBy('title')->get(),
-            'similarListings' => $this->listings()->where('schools.id', '!=', $school)
-                ->where('schools.institute_type', $listing->institute_type)->where('schools.city_id', $listing->city_id)
-                ->orderBy('schools.name')->limit(3)->get(),
+            'similarListings' => $similarListings,
+            'cardFacilities' => $this->cardFacilities($similarListings->modelKeys()),
         ]);
     }
 
@@ -251,9 +238,10 @@ class PublicDirectoryController extends Controller
     public function collection(Request $request, string $collection): View
     {
         $slugs = $collection === 'saved' ? $this->savedSlugs($request) : $request->session()->get("directory.{$collection}", []);
-        $listings = $this->listings()->whereIn('schools.slug', $slugs)->get()->keyBy('slug');
+        $listings = $this->cardListings()->whereIn('schools.slug', $slugs)->get()->keyBy('slug');
 
         return view('directory.collection', [
+            'cardFacilities' => $this->cardFacilities($listings->modelKeys()),
             'collection' => $collection, 'savedSlugs' => $collection === 'saved' ? $slugs : $this->savedSlugs($request), 'listings' => collect($slugs)->map(fn ($slug) => $listings->get($slug))->filter(),
         ]);
     }
@@ -365,6 +353,32 @@ class PublicDirectoryController extends Controller
     private function cities()
     {
         return DB::table('cities')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'slug']);
+    }
+
+    private function cardListings(): Builder
+    {
+        return $this->listings()
+            ->addSelect([
+                'curriculum' => DB::table('boards')->join('school_board', 'boards.id', '=', 'school_board.board_id')
+                    ->whereColumn('school_board.school_id', 'schools.id')->where('boards.is_active', true)
+                    ->orderBy('boards.sort_order')->orderBy('boards.name')->limit(1)->select('boards.name'),
+                'education_level' => DB::table('education_levels')->join('school_education_level', 'education_levels.id', '=', 'school_education_level.education_level_id')
+                    ->whereColumn('school_education_level.school_id', 'schools.id')
+                    ->orderBy('education_levels.sort_order')->orderBy('education_levels.name')->limit(1)->select('education_levels.name'),
+                'monthly_fee' => DB::table('school_listing_fees')->whereColumn('school_id', 'schools.id')->whereNotNull('monthly_fee')
+                    ->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
+                    ->orderByDesc('effective_from')->orderByDesc('id')->limit(1)->select('monthly_fee'),
+                'fee_currency' => DB::table('school_listing_fees')->whereColumn('school_id', 'schools.id')->whereNotNull('monthly_fee')
+                    ->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
+                    ->orderByDesc('effective_from')->orderByDesc('id')->limit(1)->select('currency'),
+            ]);
+    }
+
+    private function cardFacilities(array $ids)
+    {
+        return DB::table('facilities')->join('school_facility', 'facilities.id', '=', 'school_facility.facility_id')
+            ->whereIn('school_facility.school_id', $ids)->where('facilities.is_active', true)
+            ->orderBy('facilities.sort_order')->orderBy('facilities.name')->get(['school_facility.school_id', 'facilities.name'])->groupBy('school_id');
     }
 
     private function listings(): Builder

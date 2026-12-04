@@ -36,7 +36,7 @@
             <a class="button outline" href="{{ route('directory.index') }}">Explore the directory →</a>
         </div>
         <div class="card-grid">
-            @forelse($listings as $listing) @include('directory.card', ['featuredCard' => true, 'campusFacilities' => $facilities->get($listing->id, collect())])
+            @forelse($listings as $listing) @include('directory.card')
             @empty <p class="empty">Verified profiles will appear here as they are published.</p> @endforelse
         </div>
     </section>

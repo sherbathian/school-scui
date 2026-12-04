@@ -49,10 +49,17 @@ class ListingChangeTest extends TestCase
 
         $review = "https://admin.taleemfinder.pk/listing-changes/{$submission->id}";
         $this->actingAs($other)->get("/listing-change-files/{$submission->id}/0")->assertForbidden();
+        $this->get('https://admin.taleemfinder.pk/listing-changes')->assertForbidden();
         $this->post($review, ['decision' => 'approved'])->assertForbidden();
         $admin = User::factory()->create(['is_active' => true, 'is_super_admin' => true]);
-        $this->actingAs($admin)->get('https://admin.taleemfinder.pk/listing-changes')->assertOk()->assertSee('Synthetic revised description');
+        $this->withoutVite()->actingAs($admin)->get('https://admin.taleemfinder.pk/listing-changes')
+            ->assertOk()->assertInertia(fn ($page) => $page->component('Admin/ListingChangeReviews')
+                ->where('records.data.0.changes.description', 'Synthetic revised description')
+                ->has('records.data.0.images', 2)->missing('records.data.0.payload'));
         $this->post($review, ['decision' => 'approved'])->assertRedirect('https://admin.taleemfinder.pk/listing-changes');
+        $this->get('https://admin.taleemfinder.pk/listing-changes')->assertInertia(fn ($page) => $page
+            ->component('Admin/ListingChangeReviews')->has('records.data', 0)
+            ->where('message', 'Listing changes approved and published.'));
         $this->post($review, ['decision' => 'approved'])->assertConflict();
         $this->get("/institutions/{$school->slug}")->assertSee('Synthetic revised description');
         $this->get("/institutions/{$school->slug}/logo")->assertOk();

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import Access from './pages/Admin/Access.jsx';
 import BranchModules from './pages/Admin/BranchModules.jsx';
 import Claims from './pages/Admin/Claims.jsx';
+import ListingChangeReviews from './pages/Admin/ListingChangeReviews.jsx';
 import Dashboard from './pages/Admin/Dashboard.jsx';
 import Locations from './pages/Admin/Locations.jsx';
 import Listings from './pages/Admin/Listings.jsx';
@@ -19,6 +20,7 @@ createInertiaApp({
             'Admin/Access': Access,
             'Admin/BranchModules': BranchModules,
             'Admin/Claims': Claims,
+            'Admin/ListingChangeReviews': ListingChangeReviews,
             'Admin/Dashboard': Dashboard,
             'Admin/Listings': Listings,
             'Admin/Locations': Locations,

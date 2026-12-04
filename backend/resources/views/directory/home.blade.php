@@ -1,10 +1,4 @@
 @extends('directory.layout')
-@section('utility')
-<div class="home-utility"><div class="wrap">
-    <span>Islamabad &amp; Rawalpindi</span>
-    <a href="{{ route('directory.for-schools') }}">For institutions ↗</a>
-</div></div>
-@endsection
 @section('content')
 <section class="hero home-hero">
     <div class="wrap">
@@ -37,7 +31,10 @@
         @endforeach
     </nav>
     <section class="block home-featured">
-        <div class="heading"><div><p class="eyebrow">The directory</p><h2>Featured campus profiles</h2><p>Explore curriculum, education levels, and published fees before you shortlist.</p></div><a class="button outline" href="{{ route('directory.index') }}">Explore the directory →</a></div>
+        <div class="heading home-featured-heading">
+            <div><h2>Featured campus profiles</h2><p>Compare published fees, curricula and facilities before you shortlist.</p></div>
+            <a class="button outline" href="{{ route('directory.index') }}">Explore the directory →</a>
+        </div>
         <div class="card-grid">
             @forelse($listings as $listing) @include('directory.card', ['featuredCard' => true, 'campusFacilities' => $facilities->get($listing->id, collect())])
             @empty <p class="empty">Verified profiles will appear here as they are published.</p> @endforelse

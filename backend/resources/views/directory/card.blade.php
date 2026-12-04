@@ -10,9 +10,15 @@
     </div>
     @if($featuredCard ?? false)
         <div class="featured-facts">
-            <dl><div><dt>Curriculum</dt><dd>{{ $listing->curriculum ?: 'Contact campus' }}</dd></div>
-                <div><dt>Education level</dt><dd>{{ $listing->education_level ?: 'Contact campus' }}</dd></div></dl>
-            <p>{{ $listing->monthly_fee !== null ? 'Monthly fee · '.$listing->fee_currency.' '.number_format($listing->monthly_fee, 2) : 'Monthly fee available on enquiry' }}</p>
+            @if($listing->curriculum || $listing->education_level)
+                <dl>
+                    @if($listing->curriculum)<div><dt>Curriculum</dt><dd>{{ $listing->curriculum }}</dd></div>@endif
+                    @if($listing->education_level)<div><dt>Education level</dt><dd>{{ $listing->education_level }}</dd></div>@endif
+                </dl>
+            @endif
+            <p class="featured-fee"><span>Monthly fee</span>
+                <strong>{{ $listing->monthly_fee !== null ? $listing->fee_currency.' '.number_format($listing->monthly_fee, 2) : 'On enquiry' }}</strong>
+            </p>
             @if($campusFacilities->isNotEmpty())
                 <ul aria-label="Facilities">@foreach($campusFacilities->take(3) as $facility)<li>{{ $facility->name }}</li>@endforeach</ul>
             @endif

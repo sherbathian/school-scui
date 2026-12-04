@@ -12,6 +12,15 @@ class PublicDirectoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_home_keeps_the_institution_action_in_the_main_header(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertDontSee('class="home-utility"', false)
+            ->assertDontSee('For institutions ↗')
+            ->assertSee('Add Your School')
+            ->assertSee('Featured campus profiles');
+    }
+
     public function test_public_pages_reference_a_nonempty_favicon(): void
     {
         foreach (['/', '/schools', '/admissions', '/login', '/signup'] as $page) {

@@ -1102,3 +1102,31 @@ img {
 .listing-change-option input { width: 18px; height: 18px; accent-color: var(--teal); }
 .listing-change-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .listing-change :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.profile-photo-viewer {
+    width: min(920px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    overscroll-behavior: contain;
+}
+.profile-photo-viewer::backdrop { background: #081620d9; }
+.profile-photo-viewer-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+}
+.profile-photo-viewer-bar .button { min-height: 44px; }
+.profile-photo-viewer img { display: block; width: 100%; max-height: 74dvh; object-fit: contain; background: var(--bg); }
+.profile-photo-viewer .profile-photo-caption { margin: 0; padding: 10px 14px; }

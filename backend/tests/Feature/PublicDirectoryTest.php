@@ -67,7 +67,7 @@ class PublicDirectoryTest extends TestCase
             'logo_path' => 'logos/campus.png', 'listing_status' => 'published', 'verified_at' => now(),
         ]);
         $missing = School::factory()->create([
-            'logo_path' => 'logos/missing.png', 'listing_status' => 'published', 'verified_at' => now(),
+            'name' => "D'Angelo School", 'logo_path' => 'logos/missing.png', 'listing_status' => 'published', 'verified_at' => now(),
         ]);
 
         $url = route('directory.logo', $school->slug);
@@ -77,7 +77,7 @@ class PublicDirectoryTest extends TestCase
             ->assertSee('class="profile-monogram"><img src="'.$url.'"', false);
         $this->get('/institutions/'.$missing->slug)->assertOk()
             ->assertDontSee(route('directory.logo', $missing->slug))
-            ->assertSee('class="profile-monogram"><span aria-hidden="true">'.str($missing->name)->take(2)->upper(), false);
+            ->assertSee('class="profile-monogram"><span aria-hidden="true">D&#039;</span>', false);
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
         $school->forceFill(['listing_status' => 'suspended'])->save();
         $this->get($url)->assertNotFound();

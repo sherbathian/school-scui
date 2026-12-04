@@ -235,8 +235,8 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
     $financePilotGrants = $school && $screen === 'operations'
         ? app(PostedFamilyReceiptController::class)->workspaceGrants($user, $school, app(BranchModules::class)) : [];
     abort_if(! $platform && $school && $screen === 'operations' && $allowedModules === [] && $financePilotGrants === [], 403);
-    $enabledModules = ! $platform && $school && $screen === 'operations' ? app(BranchModules::class)->forBranch($school->id)
-        ->where('enabled', true)->pluck('slug')->all() : [];
+    $branchModules = ! $platform && $school && $screen === 'operations' ? app(BranchModules::class)->forBranch($school->id) : collect();
+    $enabledModules = $branchModules->where('enabled', true)->pluck('slug')->all();
     $staffAttendance = null;
     if ($screen === 'operations' && ! $platform && $school && in_array('attendance', $enabledModules, true)) {
         $staffAttendance = match (true) {
@@ -259,6 +259,19 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
             default => null,
         };
     }
+    $teachingAssignments = null;
+    if (in_array('academics', $enabledModules, true)
+        && in_array($user->schoolAccessRole($school), ['admin', 'school_admin', 'owner', 'group_admin'], true)
+        && $user->hasSchoolPermission($school, 'teaching.view')) {
+        $adminRoles = ['admin', 'school_admin'];
+        $isBranchAdmin = $user->schools()->whereKey($school->id)->wherePivot('is_active', true)
+            ->wherePivotIn('role', $adminRoles)->exists();
+        $canManage = $isBranchAdmin && ($user->hasSchoolPermission($school, 'teaching.manage')
+            || $user->roles()->where('roles.team_id', $school->id)->whereIn('roles.name', $adminRoles)
+                ->whereHas('permissions', fn ($query) => $query->where('name', 'teaching.manage'))->exists());
+        $academics = $branchModules->firstWhere('slug', 'academics');
+        $teachingAssignments = $canManage && ! $academics['read_only'] ? 'manage' : 'view';
+    }
     $schoolAccess = [];
     foreach (['members' => 'users.manage', 'roles' => 'roles.manage'] as $section => $permission) {
         if ($accessibleBranches->contains(fn (School $item) => $user->hasSchoolPermission($item, $permission))) {
@@ -278,6 +291,7 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'staffAttendance' => $staffAttendance,
         'examSetup' => $examSetup,
         'examMarks' => $examMarks,
+        'teachingAssignments' => $teachingAssignments,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),
         'academicsEnabled' => in_array('academics', $enabledModules, true) && $user->hasSchoolPermission($school, 'academics.view'),

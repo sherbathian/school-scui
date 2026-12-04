@@ -18,13 +18,14 @@ import SchoolSessions from './branch/SchoolSessions.jsx';
 import StaffAttendanceRegister from './branch/StaffAttendanceRegister.jsx';
 import StaffManagement from './branch/StaffManagement.jsx';
 import StudentInquiries from './branch/StudentInquiries.jsx';
+import TeacherAssignments from './branch/TeacherAssignments.jsx';
 import StudentRoster from './branch/StudentRoster.jsx';
 
 export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
 
-function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, examMarks, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, examMarks, teachingAssignments, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
     const confirmMarksNavigation = useRef(null);
     const [recordBusy, setRecordBusy] = useState(false);
     const [recordFeedback, setRecordFeedback] = useState(null);
@@ -52,7 +53,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         return () => controller.abort();
     }, [branch, platform, allowedModules]);
 
-    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup)
+    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup, teachingAssignments)
         .map(section => section[0] === 'attendance' && staffAttendance
             ? [...section, ['staff-attendance', 'Staff attendance']]
             : section);
@@ -116,6 +117,10 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
             </>;
         } else switch (module) {
             case 'academics':
+                if (activeView === 'teacher-assignments') {
+                    content = <TeacherAssignments school={school} canManage={teachingAssignments === 'manage'} />;
+                    break;
+                }
                 if (activeView === 'exams') {
                     content = <ExamSetup school={school} canManage={examSetup === 'manage'} examMarks={examMarks} navigationGuard={confirmMarksNavigation} />;
                     break;

@@ -9,7 +9,6 @@
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-@yield('utility')
 <header class="site-header">
     <div class="wrap header-inner">
         <a class="brand" href="{{ route('directory.home') }}">

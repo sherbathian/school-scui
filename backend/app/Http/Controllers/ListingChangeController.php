@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 use Throwable;
 
 class ListingChangeController
@@ -94,28 +95,46 @@ class ListingChangeController
         ]);
     }
 
-    public function queue()
+    public function queue(Request $request)
     {
         Gate::authorize('moderateListings', School::class);
         $records = DB::table('listing_changes')->join('schools', 'schools.id', '=', 'listing_changes.school_id')
             ->where('listing_changes.status', 'pending')->whereNull('schools.deleted_at')
-            ->orderBy('listing_changes.id')->select('listing_changes.*', 'schools.name', 'schools.slug')->paginate(20);
-        $records->through(function (object $record): object {
-            $record->changes = json_decode($record->payload, true, flags: JSON_THROW_ON_ERROR);
+            ->orderBy('listing_changes.id')->select('listing_changes.id', 'listing_changes.created_at',
+                'listing_changes.payload', 'schools.name', 'schools.slug')->paginate(20);
+        $records->through(function (object $record): array {
+            $changes = json_decode($record->payload, true, flags: JSON_THROW_ON_ERROR);
+            $images = array_map(fn ($index, $image) => [
+                'kind' => $image['kind'],
+                'url' => route('listing-changes.image', [$record->id, $index], absolute: false),
+            ], array_keys($changes['images'] ?? []), $changes['images'] ?? []);
+            unset($changes['images']);
 
-            return $record;
+            return [
+                'id' => $record->id, 'name' => $record->name, 'submittedAt' => $record->created_at,
+                'changes' => $changes, 'images' => $images,
+                'profileUrl' => 'https://taleemfinder.pk'.route('directory.profile', $record->slug, absolute: false),
+            ];
         });
 
-        return response()->view('directory.listing-change-review', [
+        Inertia::setRootView('admin.app');
+
+        return Inertia::render('Admin/ListingChangeReviews', [
             'records' => $records,
+            'adminName' => $request->user()->name,
+            'message' => $request->session()->get('listing_review_message'),
+            'reviewErrors' => $request->session()->get('errors')?->getBag('default')->all() ?? [],
+            'reviewId' => $request->session()->getOldInput('review_id'),
+            'oldNote' => $request->session()->getOldInput('review_note'),
             'levels' => DB::table('education_levels')->pluck('name', 'id'),
             'facilities' => DB::table('facilities')->pluck('name', 'id'),
-        ])->header('Cache-Control', 'private, no-store');
+        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
     public function review(Request $request, int $submission)
     {
         Gate::authorize('moderateListings', School::class);
+        $request->merge(['review_id' => $submission]);
         $data = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
             'review_note' => ['nullable', 'required_if:decision,rejected', 'string', 'max:500'],
@@ -143,7 +162,8 @@ class ListingChangeController
         }
 
         return redirect()->route($request->route()->getDomain() ? 'management.admin.listing-changes' : 'admin.listing-changes')
-            ->with('directory_message', 'Listing review saved.');
+            ->with('listing_review_message', $data['decision'] === 'approved'
+                ? 'Listing changes approved and published.' : 'Listing changes declined.');
     }
 
     private function publish(School $school, object $record, array &$publicPaths): void

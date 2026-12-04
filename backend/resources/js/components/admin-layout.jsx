@@ -73,7 +73,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
 
     const communityActive = communityLinks.some(([key]) => key === screen);
     const platformActive = platformLinks.some(([key]) => key === screen);
-    const directoryActive = directoryLinks.some(([key]) => key === screen);
+    const directoryActive = screen === 'listing-changes' || directoryLinks.some(([key]) => key === screen);
 
     return <div className="admin-shell" data-menu={menuOpen === null ? 'auto' : menuOpen ? 'open' : 'closed'}>
         <aside className="sidebar" id="admin-navigation">
@@ -105,7 +105,7 @@ export function AdminLayout({ screen, title, adminName, signOut, busy, branchNav
                 <NavigationLink icon="create" href={adminPath('/listings/create')} active={screen === 'create'}>Create listing</NavigationLink>
                 <NavigationLink icon="claims" href={adminPath('/claims')} active={screen === 'claims'}>Listing claims</NavigationLink>
                 <NavigationGroup icon="directory" label="Directory management" active={directoryActive}>
-                    <a className="nav-item" href={adminPath('/listing-changes')}>Listing change reviews</a>
+                    <NavigationLink href={adminPath('/listing-changes')} active={screen === 'listing-changes'}>Listing change reviews</NavigationLink>
                     {directoryLinks.map(([key, label]) => <NavigationLink key={key} href={adminPath(`/directory/${key}`)}
                         active={screen === key}>{label}</NavigationLink>)}
                 </NavigationGroup>

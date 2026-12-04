@@ -17,6 +17,7 @@
         <a class="panel home-resource-link" href="{{ route('directory.collection', 'saved') }}"><strong>Saved schools</strong><span>Revisit your shortlist.</span></a>
         <a class="panel home-resource-link" href="{{ route('directory.collection', 'compare') }}"><strong>Compare institutions</strong><span>Review your current comparison.</span></a>
         <a class="panel home-resource-link" href="{{ route('directory.resources', 'admissions') }}"><strong>Admissions</strong><span>Browse programmes accepting enquiries.</span></a>
+        <a class="panel home-resource-link" href="{{ route('admin.guardian.results') }}"><strong>Results</strong><span>View released report cards for linked students.</span></a>
     </div>
     <section class="panel account-listings" aria-labelledby="account-listings-title">
         <div class="account-listings-heading">

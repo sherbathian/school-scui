@@ -128,6 +128,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-E · Audited result release | merged | The release API and workspace support release status and withdrawal controls. Merged in PRs #100 and #101. |
 | R39-F · Released student results | merged | Linked students can view and print their own active releases while currently enrolled in the released section. Merged in PR #102. |
 | R39-G1 · Verified guardian result access | merged | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. Merged in PR #103. |
+| R39-G2 · Released guardian report cards | in review | Verified guardians can view and print linked students’ released results from My account. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R42 · Teacher assignments | in review | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. |
 | R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |

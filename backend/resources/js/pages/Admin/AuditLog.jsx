@@ -6,6 +6,8 @@ import { AdminLayout } from '../../components/admin-layout.jsx';
 import { Button } from '../../components/ui/button.jsx';
 
 const labels = {
+    'guardian_link.verified': 'Guardian link verified',
+    'guardian_link.revoked': 'Guardian link revoked',
     'membership.added': 'Membership added',
     'membership.updated': 'Membership updated',
     'membership.removed': 'Membership removed',

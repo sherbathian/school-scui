@@ -19,6 +19,7 @@ class BranchAuditLog
         'listing.verified', 'listing.published', 'listing.suspended',
         'claim.approved', 'claim.declined',
         'exam_results.released', 'exam_results.withdrawn',
+        'guardian_link.verified', 'guardian_link.revoked',
     ];
 
     public function canView(?User $user): bool

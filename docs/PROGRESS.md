@@ -130,8 +130,9 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-G1 · Verified guardian result access | merged | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. Merged in PR #103. |
 | R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
 | R42 · Teacher assignments | in review | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. |
-| R44 · SEO and sharing basics | in review | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. |
-| R45 · Finance cutover check | in review | Read-only branch readiness, legacy overlap and unjournaled receivables checks. |
+| R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |
+| R45 · Finance cutover check | merged | Read-only branch readiness, legacy overlap and unjournaled receivables checks. Merged in PR #106. |
+| R46 · Guardian-link audit | in review | Records verification and revocation atomically and exposes both actions through the branch Audit Log. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |
 | R5 follow-up · Audit Log navigation | merged | Shows the Audit Log sidebar link for users who can open the page. |

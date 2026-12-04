@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class GuardianResultAccess
 {
-    public function __construct(private BranchModules $modules) {}
+    public function __construct(private BranchModules $modules, private BranchAuditLog $audit) {}
 
     public function allows(User $account, int $school, int $student): bool
     {
@@ -48,10 +48,16 @@ class GuardianResultAccess
                 ->whereNull('links.revoked_at')->exists(), 409, 'An active link already exists for this guardian and student. Revoke it before linking again.');
             $time = now();
 
-            return DB::table('verified_guardian_account_links')->insertGetId([
+            $link = DB::table('verified_guardian_account_links')->insertGetId([
                 'school_id' => $school, 'guardian_id' => $guardian, 'student_id' => $student, 'user_id' => $account,
                 'verified_by_user_id' => $actor->id, 'verified_at' => $time, 'consent_confirmed_at' => $time,
             ]);
+            $this->audit->record($actor, $school, 'guardian_link.verified', $link, null, [
+                'link_id' => $link, 'guardian_id' => $guardian, 'student_id' => $student, 'user_id' => $account,
+                'identity_verified' => true, 'consent_confirmed' => true,
+            ]);
+
+            return $link;
         }, 3);
     }
 
@@ -61,8 +67,13 @@ class GuardianResultAccess
             $record = $this->links($school)->where('links.guardian_id', $guardian)->where('links.id', $link)->lockForUpdate()->first();
             abort_unless($record, 404);
             abort_if($record->revoked_at !== null, 409, 'This guardian link has already been revoked.');
+            $revokedAt = now();
             DB::table('verified_guardian_account_links')->where('school_id', $school)->where('id', $link)
-                ->update(['revoked_at' => now(), 'revoked_by_user_id' => $actor->id]);
+                ->update(['revoked_at' => $revokedAt, 'revoked_by_user_id' => $actor->id]);
+            $this->audit->record($actor, $school, 'guardian_link.revoked', $link, [
+                'link_id' => $link, 'guardian_id' => $guardian, 'student_id' => (int) $record->student_id,
+                'user_id' => (int) $record->user_id, 'verified_at' => $record->verified_at,
+            ], ['revoked' => true, 'revoked_at' => $revokedAt->toDateTimeString()]);
         }, 3);
     }
 

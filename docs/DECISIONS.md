@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 4 Dec 2026 | R46 records guardian-link verification and revocation in the same transaction as the link change. Entries use IDs, timestamps and attestation flags, and are visible under existing branch Audit Log permissions. | Use the existing Audit Log with two action labels. | Tahir |
 | 4 Dec 2026 | R42 allows one subject teacher per branch, session, grade, section and subject, and an independent optional class teacher per class section and session. Existing assignments remain flagged when staff become inactive. Branch Admins manage, owners and group admins may view. Changes have no audit or history in Part 1. | Store class teacher separately from subject assignments. | Tahir |
 | 4 Dec 2026 | R44 keeps clean directory URLs indexable, marks filtered results noindex, and uses approved local profile media for sharing. The admin host sends noindex. Structured data omits review ratings and private data. | Index clean directory pages. | Tahir |
 | 3 Dec 2026 | R45 reuses the overdue report’s effective allocations through its existing query, now public. Missing mapping evidence warns as unverified. Invalid evidence blocks with the preview service’s validation message. | Mandatory evidence or an explicit unverified warning. | Tahir |

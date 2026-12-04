@@ -11,7 +11,7 @@
     @endphp
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ route('directory.home') }}">Home</a> / <a href="{{ $category === false ? route('directory.index') : route('directory.category', $category) }}">{{ $categoryLabel }}</a> / <span aria-current="page">{{ $listing->name }}</span></nav>
     <div class="profile-identity">
-        <span class="profile-monogram" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::take($listing->name, 2)) }}</span>
+        @include('directory.listing-logo', ['class' => 'profile-monogram', 'size' => 96, 'loading' => 'eager', 'initialName' => $listing->name])
         <div>
             <p class="eyebrow">Verified {{ \Illuminate\Support\Str::lower($categoryLabel) }}</p>
             <h1>{{ $listing->name }}</h1>
@@ -71,10 +71,16 @@
             @empty<p>Contact the institution for current fee information.</p>@endforelse
         </section>
         <section class="panel" id="gallery"><h2>Campus gallery</h2>
+            <div class="profile-gallery">
             @forelse($media as $asset)
                 @if($asset->path && preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpg|jpeg|png|webp|pdf)\z~', $asset->path))
                     @if($asset->kind === 'photo' && !str_ends_with($asset->path, '.pdf'))
-                        <figure class="profile-photo"><img loading="lazy" src="{{ route('directory.media', [$listing->slug, $asset->id]) }}" alt="{{ $asset->alt_text ?: 'Campus photo' }}">@if($asset->caption)<figcaption>{{ $asset->caption }}</figcaption>@endif</figure>
+                        <figure class="profile-photo">
+                            <a href="{{ route('directory.media', [$listing->slug, $asset->id]) }}">
+                                <img loading="lazy" src="{{ route('directory.media', [$listing->slug, $asset->id]) }}" alt="{{ $asset->alt_text ?: 'Campus photo' }}">
+                            </a>
+                            @if($asset->caption)<figcaption>{{ $asset->caption }}</figcaption>@endif
+                        </figure>
                     @else
                         <p><a href="{{ route('directory.media', [$listing->slug, $asset->id]) }}">{{ $asset->caption ?: 'View brochure' }} ↗</a></p>
                     @endif
@@ -82,6 +88,7 @@
                     <p><a href="{{ $asset->url }}" rel="noopener noreferrer">{{ $asset->caption ?: 'Open '.$asset->kind }} ↗</a></p>
                 @endif
             @empty<p>No media has been published for this campus.</p>@endforelse
+            </div>
         </section>
         <section class="panel" id="reviews"><h2>Reviews</h2>
             @forelse($reviews as $review)<article class="profile-record"><p class="resource-meta">{{ $review->rating }}/5 · {{ ucfirst($review->relationship) }}</p>

@@ -73,6 +73,11 @@ class PublicDirectoryTest extends TestCase
         $url = route('directory.logo', $school->slug);
         $this->get('/')->assertOk()->assertSee($url)->assertDontSee(route('directory.logo', $missing->slug));
         $this->get('/schools')->assertOk()->assertSee($url);
+        $this->get('/institutions/'.$school->slug)->assertOk()
+            ->assertSee('class="profile-monogram"><img src="'.$url.'"', false);
+        $this->get('/institutions/'.$missing->slug)->assertOk()
+            ->assertDontSee(route('directory.logo', $missing->slug))
+            ->assertSee('class="profile-monogram"><span aria-hidden="true">'.str($missing->name)->take(2)->upper(), false);
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
         $school->forceFill(['listing_status' => 'suspended'])->save();
         $this->get($url)->assertNotFound();

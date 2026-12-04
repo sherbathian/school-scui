@@ -10,6 +10,18 @@ use App\Http\Controllers\PublicSchoolSiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+$robots = function (Request $request) {
+    $rules = match ($request->getHost()) {
+        'admin.taleemfinder.pk' => "Disallow: /\n",
+        'taleemfinder.pk' => "Allow: /\nSitemap: https://taleemfinder.pk/sitemap.xml\n",
+        default => "Allow: /\n",
+    };
+
+    return response("User-agent: *\n".$rules)->header('Content-Type', 'text/plain; charset=UTF-8');
+};
+Route::get('/robots.txt', $robots);
+Route::domain('{subdomain}.taleemfinder.pk')->get('/robots.txt', $robots);
+
 Route::domain('{subdomain}.taleemfinder.pk')
     ->any('/{page?}', [PublicSchoolSiteController::class, 'forHostname'])
     ->where([

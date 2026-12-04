@@ -1049,3 +1049,77 @@ footer { padding: 23px 0 30px; color: #95a098; font-size: 12px; }
   min-height: 40px;
   margin: 0;
 }
+
+.teacher-assignments {
+  display: grid;
+  gap: 16px;
+}
+
+.teacher-assignment-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.teacher-assignment-register {
+  display: grid;
+  gap: 20px;
+  border-top: 1px solid #e1e6ef;
+  padding-top: 20px;
+}
+
+.teacher-assignment-register fieldset {
+  min-width: 0;
+}
+
+.teacher-assignment-register legend {
+  margin-bottom: 8px;
+  color: #1d2a3b;
+  font-weight: 700;
+}
+
+.teacher-assignment-class {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #d6e8e0;
+  border-radius: 9px;
+  background: #f3f8f5;
+}
+
+.teacher-assignment-register select {
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.teacher-assignment-register .crud-table-wrap {
+  margin: 0;
+}
+
+.teacher-assignment-register th:first-child {
+  width: 42%;
+  overflow-wrap: anywhere;
+}
+
+.teacher-assignment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #e1e6ef;
+  padding-top: 16px;
+}
+
+.teacher-assignment-actions .primary-button {
+  width: auto;
+}
+
+@media (max-width: 760px) {
+  .teacher-assignment-filters,
+  .teacher-assignment-class {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

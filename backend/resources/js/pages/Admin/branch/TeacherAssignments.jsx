@@ -32,11 +32,11 @@ export default function TeacherAssignments({ school, canManage }) {
     const scope = { session_id: session, grade_id: grade, section_id: section };
     const scopeKey = new URLSearchParams(scope).toString();
 
-    return <section className="exam-editor min-w-0" aria-label="Teacher assignments">
+    return <section className="teacher-assignments min-w-0" aria-label="Teacher assignments">
         {error && <p role="alert">{error}</p>}
         {!choices && !error && <p role="status">Loading academic setup…</p>}
         {choices && <>
-            <div className="user-form-grid">
+            <div className="user-form-grid teacher-assignment-filters">
                 <ScopeSelect label="Academic session" value={session} onChange={setSession} options={choices.sessions} />
                 <ScopeSelect label="Grade" value={grade} onChange={value => { setGrade(value); setSection(''); }} options={choices.grades} />
                 <ScopeSelect label="Section" value={section} onChange={setSection} options={sections} disabled={!sections.length} />
@@ -116,24 +116,32 @@ function AssignmentRegister({ path, scopeKey, canManage }) {
     }
 
     if (!register) return error ? <p role="alert">{error}</p> : <p role="status">Loading assignments…</p>;
-    return <form onSubmit={save}>
+    return <form className="teacher-assignment-register" onSubmit={save} aria-busy={busy}>
         <fieldset disabled={busy}>
-            <legend>Class and subject teachers</legend>
-            {!canManage && <p>Read-only access</p>}
-            {canManage && !register.teachers.length && <p>No active staff are available to assign.</p>}
-            <div className="crud-table-wrap"><table className="crud-table">
-                <thead><tr><th scope="col">Assignment</th><th scope="col">Teacher</th></tr></thead>
+            <legend>Class teacher</legend>
+            <div className="teacher-assignment-class">
+                <p>Responsible for the whole section.</p>
+                {teacherField('classTeacher', 'Class teacher', register.class_teacher)}
+            </div>
+        </fieldset>
+        <fieldset disabled={busy}>
+            <legend>Subject teachers</legend>
+            {register.subjects.length ? <div className="crud-table-wrap"><table className="crud-table">
+                <thead><tr><th scope="col">Subject</th><th scope="col">Teacher</th></tr></thead>
                 <tbody>
-                    <tr><th scope="row">Class teacher</th><td>{teacherField('classTeacher', 'Class teacher', register.class_teacher)}</td></tr>
                     {register.subjects.map(row => <tr key={row.id}>
                         <th scope="row">{row.title}</th><td>{teacherField(row.id, `Teacher for ${row.title}`, row.staff)}</td>
                     </tr>)}
                 </tbody>
-            </table></div>
-            {!register.subjects.length && <p>No subjects are linked to this grade.</p>}
-            {canManage && <button className="primary-button" type="submit" disabled={!hasChanges || busy}>{busy ? 'Saving…' : 'Save assignments'}</button>}
+            </table></div> : <p>No subjects are linked to this grade.</p>}
         </fieldset>
-        {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
+        {error && <p role="alert" data-error>{error}</p>}
+        {canManage ? <div className="teacher-assignment-actions">
+            <p role="status">{notice || (hasChanges ? 'Unsaved changes' : 'No changes to save')}</p>
+            <button className="primary-button" type="submit" disabled={!hasChanges || busy}>
+                {busy ? 'Saving…' : 'Save assignments'}
+            </button>
+        </div> : <p>Read-only access</p>}
+        {canManage && !register.teachers.length && <p>No active staff are available to assign.</p>}
     </form>;
 }

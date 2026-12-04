@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 4 Dec 2026 | R44 keeps clean directory URLs indexable, marks filtered results noindex, and uses approved local profile media for sharing. The admin host sends noindex. Structured data omits review ratings and private data. | Index clean directory pages. | Tahir |
 | 3 Dec 2026 | R45 reuses the overdue report’s effective allocations through its existing query, now public. Missing mapping evidence warns as unverified. Invalid evidence blocks with the preview service’s validation message. | Mandatory evidence or an explicit unverified warning. | Tahir |
 | 3 Dec 2026 | R45 reads the additive unpaid invoice count from the legacy reconciliation preview. The count uses the same positive non-void balances as the collectible total. | Count in the existing pass. | Tahir |
 | 19 Nov 2026 | The workbook supplied under `docs/updated` is the canonical Database Plan v4. The repository copy is `docs/Schoolhouse-Database-Plan-v4.xlsx`. | Earlier local v4 copy or updated v4 copy. | Tahir, confirmed during repository sync |

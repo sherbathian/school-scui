@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -20,6 +21,8 @@ class PublicDirectoryController extends Controller
         'universities' => ['university', 'Universities'],
         'institutes' => ['training_institute', 'Training institutes'],
     ];
+
+    public const SEARCH_PARAMETERS = ['q', 'city', 'area', 'sort', 'view', 'board', 'level', 'has_fees'];
 
     public const CATEGORY_LABELS = ['schools' => 'School', 'colleges' => 'College', 'universities' => 'University', 'institutes' => 'Training institute'];
 
@@ -46,6 +49,7 @@ class PublicDirectoryController extends Controller
             ->orderBy('facilities.sort_order')->orderBy('facilities.name')->get(['school_facility.school_id', 'facilities.name'])->groupBy('school_id');
 
         return view('directory.home', [
+            'seoSchema' => [['@type' => 'Organization', 'name' => 'TaleemFinder', 'url' => self::seoUrl('directory.home')]],
             'savedSlugs' => $this->savedSlugs($request),
             'listings' => $listings,
             'facilities' => $facilities,
@@ -104,13 +108,29 @@ class PublicDirectoryController extends Controller
             ->when(($filters['sort'] ?? '') === 'recent', fn (Builder $query) => $query->orderByDesc('schools.published_at'))
             ->orderBy('schools.name')->orderBy('schools.id')->paginate(12)->withQueryString();
 
+        $location = implode(', ', array_filter([$selectedArea?->name, $selectedCity?->name]));
+        $title = $categoryName.($location ? ' in '.$location : '');
+        $seoNoindex = array_intersect(array_keys($request->query()), self::SEARCH_PARAMETERS) !== [];
+        $page = $listings->currentPage();
+        $parameters = $category ? array_filter(['category' => $category, 'citySlug' => $citySlug, 'areaSlug' => $areaSlug]) : [];
+        if (! $seoNoindex && $page > 1) {
+            $parameters['page'] = $page;
+        }
+        $seoCanonical = self::seoUrl($category ? 'directory.category' : 'directory.index', $parameters);
+        $seoTitle = $title.($page > 1 ? " · page {$page}" : '');
+        $type = $category ? Str::lower($categoryName) : 'institutions';
+        $seoDescription = $listings->total()." verified {$type}".($location ? " in {$location}" : '')
+            .'. Compare fees, boards, facilities and reviews.';
+        $seoSchema = [self::breadcrumbs([[$category ? self::CATEGORY_LABELS[$category] : 'Directory', $seoCanonical]])];
+
         return view('directory.index', [
             'savedSlugs' => $this->savedSlugs($request),
             'boards' => DB::table('boards')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'levels' => DB::table('education_levels')->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'listings' => $listings, 'category' => $category, 'filters' => $filters, 'cities' => $cities, 'areas' => $areas,
             'categoryLabel' => self::CATEGORY_LABELS[$category] ?? null,
-            'title' => $categoryName.($selectedArea ? ' in '.$selectedArea->name.', '.$selectedCity->name : ($selectedCity ? ' in '.$selectedCity->name : '')),
+            'title' => $title,
+            ...compact('seoCanonical', 'seoTitle', 'seoDescription', 'seoNoindex', 'seoSchema'),
         ]);
     }
 
@@ -131,12 +151,52 @@ class PublicDirectoryController extends Controller
                 ->orderBy("{$table}.sort_order")->orderBy("{$table}.name")->pluck("{$table}.name");
         }
 
+        $media = DB::table('school_media')->where('school_id', $school)->where('is_approved', true)->orderBy('sort_order')->get();
+        $category = collect(self::TYPES)->search(fn ($type) => $type[0] === $listing->institute_type);
+        $label = self::CATEGORY_LABELS[$category] ?? 'Institution';
+        $locality = $listing->area_name ?: $listing->city_name;
+        $seoCanonical = self::seoUrl('directory.profile', [$slug]);
+        $seoTitle = $listing->seo_title ?: $listing->name.' · '.$label.($locality ? ' in '.$locality : '');
+        $summary = trim(strip_tags($listing->tagline ?? '')) ?: trim(strip_tags($listing->description ?? ''));
+        $seoDescription = $listing->seo_description ?: trim(Str::substr($summary ?: strip_tags("Discover {$listing->name} on TaleemFinder."), 0, 160));
+        $photo = $media->first(fn ($item) => $item->kind === 'photo' && is_string($item->path)
+            && preg_match('~\Alisting-media/[A-Za-z0-9]+\.(?:jpg|jpeg|png|webp)\z~', $item->path)
+            && Storage::disk('public')->exists($item->path));
+        $image = $photo ? self::seoUrl('directory.media', [$slug, $photo->id]) : null;
+        $path = $listing->logo_path;
+        $logo = is_string($path) && preg_match('~\A(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif|avif)\z~i', $path)
+            && Storage::disk('public')->exists($path)
+            && in_array(Storage::disk('public')->mimeType($path), ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'], true)
+            ? self::seoUrl('directory.logo', [$slug]) : null;
+        $seoImage = $image ?? $logo;
+        $seoLargeImage = $image !== null;
+        $seoSchema = [array_filter([
+            '@type' => match ($listing->institute_type) {
+                'school' => 'School',
+                'college', 'university' => 'CollegeOrUniversity',
+                default => 'EducationalOrganization',
+            },
+            'name' => $listing->name, 'url' => $seoCanonical, 'description' => $listing->tagline,
+            'logo' => $logo, 'image' => $seoImage,
+            'address' => $listing->address_line ? array_filter([
+                '@type' => 'PostalAddress', 'streetAddress' => $listing->address_line,
+                'addressLocality' => $locality, 'addressCountry' => 'PK',
+            ]) : null,
+            'telephone' => $listing->phone,
+            'sameAs' => $listing->website_url && preg_match('/^https?:\/\//i', $listing->website_url) ? [$listing->website_url] : null,
+            'foundingDate' => $listing->established_year ? (string) $listing->established_year : null,
+        ]), self::breadcrumbs([
+            [$label, $category === false ? self::seoUrl('directory.index') : self::seoUrl('directory.category', [$category])],
+            [$listing->name, $seoCanonical],
+        ])];
+
         return view('directory.profile', [
             'listing' => $listing, 'savedSlugs' => $this->savedSlugs($request), 'tags' => $tags,
             'fees' => DB::table('school_listing_fees')->leftJoin('education_levels', 'education_levels.id', '=', 'school_listing_fees.education_level_id')
                 ->where('school_id', $school)->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
                 ->orderByDesc('effective_from')->orderBy('school_listing_fees.id')->get(['school_listing_fees.*', 'education_levels.name as level_name']),
-            'media' => DB::table('school_media')->where('school_id', $school)->where('is_approved', true)->orderBy('sort_order')->get(),
+            'media' => $media,
+            ...compact('seoCanonical', 'seoTitle', 'seoDescription', 'seoImage', 'seoLargeImage', 'seoSchema'),
             'reviews' => DB::table('reviews')->where('school_id', $school)->where('status', 'approved')->latest()->limit(6)
                 ->get(['rating', 'title', 'body', 'relationship', 'school_reply']),
             'programs' => DB::table('programs')->where('school_id', $school)->where('status', 'active')->orderBy('title')->get(),
@@ -270,10 +330,35 @@ class PublicDirectoryController extends Controller
         DB::table('school_stats_daily')->where($key)->increment($counter);
     }
 
+    public static function seoUrl(string $name, array $parameters = []): string
+    {
+        $host = app()->isProduction() ? 'taleemfinder.pk' : request()->getHttpHost();
+
+        return 'https://'.$host.route($name, $parameters, absolute: false);
+    }
+
+    private static function breadcrumbs(array $items): array
+    {
+        $items = [['Home', self::seoUrl('directory.home')], ...$items];
+
+        return [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(fn ($index, $item) => [
+                '@type' => 'ListItem', 'position' => $index + 1, 'name' => $item[0], 'item' => $item[1],
+            ], array_keys($items), $items),
+        ];
+    }
+
     public function sitemap(): Response
     {
+        $locations = $this->listings()->whereNotNull('cities.slug');
+        $typePaths = array_combine(array_column(self::TYPES, 0), array_keys(self::TYPES));
+
         return response()->view('directory.sitemap', [
-            'listings' => $this->listings()->reorder('schools.id')->cursor(),
+            'listings' => School::publicDirectory()->reorder('schools.id')->cursor(['slug', 'updated_at', 'published_at']),
+            'cities' => (clone $locations)->select('schools.institute_type', 'cities.slug as city')->distinct()->cursor(),
+            'areas' => $locations->whereNotNull('areas.slug')->select('schools.institute_type', 'cities.slug as city', 'areas.slug as area')->distinct()->cursor(),
+            'typePaths' => $typePaths,
         ])->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 

@@ -12,6 +12,13 @@ class ConfigureProductionPortals
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
+        if ($host === 'schoolhouse.pk') {
+            abort_unless($request->is('/', 'trial-requests'), 404);
+            URL::forceScheme('https');
+
+            return $next($request);
+        }
+
         if (in_array($host, ['taleemfinder.pk', 'admin.taleemfinder.pk'], true)) {
             URL::forceScheme('https');
         }

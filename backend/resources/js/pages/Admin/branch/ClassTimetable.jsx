@@ -1,3 +1,4 @@
+import { adminPath } from '../../../admin-path.js';
 import { useEffect, useState } from 'react';
 import { apiRequest } from './api.js';
 
@@ -61,6 +62,10 @@ export default function ClassTimetable({ schoolId, canManage, navigationGuard })
             <Picker label="Grade" options={choices.grades} value={selection.grade_id} onChange={value => select('grade_id', value)} />
             <Picker label="Section" options={sections} value={selection.section_id} onChange={value => select('section_id', value)} />
         </div>
+        {ready && <div className="flex justify-end">
+            <a className="admin-link-button" href={adminPath(`/branches/${schoolId}/timetable/print?${key}`)}
+                target="_blank" rel="noopener noreferrer">Print</a>
+        </div>}
         {ready ? <ClassGrid key={key} path={`${base}/timetable`} scope={selection} canManage={canManage} navigationGuard={navigationGuard} />
             : <p>{grade && !sections.length ? 'This grade has no active sections.' : 'Select an academic session, grade and section.'}</p>}
     </div>;

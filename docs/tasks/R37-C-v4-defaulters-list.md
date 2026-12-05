@@ -1,6 +1,6 @@
 # R37-C · V4 defaulters list
 
-Status: Approved by Tahir on 2 Dec 2026. Depends on R31, R32 and overdue policy approval. Frontend build: yes. Estimated implementation: 300–450 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Merged in PR #79. Depends on R31, R32 and overdue policy approval. Frontend build: yes. Estimated implementation: 300–450 changed lines.
 
 ## Goal
 Show authorized branch users who has an overdue v4 balance.

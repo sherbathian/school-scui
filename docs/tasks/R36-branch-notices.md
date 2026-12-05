@@ -1,6 +1,6 @@
 # R36 · Branch notices
 
-Status: Approved by Tahir on 2 Dec 2026. Frontend build: yes. Estimated implementation: 350–475 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Merged in PR #74. Frontend build: yes. Estimated implementation: 350–475 changed lines.
 
 ## Goal
 Publish and view simple branch notices for one approved audience.

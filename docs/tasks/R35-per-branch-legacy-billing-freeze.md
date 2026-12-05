@@ -1,6 +1,6 @@
 # R35 · Per-branch legacy billing freeze
 
-Status: Approved by Tahir on 1 Dec 2026. Depends on R31 merged and R7-C enablement. Frontend build: no.
+Status: Approved by Tahir on 1 Dec 2026. Merged in PR #78. Depends on R31 merged and R7-C enablement. Frontend build: no.
 
 ## Goal
 

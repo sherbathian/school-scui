@@ -111,16 +111,17 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R1 · Dashboard framework | done | The framework, four platform and branch widgets, and the student's monthly attendance are on main. |
 | R2 · Non-finance widgets | done | All role widgets are on main, including effective module adoption. |
 | R3 · Report centre v1 | done | All planned reports and the browser page registration fix are on main. |
+| R32 · Student discounts at charge creation | merged | Applies student discounts when charges are created. Merged in PR #72. |
 | R33 · Grace-period policy | Part 1 done, in review | Default grace and attendance/receipting exceptions implemented. Part 2 reminders pending. |
-| R34 · Plan tiers and trial | in review | Seeds five editable plans and starts a configurable trial for newly provisioned verified organisations. |
-| R35 · Per-branch legacy billing freeze | in review | Guards legacy invoice, payment and fee item writes while v4 posting is available. |
-| R36 · Branch notices | in review | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. |
-| R37-A · Printable v4 challans | in review | Adds a read-only student and billing-month print view from existing v4 charge amounts. Pilot with IFS first. |
-| R37-C · V4 overdue balances | in review | Adds overdue student balances to Finance with an as-of date, age filters and paging. |
-| R37-D · Paid v4 overdue report | in review | Adds branch totals, student rows, CSV export and A4 print to Reports. |
-| R37-E · Dashboard v4 cards | in review | Replaces legacy fee summaries when branch v4 posting is available. |
-| R38-A · Staff attendance records and API | in review | Branch-scoped register with transactional saves and distinct read/write permissions. R38-B screen pending. |
-| R38-B · Staff attendance register | in review | Adds the Branch Operations register, view-only access, UTC date selection and full-register saving. |
+| R34 · Plan tiers and trial | merged | Seeds five editable plans and starts a configurable trial for newly provisioned verified organisations. Merged in PR #88. |
+| R35 · Per-branch legacy billing freeze | merged | Guards legacy invoice, payment and fee item writes while v4 posting is available. Merged in PR #78. |
+| R36 · Branch notices | merged | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. Merged in PR #74. |
+| R37-A · Printable v4 challans | merged | Adds a read-only student and billing-month print view from existing v4 charge amounts. Pilot with IFS first. Merged in PRs #75 and #86. |
+| R37-C · V4 overdue balances | merged | Adds overdue student balances to Finance with an as-of date, age filters and paging. Merged in PR #79. |
+| R37-D · Paid v4 overdue report | merged | Adds branch totals, student rows, CSV export and A4 print to Reports. Merged in PR #80. |
+| R37-E · Dashboard v4 cards | merged | Replaces legacy fee summaries when branch v4 posting is available. Merged in PR #83. |
+| R38-A · Staff attendance records and API | merged | Branch-scoped register with transactional saves and distinct read/write permissions. Merged in PR #89. |
+| R38-B · Staff attendance register | merged | Adds the Branch Operations register, view-only access, UTC date selection and full-register saving. Merged in PRs #90 and #91. |
 | R39-A · Exam setup | merged | Exam setup API and workspace shipped. The list-first layout and shared sidebar link followed in PR #94. Merged in PRs #92 and #93. |
 | R39-B · Exam marks entry | merged | Marks API and workspace support entry, read-only viewing, and stale-register recovery. Merged in PRs #95 and #96. |
 | R39-C · Exam grading preview | merged | Grades from saved marks, examiner register preview, and read-only exam results. Merged in PR #97. |
@@ -128,13 +129,13 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-E · Audited result release | merged | The release API and workspace support release status and withdrawal controls. Merged in PRs #100 and #101. |
 | R39-F · Released student results | merged | Linked students can view and print their own active releases while currently enrolled in the released section. Merged in PR #102. |
 | R39-G1 · Verified guardian result access | merged | Branch Admins attest verification and consent, and can link and revoke an existing guardian account. Merged in PR #103. |
-| R39-G2 · Released guardian report cards | in review | Verified guardians can view and print linked students’ released results from My account. |
-| R40 · Per-branch Finance enablement | in review | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. |
-| R42 · Teacher assignments | in review | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. |
+| R39-G2 · Released guardian report cards | merged | Verified guardians can view and print linked students’ released results from My account. Merged in PR #122. |
+| R40 · Per-branch Finance enablement | merged | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. Merged in PR #77. |
+| R42 · Teacher assignments | merged | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. Merged in PRs #118, #119 and #120. |
 | R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |
 | R45 · Finance cutover check | merged | Read-only branch readiness, legacy overlap and unjournaled receivables checks. Merged in PR #106. |
-| R46 · Guardian-link audit | in review | Records verification and revocation atomically and exposes both actions through the branch Audit Log. |
-| R47 · Teacher marks entry | in review | Teachers can enter marks for their assigned subjects and sections. Branch Admins retain release and withdrawal controls. |
+| R46 · Guardian-link audit | merged | Records verification and revocation atomically and exposes both actions through the branch Audit Log. Merged in PR #121. |
+| R47 · Teacher marks entry | merged | Teachers can enter marks for their assigned subjects and sections. Branch Admins retain release and withdrawal controls. Merged in PR #123. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |
 | R5 follow-up · Audit Log navigation | merged | Shows the Audit Log sidebar link for users who can open the page. |
@@ -163,7 +164,20 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R8-A · Listing claim email verification | merged | Adds claim-bound email codes and requires mailbox verification before approval. |
 | R8-B · Listing and claim audit | merged | Records listing transitions and claim reviews, including competing declines. |
 | R9-A · School website admin acceptance | merged | Verifies website CRUD and local previews. Public school-site rendering and rollout remain pending. |
-| R9-B · Public school-site publishing | in review | Adds same-domain rendering for enabled branch sites and published pages. Production rollout remains pending. |
+| R9-B · Public school-site publishing | merged | Adds same-domain rendering for enabled branch sites and published pages. Production rollout remains pending. Merged in PR #48. |
+| Phase 1 gap audit | merged | Audits Phase 1 gaps and proposes task briefs. Merged in PR #73. No task brief. |
+| Report Centre navigation | merged | Shows Report Centre in authorized sidebars and retains branch navigation on report pages. Merged in PRs #81 and #82. No task brief. |
+| Admin branch navigation and filters | merged | Retains branch navigation across screens and compacts the branch selector. Merged in PRs #84 and #85. No task brief. |
+| TaleemFinder mobile | merged | Compacts mobile navigation and homepage search. Merged in PR #98. No task brief. |
+| TaleemFinder header | merged | Dismisses and aligns header dropdowns. Merged in PR #104. No task brief. |
+| TaleemFinder favicon and banner | merged | Adds a favicon and polishes the homepage banner. Merged in PR #107. No task brief. |
+| TaleemFinder account actions | merged | Makes account actions easier to find. Merged in PR #108. No task brief. |
+| Directory listing changes | merged | Moderates owner updates, makes the form responsive and moves reviews into Schoolhouse admin. Merged in PRs #109, #110 and #111. No task brief. |
+| Institution profile logos | merged | Shows published logos on institution profiles. Merged in PR #112. No task brief. |
+| Institution gallery viewer | merged | Opens profile photos in a gallery viewer. Merged in PR #114. No task brief. |
+| Directory sitemap compatibility | merged | Compiles the sitemap with PHP short tags enabled. Merged in PR #115. No task brief. |
+| TaleemFinder homepage polish | merged | Simplifies the homepage header and featured cards. Merged in PR #116. No task brief. |
+| Institution card polish | merged | Aligns institution cards and actions. Merged in PR #117. No task brief. |
 
 ---
 

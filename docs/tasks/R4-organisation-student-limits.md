@@ -1,6 +1,6 @@
 # R4 · Organisation student limits
 
-Status: Approved by Tahir. Depends on R3. Frontend build: no.
+Status: Approved by Tahir. Merged in PR #21. Depends on R3. Frontend build: no.
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # R46 · Guardian-link audit
 
-Status: Approved by Tahir
+Status: Approved by Tahir. Merged in PR #121.
 
 Record successful guardian result-link verification and revocation in the existing branch Audit Log. Save the audit entry in the same transaction as the link change. The link ID is the audit target.
 

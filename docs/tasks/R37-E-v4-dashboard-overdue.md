@@ -1,6 +1,6 @@
 # R37-E · Dashboard overdue indicator at cutover
 
-Status: Approved by Tahir on 2 Dec 2026. Depends on R37-C and dashboard policy approval. Frontend build: no. Estimated implementation: 95–145 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Merged in PR #83. Depends on R37-C and dashboard policy approval. Frontend build: no. Estimated implementation: 95–145 changed lines.
 
 ## Goal
 Prevent the dashboard from presenting legacy unpaid and monthly collection totals as current v4 figures.

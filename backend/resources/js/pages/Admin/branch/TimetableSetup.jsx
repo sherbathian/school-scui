@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ClassTimetable from './ClassTimetable.jsx';
 import { apiRequest } from './api.js';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -42,13 +43,32 @@ async function request(path, options) {
 }
 
 export default function TimetableSetup({ schoolId, access, navigationGuard }) {
+    const [tab, setTab] = useState('class');
+    const tabs = [['class', 'Class timetable'], ['periods', 'Periods and days']];
+    const guard = useRef(null);
+    const activeGuard = navigationGuard ?? guard;
+    function selectTab(next) {
+        if (next === tab || activeGuard.current?.() === false) return false;
+        setTab(next);
+        return true;
+    }
+
     return <section aria-label="Timetable" className="min-w-0">
-        <div role="tablist" aria-label="Timetable views" className="mb-4 border-b border-slate-200">
-            <button type="button" role="tab" id="timetable-periods-tab" aria-controls="timetable-periods-panel"
-                aria-selected="true" className="border-b-2 border-emerald-700 font-semibold">Periods and days</button>
+        <div role="tablist" aria-label="Timetable views" className="mb-4 flex flex-wrap gap-2 border-b border-slate-200">
+            {tabs.map(([id, label]) => <button key={id} type="button" role="tab" id={`timetable-${id}-tab`}
+                aria-controls="timetable-panel" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
+                className={tab === id ? 'border-b-2 border-emerald-700 font-semibold' : undefined}
+                onClick={() => selectTab(id)} onKeyDown={event => {
+                    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                    event.preventDefault();
+                    const next = tabs.find(([other]) => other !== id)[0];
+                    if (selectTab(next)) document.getElementById(`timetable-${next}-tab`)?.focus();
+                }}>{label}</button>)}
         </div>
-        <div role="tabpanel" id="timetable-periods-panel" aria-labelledby="timetable-periods-tab">
-            <PeriodsAndDays schoolId={schoolId} canManage={access === 'manage'} navigationGuard={navigationGuard} />
+        <div role="tabpanel" id="timetable-panel" aria-labelledby={`timetable-${tab}-tab`}>
+            {tab === 'class'
+                ? <ClassTimetable schoolId={schoolId} canManage={access === 'manage'} navigationGuard={activeGuard} />
+                : <PeriodsAndDays schoolId={schoolId} canManage={access === 'manage'} navigationGuard={activeGuard} />}
         </div>
     </section>;
 }

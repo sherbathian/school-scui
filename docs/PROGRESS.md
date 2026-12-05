@@ -143,6 +143,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R46 · Guardian-link audit | merged | Records verification and revocation atomically and exposes both actions through the branch Audit Log. Merged in PR #121. |
 | R47 · Teacher marks entry | merged | Teachers can enter marks for their assigned subjects and sections. Branch Admins retain release and withdrawal controls. Merged in PR #123. |
 | R48 · Institution comparison | in review | Adds profile headers, grouped public listing and fee details, a differences filter, and a horizontally scrollable mobile comparison. |
+| R49 · Directory grid and bulk listing actions | in review | Public directory defaults to Grid. Admins can verify or publish selected listings on the current page. |
 | R4 · Organisation student limits | merged | Enforces configured active-student caps on creation, activation and rejoin across an organisation. Commercial plan values remain unset. |
 | R5 · Administrative audit log | merged | Records membership, role and branch module changes. Adds a read-only page and explicit branch permission. |
 | R5 follow-up · Audit Log navigation | merged | Shows the Audit Log sidebar link for users who can open the page. |

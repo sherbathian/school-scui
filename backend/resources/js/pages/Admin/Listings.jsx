@@ -75,6 +75,14 @@ function PlacePicker({ cities, value = '', area = '', onChange, names = false })
 
 function ListingEditor({ listing, submit, busy, onError }) {
     const [cities, setCities] = useState([]);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [bulkResult, setBulkResult] = useState(null);
+    const rows = results?.data ?? [];
+    const selected = rows.filter(item => selectedIds.includes(item.id));
+    const eligible = {
+        verify: selected.filter(item => !item.verified_at),
+        publish: selected.filter(item => item.verified_at && item.status === 'active' && item.listing_status !== 'published'),
+    };
     useEffect(() => {
         const controller = new AbortController();
         api('admin/cities', 'GET', undefined, controller.signal).then(result => setCities(result.data))
@@ -191,15 +199,49 @@ function Workspace({ run, busy, onError }) {
         const query = new URLSearchParams({ page });
         for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
         api('admin/listings?' + query, 'GET', undefined, controller.signal).then(result => {
+            if (controller.signal.aborted) return;
             if (page > result.meta.last_page) setPage(result.meta.last_page);
             else setResults(result);
         }).catch(error => { if (!controller.signal.aborted) onError(error); });
         return () => controller.abort();
     }, [filters, page, revision, onError]);
 
+    function changePage(nextPage) {
+        if (busy) return;
+        setSelectedIds([]);
+        setBulkResult(null);
+        setResults(null);
+        setPage(nextPage);
+    }
+
     function filter(changes) {
-        setPage(1);
+        if (busy) return;
+        changePage(1);
         setFilters(current => ({ ...current, ...changes }));
+    }
+
+    function moderateSelected(operation) {
+        const targets = eligible[operation];
+        if (busy || !targets.length) return;
+
+        run(async () => {
+            const failures = [];
+            for (const item of targets) {
+                try {
+                    await api(`admin/listings/${item.id}/${operation}`, 'POST');
+                } catch {
+                    failures.push(`${item.name} (#${item.id})`);
+                }
+            }
+            setBulkResult({
+                label: operation === 'verify' ? 'Verification' : 'Publishing',
+                succeeded: targets.length - failures.length,
+                skipped: selected.length - targets.length,
+                failures,
+            });
+            setResults(null);
+            refresh(value => value + 1);
+        });
     }
 
     function moderate(id, operation, message) {
@@ -244,7 +286,7 @@ function Workspace({ run, busy, onError }) {
                 <Field label="Find a listing" type="search" value={search} maxLength={100}
                     placeholder="Search by institute name or slug" onChange={event => setSearch(event.target.value)} />
                 <Button type="submit" variant="outline"><NavigationIcon name="search" /> Search</Button>
-                <Button variant="outline" onClick={() => { setSearch(''); setPage(1); setFilters({}); }}>Clear filters</Button>
+                <Button variant="outline" onClick={() => { if (busy) return; setSearch(''); changePage(1); setFilters({}); }}>Clear filters</Button>
             </form>
             <div className="fields">
                 <Field label="Listing status"><select value={filters.listing_status ?? ''} disabled={Boolean(filters.needs_verification)}
@@ -254,8 +296,27 @@ function Workspace({ run, busy, onError }) {
                 <PlacePicker cities={cities} value={filters.city_id} area={filters.area_id}
                     onChange={(city_id, area_id) => filter({ city_id, area_id })} />
             </div>
-            <div className="table-scroll"><table><thead><tr><th>Institute</th><th>Status</th><th>Verification</th><th>Actions</th></tr></thead><tbody>
-                {results?.data.map(item => <tr key={item.id}><td><div className="listing-identity">
+            <div className="listing-row-actions" role="group" aria-label="Bulk listing actions">
+                <Button variant="outline" disabled={busy || !rows.length}
+                    onClick={() => setSelectedIds(selected.length === rows.length ? [] : rows.map(item => item.id))}>
+                    {rows.length > 0 && selected.length === rows.length ? 'Clear selection' : 'Select this page'}
+                </Button>
+                <span>{selected.length} selected</span>
+                <Button variant="outline" disabled={busy || !eligible.verify.length} onClick={() => moderateSelected('verify')}>Verify selected</Button>
+                <Button variant="outline" disabled={busy || !eligible.publish.length} onClick={() => moderateSelected('publish')}>Publish selected</Button>
+            </div>
+            {bulkResult && <div role="status">
+                <p>{bulkResult.label}: {bulkResult.succeeded} succeeded, {bulkResult.skipped} skipped, {bulkResult.failures.length} failed.</p>
+                {bulkResult.failures.length > 0 && <p>Failed listings: {bulkResult.failures.join(', ')}.</p>}
+            </div>}
+            <div className="table-scroll"><table><thead><tr><th scope="col">Select</th><th>Institute</th><th>Status</th><th>Verification</th><th>Actions</th></tr></thead><tbody>
+                {rows.map(item => <tr key={item.id}>
+                    <td><input type="checkbox" aria-label={`Select ${item.name} (#${item.id})`} disabled={busy}
+                        checked={selectedIds.includes(item.id)} onChange={event => {
+                            const checked = event.target.checked;
+                            setSelectedIds(current => checked ? [...current, item.id] : current.filter(id => id !== item.id));
+                        }} /></td>
+                    <td><div className="listing-identity">
                     <span className="listing-type-icon" data-type={item.institute_type}><NavigationIcon name={typeIcons[item.institute_type] ?? 'school'} /></span>
                     <div><Link className="listing-inline-link" href={adminPath(`/listings/${item.id}`)}>{item.name}</Link><small className="listing-context">
                     {[types[item.institute_type], cities.find(city => String(city.id) === String(item.city_id))?.name].filter(Boolean).join(' · ')}
@@ -302,12 +363,12 @@ function Workspace({ run, busy, onError }) {
                             </div>
                         </details>
                     </div></td></tr>)}
-                {!results?.data.length && <tr><td colSpan={4}>{results ? 'No listings match this filter.' : 'Loading listings…'}</td></tr>}
+                {!results?.data.length && <tr><td colSpan={5}>{results ? 'No listings match this filter.' : 'Loading listings…'}</td></tr>}
             </tbody></table></div>
             <nav className="pagination" aria-label="Listing pages">
-                <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                <Button variant="outline" disabled={busy || !results || page <= 1} onClick={() => changePage(page - 1)}>Previous</Button>
                 {results && <span>Page {page} of {results.meta.last_page}</span>}
-                <Button variant="outline" disabled={!results || page >= results.meta.last_page} onClick={() => setPage(page + 1)}>Next</Button>
+                <Button variant="outline" disabled={busy || !results || page >= results.meta.last_page} onClick={() => changePage(page + 1)}>Next</Button>
             </nav>
         </section>
     </>;

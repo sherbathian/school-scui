@@ -17,6 +17,8 @@ class ListingClaimVerificationCode extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
+            ->markdown('vendor.mail.branded-notification', ['brand' => 'TaleemFinder', 'brandUrl' => config('app.url')])
+            ->greeting('Hello,')
             ->subject('Verify your TaleemFinder listing claim')
             ->line('Your verification code is '.$this->code.'.')
             ->line('It expires in 10 minutes. If you did not request it, ignore this message.');

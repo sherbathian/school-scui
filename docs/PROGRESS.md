@@ -133,7 +133,8 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R40 · Per-branch Finance enablement | merged | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. Merged in PR #77. |
 | R42 · Teacher assignments | merged | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. Merged in PRs #118, #119 and #120. |
 | R43-A · Timetable periods and school days, Part 1 | merged | Adds branch timetable settings, chronological periods, API access and tier entitlements. Merged in PR #125. |
-| R43-A · Timetable setup screen, Part 2 | in review | Adds the Periods and days tab with branch-scoped viewing, validation and saving. |
+| R43-A · Timetable setup screen, Part 2 | merged | Adds the Periods and days tab with branch-scoped viewing, validation and saving. Merged in PR #126. |
+| R43-B1 · Class timetable slots and API | in review | Adds class slot saves, teacher clash enforcement, and conflict flags derived from teaching assignments. |
 | R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |
 | R45 · Finance cutover check | merged | Read-only branch readiness, legacy overlap and unjournaled receivables checks. Merged in PR #106. |
 | R46 · Guardian-link audit | merged | Records verification and revocation atomically and exposes both actions through the branch Audit Log. Merged in PR #121. |

@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R43-B1 stores one subject per timetable cell. Teacher assignments determine clashes and missing-teacher flags. Conflicting saves roll back, and a period with slots cannot be removed. | Lock affected periods and derive teachers from R42. | Tahir |
 | 5 Dec 2026 | R43-A2 places the Periods and days tab under Branch Operations → Academics → Timetable. The workspace uses the existing setup API and shows a read-only view during grace. | Reuse the branch navigation and authorization rules. | Tahir |
 | 5 Dec 2026 | R43 uses one period set per branch, Monday–Saturday by default, with chronological positions and in-place updates. Timetable depends on Academic setup and is granted to Starter, Growth, Standard, Custom and Trial. Branch Admins manage. Owners and group admins can read. | Teacher views follow in R43-C. The first version has no change audit or history. | Tahir |
 | 4 Dec 2026 | R47 allows teachers with `exam_marks.view` and an active staff link to read and save only assigned subject registers. Branch Admins retain full entry and release controls. | Reuse existing permissions with assignment checks on each request. | Tahir |

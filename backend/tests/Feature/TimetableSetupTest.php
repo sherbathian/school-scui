@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\School;
-use App\Models\TimetablePeriod;
 use App\Models\User;
 use App\Services\SchoolRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,18 +39,7 @@ class TimetableSetupTest extends TestCase
 
     public function test_periods_can_be_reordered_renamed_added_and_removed_without_replacing_ids(): void
     {
-        $period = new class extends TimetablePeriod {
-            public static bool $guard = true;
-
-            protected $table = 'timetable_periods';
-
-            public function inUse(): bool
-            {
-                return self::$guard && $this->position === 3;
-            }
-        };
-        $this->app->instance(TimetablePeriod::class, $period);
-        [, $url] = $this->branchSetup();
+        [$school, $url] = $this->branchSetup();
         $input = $this->input();
         $rows = $this->putJson($url, $input)->assertOk()->json('data.periods');
         $input['periods'] = [
@@ -65,9 +53,21 @@ class TimetableSetupTest extends TestCase
         $this->putJson($url, ['periods' => [$input['periods'][0], ['id' => $rows[1]['id']] + $input['periods'][1]]] + $input)
             ->assertUnprocessable()->assertJsonValidationErrors('periods.1.id');
         $third = DB::table('timetable_periods')->where('name', $removed['name'])->value('id');
+        $branch = ['school_id' => $school->id];
+        $class = $branch + ['grade_id' => DB::table('grades')->insertGetId($branch + ['title' => 'Grade 4']),
+            'section_id' => DB::table('sections')->insertGetId($branch + ['title' => 'A'])];
+        $subject = DB::table('subjects')->insertGetId($branch + ['title' => 'Mathematics']);
+        $session = DB::table('school_sessions')->insertGetId($branch + [
+            'title' => 'Demo', 'starts_on' => '2026-09-01', 'ends_on' => '2027-06-30']);
+        DB::table('grade_section')->insert($class);
+        DB::table('grade_subject')->insert($branch + ['grade_id' => $class['grade_id'], 'subject_id' => $subject]);
+        $slot = DB::table('timetable_slots')->insertGetId($class + ['school_session_id' => $session,
+            'subject_id' => $subject, 'day' => 1, 'timetable_period_id' => $third]);
+        $this->putJson($url, ['periods' => [...$input['periods'], ['id' => $third, 'ends_at' => '09:40'] + $removed]] + $input)
+            ->assertOk()->assertJsonPath('data.periods.2.ends_at', '09:40');
         $this->putJson($url, $input)->assertConflict()->assertJsonPath('message', 'A period used by the timetable cannot be removed.');
         $this->assertDatabaseCount('timetable_periods', 3);
-        $period::$guard = false;
+        DB::table('timetable_slots')->where('id', $slot)->delete();
         $this->putJson($url, $input)->assertOk()->assertJsonCount(2, 'data.periods');
         $this->assertDatabaseMissing('timetable_periods', ['id' => $third]);
     }

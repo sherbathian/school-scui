@@ -192,6 +192,8 @@ Route::middleware(['auth:sanctum', RestrictPersonalAccessToken::class, ResolveSc
     Route::post('/schools/{school}/students/{student}/enrollments', [StudentController::class, 'enroll']);
     Route::get('/schools/{school}/attendance', [AttendanceController::class, 'index']);
     Route::put('/schools/{school}/attendance', [AttendanceController::class, 'update']);
+    Route::get('/schools/{school}/timetable', [\App\Http\Controllers\Api\TimetableController::class, 'index'])->whereNumber('school');
+    Route::put('/schools/{school}/timetable', [\App\Http\Controllers\Api\TimetableController::class, 'update'])->whereNumber('school');
     Route::get('/schools/{school}/timetable/setup', [\App\Http\Controllers\Api\TimetableSetupController::class, 'show'])->whereNumber('school');
     Route::put('/schools/{school}/timetable/setup', [\App\Http\Controllers\Api\TimetableSetupController::class, 'update'])->whereNumber('school');
     Route::get('/schools/{school}/teaching-assignments', [TeachingAssignmentController::class, 'index'])->whereNumber('school');

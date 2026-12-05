@@ -12,7 +12,6 @@ class TimetablePeriod extends Model
 
     public function inUse(): bool
     {
-        // R43-B will check the class timetable slots here.
-        return false;
+        return TimetableSlot::where('school_id', $this->school_id)->where('timetable_period_id', $this->id)->exists();
     }
 }

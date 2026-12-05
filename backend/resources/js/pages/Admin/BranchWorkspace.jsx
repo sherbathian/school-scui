@@ -19,13 +19,14 @@ import StaffAttendanceRegister from './branch/StaffAttendanceRegister.jsx';
 import StaffManagement from './branch/StaffManagement.jsx';
 import StudentInquiries from './branch/StudentInquiries.jsx';
 import TeacherAssignments from './branch/TeacherAssignments.jsx';
+import TimetableSetup from './branch/TimetableSetup.jsx';
 import StudentRoster from './branch/StudentRoster.jsx';
 
 export default function BranchWorkspace(props) {
     return <Workspace key={props.branch?.id ?? 'choose'} {...props} />;
 }
 
-function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, examMarks, teachingAssignments, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
+function Workspace({ branch, branches, adminName, platform = true, schoolAccess, allowedModules, staffAttendance, examSetup, examMarks, teachingAssignments, timetableAccess, financePilotGrants = [], academicsEnabled: branchAcademicsEnabled }) {
     const confirmMarksNavigation = useRef(null);
     const [recordBusy, setRecordBusy] = useState(false);
     const [recordFeedback, setRecordFeedback] = useState(null);
@@ -53,7 +54,7 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
         return () => controller.abort();
     }, [branch, platform, allowedModules]);
 
-    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup, teachingAssignments)
+    const visible = visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup, teachingAssignments, timetableAccess)
         .map(section => section[0] === 'attendance' && staffAttendance
             ? [...section, ['staff-attendance', 'Staff attendance']]
             : section);
@@ -117,6 +118,10 @@ function Workspace({ branch, branches, adminName, platform = true, schoolAccess,
             </>;
         } else switch (module) {
             case 'academics':
+                if (activeView === 'timetable') {
+                    content = <TimetableSetup schoolId={branch.id} access={timetableAccess} navigationGuard={confirmMarksNavigation} />;
+                    break;
+                }
                 if (activeView === 'teacher-assignments') {
                     content = <TeacherAssignments school={school} canManage={teachingAssignments === 'manage'} />;
                     break;

@@ -1,6 +1,6 @@
 # R37-D · Paid v4 defaulters report
 
-Status: Approved by Tahir on 2 Dec 2026. Depends on R37-C. Frontend build: yes. Estimated implementation: 250–440 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Merged in PR #80. Depends on R37-C. Frontend build: yes. Estimated implementation: 250–440 changed lines.
 
 ## Goal
 Add the approved v4 overdue listing to the paid Report Centre.

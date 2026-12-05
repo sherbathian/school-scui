@@ -1,6 +1,6 @@
 # R38-B · Staff attendance register
 
-Status: Approved by Tahir. Implementation in review. Depends on R38-A. Frontend build: yes. Estimated implementation: 200–420 changed lines.
+Status: Approved by Tahir. Merged in PRs #90 and #91. Depends on R38-A. Frontend build: yes. Estimated implementation: 200–420 changed lines.
 
 ## Goal
 Let authorized branch staff use the attendance API from Branch Operations.

@@ -1,6 +1,6 @@
 # R42 · Teacher assignments
 
-Status: Approved by Tahir. Part 1 in review. Frontend build: no.
+Status: Approved by Tahir. Merged in PRs #118, #119 and #120. Frontend build: no.
 
 ## Approved policy
 

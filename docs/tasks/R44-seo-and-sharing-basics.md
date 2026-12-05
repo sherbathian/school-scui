@@ -1,6 +1,6 @@
 # R44 · SEO and sharing basics
 
-Status: Approved by Tahir. In review. Frontend build: no.
+Status: Approved by Tahir. Merged in PR #113. Frontend build: no.
 
 ## Scope
 

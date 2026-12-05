@@ -1,6 +1,6 @@
 # R32 · Student discounts at charge creation
 
-Status: Approved by Tahir on 1 Dec 2026. Depends on R31 merged. Frontend build: no.
+Status: Approved by Tahir on 1 Dec 2026. Merged in PR #72. Depends on R31 merged. Frontend build: no.
 
 ## Goal
 

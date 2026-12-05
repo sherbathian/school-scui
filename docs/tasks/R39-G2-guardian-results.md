@@ -1,6 +1,6 @@
 # R39-G2 · Released guardian report cards
 
-Status: Approved by Tahir. Depends on R39-G1. Frontend build: yes. Estimated implementation: 210–390 changed lines.
+Status: Approved by Tahir. Merged in PR #122. Depends on R39-G1. Frontend build: yes. Estimated implementation: 210–390 changed lines.
 
 ## Goal
 Allow verified guardians to see the approved released results of linked students.

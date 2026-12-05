@@ -348,3 +348,9 @@ R35 legacy billing retirement checklist (a separate task)
 
 - [ ] Complete a clean month-end close.
 - [ ] Run the R7-A parallel reconciliation report and confirm zero unexplained variance for two to three consecutive months.
+
+## R45 · Schoolhouse marketing
+
+| Branch | Behaviour | Status |
+| --- | --- | --- |
+| `r45/schoolhouse-marketing` | Marketing homepage and public trial intake on `schoolhouse.pk`, with existing Schoolhouse sign-in and Demo Requests review. | Application ready for review. Production domain setup and acceptance pending. |

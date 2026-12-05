@@ -29,6 +29,12 @@ Route::domain('{subdomain}.taleemfinder.pk')
         'page' => '.*',
     ])->name('school-site.host');
 
+Route::domain('schoolhouse.pk')->group(function (): void {
+    Route::view('/', 'marketing.home')->name('marketing.home');
+    Route::post('/trial-requests', \App\Http\Controllers\MarketingTrialRequestController::class)
+        ->middleware('throttle:5,10,schoolhouse-trial')->name('marketing.trial-requests.store');
+});
+
 Route::get('/', [PublicDirectoryController::class, 'home'])->name('directory.home');
 Route::get('/directory', [PublicDirectoryController::class, 'index'])->name('directory.index');
 Route::get('/{category}/{citySlug?}/{areaSlug?}', [PublicDirectoryController::class, 'index'])

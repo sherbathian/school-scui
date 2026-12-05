@@ -111,6 +111,11 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/guardian-results', GuardianResultController::class)->name('admin.guardian.results');
 
+    Route::get('/branches/{school}/timetable/print', [\App\Http\Controllers\TimetablePrintController::class, 'classGrid'])
+        ->whereNumber('school')->name('admin.timetable.print');
+    Route::get('/branches/{school}/timetable/print-teacher', [\App\Http\Controllers\TimetablePrintController::class, 'teacherGrid'])
+        ->whereNumber('school')->name('admin.timetable.print-teacher');
+
     Route::get('/audit-log', \App\Http\Controllers\AdminAuditLogController::class)->name('admin.audit-log');
 
     Route::get('/reports', \App\Http\Controllers\AdminReportController::class)->name('admin.reports.index');
@@ -295,6 +300,10 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
                 ->whereHas('permissions', fn ($query) => $query->where('name', 'timetable.manage'))->exists());
         $timetableAccess = $canManage && ! $timetableModule['read_only'] ? 'manage'
             : ($user->hasSchoolPermission($school, 'timetable.view') ? 'view' : null);
+    }
+    if (($timetableModule['enabled'] ?? false)
+        && app(\App\Services\TeacherTimetableAccess::class)->staffId($user, $school) !== null) {
+        $timetableAccess = 'own';
     }
     $schoolAccess = [];
     foreach (['members' => 'users.manage', 'roles' => 'roles.manage'] as $section => $permission) {

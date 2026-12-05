@@ -12,6 +12,13 @@ class PublicDirectoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_directory_defaults_to_grid_and_respects_explicit_list_view(): void
+    {
+        $this->get('/schools')->assertOk()->assertSee('class="results card-grid"', false);
+        $this->get('/schools?view=list')->assertOk()->assertSee('class="results"', false)
+            ->assertDontSee('class="results card-grid"', false);
+    }
+
     public function test_institution_categories_share_card_controls_and_published_fees(): void
     {
         foreach (['schools' => 'school', 'colleges' => 'college', 'universities' => 'university', 'institutes' => 'training_institute'] as $path => $type) {

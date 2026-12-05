@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R49 keeps verification and publishing separate, with page-scoped selection and the existing audited listing actions. | Use the public grid by default and retain the List option. | Tahir |
 | 5 Dec 2026 | R33 Part 2 records organisation-level subscription reminders in subscription_reminders. Partial deliveries record the successful count and close that reminder; total failures can retry within the catch-up window. | Reuse the configured mail transport and keep branch audit records branch-scoped. | Tahir |
 | 5 Dec 2026 | R48 retains the three-institution browser shortlist and uses current public listing fees by education level. Differences can be filtered through the comparison URL. | Reuse public profile data and render comparisons server-side. | Codex, within Tahir’s approved scope |
 | 5 Dec 2026 | R43-C2 gives authorized branch users a read-only By teacher tab and print buttons. Teachers see only My timetable, with session choices from their own assignments. | Reuse the C1 read and print routes. | Tahir |

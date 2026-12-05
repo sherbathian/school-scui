@@ -11,7 +11,7 @@
 <div class="wrap directory-grid">
     <aside class="filters"><h2>Filter directory</h2>
         <form action="{{ $action }}" method="get">
-            <input type="hidden" name="view" value="{{ $filters['view'] ?? 'list' }}">
+            <input type="hidden" name="view" value="{{ $filters['view'] ?? 'grid' }}">
             <input type="hidden" name="q" value="{{ $filters['q'] ?? '' }}">
             <label>City<select name="city"><option value="">All cities</option>@foreach($cities as $city)
                 <option value="{{ $city->slug }}" @selected(($filters['city'] ?? '') === $city->slug)>{{ $city->name }}</option>
@@ -36,11 +36,11 @@
             <nav class="listing-actions" aria-label="Results layout">
                 @foreach(['list' => 'List', 'grid' => 'Grid'] as $mode => $label)
                     <a class="button outline small" href="{{ request()->fullUrlWithQuery(['view' => $mode]) }}"
-                        @if(($filters['view'] ?? 'list') === $mode) aria-current="true" @endif>{{ $label }}</a>
+                        @if(($filters['view'] ?? 'grid') === $mode) aria-current="true" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
         </div>
-        <div @class(['results', 'card-grid' => ($filters['view'] ?? '') === 'grid'])>
+        <div @class(['results', 'card-grid' => ($filters['view'] ?? 'grid') === 'grid'])>
             @forelse($listings as $listing) @include('directory.card')
             @empty <p class="empty">No published profiles match your search. Try a different city or keyword.</p> @endforelse
         </div>

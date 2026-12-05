@@ -16,7 +16,7 @@ const sections = [
     ['expenses', 'Expenses', ['expense-heads', 'Expense heads'], ['expense-add', 'Add expenses'], ['expense-search', 'Expenses list']],
 ];
 
-export function visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup = null, teachingAssignments = null) {
+export function visibleBranchSections(modules, platform, branchAcademicsEnabled, financePilotGrants, examSetup = null, teachingAssignments = null, timetableAccess = null) {
     const visible = sections.filter(([module]) => modules.includes(module))
         .map(([key, label, ...views]) => [key, label, ...views.filter(([view]) =>
             platform || (!['student-transfers', 'student-fee-discounts'].includes(view)
@@ -28,6 +28,11 @@ export function visibleBranchSections(modules, platform, branchAcademicsEnabled,
         const academics = visible.find(([key]) => key === 'academics');
         if (academics) academics.push(['exams', 'Exams']);
         else visible.push(['academics', 'Academics', ['exams', 'Exams']]);
+    }
+    if (timetableAccess && modules.includes('timetable')) {
+        const academics = visible.find(([key]) => key === 'academics');
+        if (academics) academics.push(['timetable', 'Timetable']);
+        else visible.push(['academics', 'Academics', ['timetable', 'Timetable']]);
     }
     if (financePilotGrants.length) {
         visible.push(['finance-pilot', 'Finance pilot', ['finance-pilot', 'Receipt workspace']]);

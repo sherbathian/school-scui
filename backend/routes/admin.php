@@ -284,6 +284,18 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         $academics = $branchModules->firstWhere('slug', 'academics');
         $teachingAssignments = $canManage && ! $academics['read_only'] ? 'manage' : 'view';
     }
+    $timetableAccess = null;
+    $timetableModule = $branchModules->firstWhere('slug', 'timetable');
+    if (($timetableModule['enabled'] ?? false) && in_array('timetable', $allowedModules, true)) {
+        $adminRoles = ['admin', 'school_admin'];
+        $isBranchAdmin = $user->schools()->whereKey($school->id)->wherePivot('is_active', true)
+            ->wherePivotIn('role', $adminRoles)->exists();
+        $canManage = $isBranchAdmin && ($user->hasSchoolPermission($school, 'timetable.manage')
+            || $user->roles()->where('roles.team_id', $school->id)->whereIn('roles.name', $adminRoles)
+                ->whereHas('permissions', fn ($query) => $query->where('name', 'timetable.manage'))->exists());
+        $timetableAccess = $canManage && ! $timetableModule['read_only'] ? 'manage'
+            : ($user->hasSchoolPermission($school, 'timetable.view') ? 'view' : null);
+    }
     $schoolAccess = [];
     foreach (['members' => 'users.manage', 'roles' => 'roles.manage'] as $section => $permission) {
         if ($accessibleBranches->contains(fn (School $item) => $user->hasSchoolPermission($item, $permission))) {
@@ -306,6 +318,7 @@ $accessPage = function (Request $request, string $screen, ?int $branch = null) u
         'teacherMarkAssignments' => $teacherMarkAssignments,
         'teacherMarksReadOnly' => $teacherMarksReadOnly,
         'teachingAssignments' => $teachingAssignments,
+        'timetableAccess' => $timetableAccess,
         'operations' => $platform || $financePilotGrants !== [] || $accessibleBranches->contains(fn (School $item) => $user->schoolhouseOperationModules($item) !== []),
         'allowedModules' => array_values(array_intersect($enabledModules, $allowedModules)),
         'academicsEnabled' => in_array('academics', $enabledModules, true) && $user->hasSchoolPermission($school, 'academics.view'),

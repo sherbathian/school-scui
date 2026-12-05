@@ -75,14 +75,6 @@ function PlacePicker({ cities, value = '', area = '', onChange, names = false })
 
 function ListingEditor({ listing, submit, busy, onError }) {
     const [cities, setCities] = useState([]);
-    const [selectedIds, setSelectedIds] = useState([]);
-    const [bulkResult, setBulkResult] = useState(null);
-    const rows = results?.data ?? [];
-    const selected = rows.filter(item => selectedIds.includes(item.id));
-    const eligible = {
-        verify: selected.filter(item => !item.verified_at),
-        publish: selected.filter(item => item.verified_at && item.status === 'active' && item.listing_status !== 'published'),
-    };
     useEffect(() => {
         const controller = new AbortController();
         api('admin/cities', 'GET', undefined, controller.signal).then(result => setCities(result.data))
@@ -186,6 +178,14 @@ function Workspace({ run, busy, onError }) {
     const [revision, refresh] = useState(0);
     const [results, setResults] = useState(null);
     const [cities, setCities] = useState([]);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [bulkResult, setBulkResult] = useState(null);
+    const rows = results?.data ?? [];
+    const selected = rows.filter(item => selectedIds.includes(item.id));
+    const eligible = {
+        verify: selected.filter(item => !item.verified_at),
+        publish: selected.filter(item => item.verified_at && item.status === 'active' && item.listing_status !== 'published'),
+    };
 
     useEffect(() => {
         const controller = new AbortController();

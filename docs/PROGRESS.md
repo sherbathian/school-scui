@@ -112,7 +112,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R2 · Non-finance widgets | done | All role widgets are on main, including effective module adoption. |
 | R3 · Report centre v1 | done | All planned reports and the browser page registration fix are on main. |
 | R32 · Student discounts at charge creation | merged | Applies student discounts when charges are created. Merged in PR #72. |
-| R33 · Grace-period policy | Part 1 done, in review | Default grace and attendance/receipting exceptions implemented. Part 2 reminders pending. |
+| R33 · Grace-period policy | Part 1 merged in PR #87, Part 2 in review | Adds scheduled owner reminders, an organisation-level delivery record and email branding. |
 | R34 · Plan tiers and trial | merged | Seeds five editable plans and starts a configurable trial for newly provisioned verified organisations. Merged in PR #88. |
 | R35 · Per-branch legacy billing freeze | merged | Guards legacy invoice, payment and fee item writes while v4 posting is available. Merged in PR #78. |
 | R36 · Branch notices | merged | Adds branch staff notices and server-enforced publishing. See the [MVP gap audit](MVP-GAP-AUDIT.md) for remaining proposals. Merged in PR #74. |

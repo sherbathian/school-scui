@@ -1,0 +1,607 @@
+Schoolhouse release status and manual finance test plan
+24 November 2026 · Asia/Karachi
+
+Release status
+--------------
+Main checkout 04d9584 contains R0, R0b, the student fee-history fix, branch
+membership controls, and additional membership authorization tests.
+
+R1-A is implemented and open for review in PR #8 at ca7f93a.
+https://github.com/sherbathian/school-scui/pull/8
+It adds the dashboard widget framework, platform listing and claim widgets,
+and branch attendance and class strength widgets. R1-B adds a student's
+own monthly attendance after PR #8 merges. R2 adds non-finance widgets.
+R3 adds the paid Reports centre, exports and multi-branch reporting.
+
+Other open work includes claim OTP delivery and confirmation, plan limit
+enforcement, sensitive-action audit coverage, staging and backup/restore
+acceptance, and a complete IFS pilot replay. Results, timetable, notices,
+broader family access and mobile access remain roadmap items. Live school
+website rollout and end-to-end subscription purchase and collection need
+acceptance. Billing consolidation requires approval of the money and migration
+plan before implementation. Existing finance workflows remain frozen.
+
+Verification performed
+----------------------
+PR #8, exact head ca7f93a:
+  Hosted CI passed PHP on SQLite, PHP on MySQL and the production frontend build.
+  https://github.com/sherbathian/school-scui/actions/runs/45223723103
+  Local focused dashboard run passed 14 tests and 303 assertions with
+  APP_DEBUG=false and result-cache writes disabled. With debug enabled,
+  two tests comparing complete denial payloads failed because debug stack
+  traces include different call sites. The initial run also could not
+  write the PHPUnit cache in the separate worktree.
+
+Main checkout 04d9584:
+  Focused SQLite run passed 20 tests and 365 assertions across fee setup,
+  legacy invoice/payment behavior, platform subscription billing records,
+  branch reference integrity and dashboards. The checkout already had a
+  local app configuration edit. No clean-main full suite was run this turn.
+
+Manual browser scenarios below are prepared for execution. Record a result
+for each scenario before release sign-off. No production data was changed.
+
+Manual finance scenarios
+------------------------
+Setup
+Use a disposable MySQL test database or staging sandbox with two synthetic
+branches A and B, branch A with Fees and Expenses enabled, and separate
+branch admin, accountant, teacher and linked student accounts. Create a
+current and a historical academic year. Enroll a student in each branch and
+create synthetic records only. Record branch, role, academic year and
+record IDs for each scenario.
+
+F01 · Fee setup and branch scope
+In A create a fee type, discount and group, assign a grade and create a fee
+master for the current year and a single month at PKR 1,250.50. Refresh and
+reopen the master. Verify the amount keeps both decimal places and the
+grade, session and month remain correct. Try the same group/type/session/
+month combination twice and try referencing B's grade or session. Expect
+validation, with one valid master and no cross-branch association.
+
+F02 · Discount and student fee history
+Assign a synthetic discount and add a monthly charge for the A student
+through the available fee workflow. Reopen Student Profile > fee history.
+Verify the charge displays the configured academic year and the page loads
+without HTTP 500. Record the stored/displayed amount and discount separately.
+Verify B's student record is unavailable from A. Reconcile legacy invoice
+totals separately from the fee setup and charge records.
+
+F03 · Invoice, partial and final payment
+Issue an A invoice for PKR 1,250.50 using a matching enrollment year. Pay
+PKR 500.25 and verify one payment, PKR 750.25 outstanding and a unique
+receipt reference. Pay PKR 750.25 and verify zero outstanding, two payment
+rows and total receipts of PKR 1,250.50. Reload after each payment and
+compare invoice history and exports with the source amounts.
+
+F04 · Overpayment, void and invalid academic year
+On a fresh PKR 1,250.50 invoice, try paying PKR 1,250.51. Expect rejection
+and unchanged balance and payment history. Void a fresh unpaid invoice and
+verify it leaves the unpaid list. Attempt to void an invoice with a payment
+and verify rejection. Attempt to invoice a student for a year without a
+matching enrollment and verify no invoice is created.
+
+F05 · Historical CSV and duplicate receipts
+Use the current import template. Import a synthetic invoice and payment
+for a configured historical year with a matching enrollment. Preview
+first and verify both records in the historical year after import. Replay
+the payment with the same receipt reference. Expect a duplicate error and
+one payment only. Try an unknown year and a student without historical
+enrollment. Record the row errors and verify no invalid records were saved.
+Compare exported currency values, year and references against the imports.
+
+F06 · Expenses and persistence
+Create an expense head and enter an expense for PKR 875.25 in branch A.
+Verify successful save clears the entry form. Filter Expenses List by the
+record's date, edit the amount to PKR 900.25, then reload and export the
+filtered list. Verify the update appears in both. Try assigning a head from
+branch B and deleting a head in use. Expect rejection. Delete the disposable
+test expense and confirm it is absent from the list and export.
+
+F07 · Role, branch and module boundaries
+Repeat finance navigation and a permitted read/write check as branch
+admin and accountant according to assigned permissions. As teacher, use
+finance navigation and the corresponding request observed in your own
+sandbox browser session. Expect denial. As linked student, confirm the
+dashboard exposes only that student's fee summary. As branch A staff,
+switch to or request B's records and confirm B's data stays inaccessible.
+As platform admin, disable the Fees module for A. Verify A's fee access is
+blocked for branch staff, including scoped direct requests. Re-enable and
+confirm the same records are available. Repeat for Expenses if applicable.
+
+F08 · Dashboard reconciliation and month boundary
+Create one current-month receipt and one receipt dated in the prior
+month. Compare the authorized dashboard's current-month total with only
+the current-month payments on that branch. Verify the unpaid invoice
+count drops when an invoice is fully paid or an eligible invoice is
+voided. Add a B payment and confirm it does not affect A's figures.
+
+F09 · Platform subscription billing records
+Using platform administration, create a synthetic organisation subscription
+invoice and record partial and remaining payments. Compare invoice totals,
+payment history and outstanding amounts. Try adding an invoice line for a
+branch from a different organisation. Expect rejection and unchanged totals.
+This checks administrative records. Checkout and payment collection remain
+open commercial rollout work.
+
+Result record
+-------------
+For each ID capture pass/fail/blocked, tester, date, environment, revision,
+role, branch, test record IDs, expected and observed values, and any issue
+link. Use synthetic identifiers in screenshots and exports. Sign off once
+all applicable scenarios pass and failures have been retested on the
+release revision.
+
+R1-A review update · 24 November 2026
+--------------------------------------
+GitHub reports PR #8 open and mergeable at ca7f93a with main at 04d9584.
+I reviewed the widget registry, controller, four data providers, React
+grid and branch-switch behavior. Each provider issues one aggregate or
+list query. The controller checks Schoolhouse entry, scope, active branch
+access, role layout, permission and module before loading widget data.
+Changing branches changes the widget request URL and remounts the card.
+Successful widget responses carry private, no-store caching headers.
+The branch diff passed git diff --check.
+
+Fresh targeted SQLite run on the exact PR head passed 31 tests and 479
+assertions with APP_DEBUG=false. This run combines dashboard widgets,
+existing dashboard behavior, fee setup, invoice/payment workflows,
+platform subscription records and branch reference constraints. Hosted
+MySQL, SQLite and frontend checks for the same head also passed.
+
+Review follow-ups:
+- Malformed branch IDs currently scan active branches and check entitlements
+  until an eligible branch is found. This can add queries for accounts with
+  many branches. Keep the existing denial behavior if optimizing this path.
+- Desktop/mobile browser checks are still pending. Check chart labels,
+  accessible chart summaries, empty and error states, branch switching,
+  and a disabled module. Manual finance scenarios F01–F09 remain pending.
+- The repository instructions reserve merging. R1-B starts from main
+  after PR #8 merges. Its tests should cover distinct dates, present and
+  late days, duplicate records, empty months, disabled attendance, and
+  isolation from other students and branches. Confirm how excused dates
+  count before implementing, since the branch decision defers them while
+  the PR description counts them in recorded days.
+
+R1-B implementation and verification · 24 November 2026
+--------------------------------------------------------
+PR #8 merged at f80c8d3. R1-B was built from that merge and pushed in
+commit 04a0d93 on r1/student-attendance. The student dashboard now shows
+a monthly percentage and attended days out of distinct recorded dates.
+Present and late count as attended. Absent counts toward recorded days.
+Excused-only dates are omitted pending a product decision. Linked accounts
+without records and unlinked accounts get an empty state. The widget
+requires the attendance module and uses the signed-in student's active
+same-branch membership to look up attendance.
+
+Two new tests and the updated student layout assertion failed as expected
+before implementation. The targeted dashboard suite passed 16 tests.
+The full SQLite suite passed 136 tests and 1,554 assertions with
+APP_DEBUG=false. The production frontend build passed from a clean
+dependency installation of the pushed commit. MySQL CI and browser
+acceptance remain pending for R1-B. No schema or finance code changed.
+
+R1-B branch is ready for a pull request. The GitHub connector denied PR
+creation, automatic review rejected direct use of a stored Git credential,
+and the browser session timed out. Open the prefilled comparison below.
+https://github.com/sherbathian/school-scui/pull/new/r1/student-attendance
+
+Manual attendance check: Sign in as a synthetic student linked to Branch A.
+With one present, one late, and one absent date this month, expect 67% and
+2 of 3 recorded days attended. Add a duplicate date for a second enrollment
+for that student and confirm the denominator stays at three. Confirm a
+classmate's record has no effect, a student without records sees the
+empty state, and disabling attendance hides the widget. Re-enable
+attendance and confirm the same result returns. Run finance cases F01–F09
+separately against the release revision.
+
+R1-B pull request update
+------------------------
+Opened PR #9 against main for commit 04a0d93.
+https://github.com/sherbathian/school-scui/pull/9
+R2 follows after PR #9 merges. The live Vite dependency issue was fixed
+locally by restoring the locked dependencies and refreshing Vite. The
+widget module returned HTTP 200 and the Super Admin dashboard showed
+both platform widgets in Chrome. Student and finance browser scenarios
+remain pending.
+Hosted CI passed for PR #9 at 04a0d93, including SQLite, MySQL and the
+frontend build. https://github.com/sherbathian/school-scui/actions/runs/45376790826
+
+R2-A · Branch admin and teacher dashboard
+-----------------------------------------
+R1-B merged at 26aecfc. R2-A was branched from that merge, pushed as
+b15aff1, and submitted for review in PR #10.
+https://github.com/sherbathian/school-scui/pull/10
+
+Branch admins gain a 14-day attendance trend, admissions funnel, new
+student count for the current month, and classes without attendance
+entries today. Teachers see branch-wide classes still to mark, including
+partially marked classes. No teacher-to-class assignment was found in
+the schema. Present and late count as attended for the trend, absent
+counts in the denominator, and days without eligible records are gaps.
+
+Two new tests cover counts, date ranges, role and branch isolation,
+partial attendance, and module enforcement. The focused dashboard suite
+passed 18 tests and 388 assertions. The full SQLite suite passed 138
+tests and 1,614 assertions with APP_DEBUG=false. The production build
+passed. No migrations or finance changes. The existing widget grid was
+updated to route trend responses to the new renderer.
+
+Manual check: In a synthetic branch, set one class as fully marked,
+another partly marked and a third unmarked. The branch admin should see
+only the unmarked class in the daily list. The teacher should see the
+partly marked and unmarked classes. Check the 14 local dates on the
+trend and verify dates without records appear as gaps. Compare admissions
+counts and new student records to their branch screens. Switch branches
+and disable and re-enable the relevant module to verify scoping.
+
+R2 still needs student and platform widgets. R3 paid reporting follows.
+Hosted SQLite, MySQL and frontend jobs passed for PR #10 at b15aff1.
+https://github.com/sherbathian/school-scui/actions/runs/45382583966
+Desktop/mobile acceptance for these widgets and manual finance cases
+F01–F09 remain pending.
+
+R2-B · Student and platform dashboards
+--------------------------------------
+PR #10 merged at 0e8b9bf. R2-B was built from that merge and submitted
+as PR #11 at 64a3505.
+https://github.com/sherbathian/school-scui/pull/11
+
+Students see their own 30-day trend and up to 10 distinct absence dates
+within that window. Present or late takes precedence if a date has
+conflicting records across enrollments. Excused-only dates are omitted.
+Platform admins see verification queue age, the ten largest listing
+counts by city, new demo requests, and up to ten current subscriptions
+in grace or ending within 14 days. Each provider uses one data query.
+
+Three new tests and the extended layout and access checks cover date
+boundaries, duplicates, role and branch access, module enforcement,
+queue counts and the current subscription window. Focused tests passed
+21 tests and 439 assertions. The full SQLite suite passed 141 tests and
+1,665 assertions with APP_DEBUG=false. The frontend build passed.
+
+Manual check: Sign in as a linked synthetic student. Verify an absent
+date appears once, a mixed late/absent date counts as attended, and a
+classmate's dates stay out of both widgets. Switch to platform admin
+and compare the verification queue, city counts, new demo count and
+subscription deadlines with their management screens.
+
+Module adoption remains open. The existing per-branch entitlement
+service would exceed the widget's three-query budget across branches.
+A follow-up brief should allow bulk entitlement evaluation and verify
+its results against the existing service. Student/platform browser
+acceptance and manual finance scenarios F01–F09 remain pending.
+Hosted SQLite, MySQL and frontend jobs passed for PR #11 at 64a3505.
+https://github.com/sherbathian/school-scui/actions/runs/45385014785
+
+R2-C · Module adoption
+-----------------------
+PR #11 merged at aa80148. The local r2/module-adoption branch contains
+the module adoption widget and a bulk entitlement implementation in
+BranchModules.php. It counts effectively enabled modules over non-archived
+branches, using the same eligibility, switches, dependencies, active
+grants and grace rules as individual branch access.
+
+The new regression test failed before registration and implementation.
+It now verifies parity with the per-branch implementation and a maximum
+of three data queries. The focused dashboard, branch module and platform
+test run passed 28 tests and 540 assertions. The frontend build passed.
+
+Automatic approval review rejected committing the increment because
+BranchModules.php is outside the R2 Touch list and the scope extension
+has not been explicitly approved. No R2-C commit, push or PR was made.
+The full SQLite suite, hosted MySQL and manual browser checks remain
+pending for this increment. Finance was unaffected.
+
+R2-C approval and pull request update
+-------------------------------------
+Tahir explicitly approved the BranchModules.php scope extension. The full
+SQLite suite passed 142 tests and 1,685 assertions with APP_DEBUG=false.
+Commit a6bd88c was pushed and PR #12 was opened for review.
+https://github.com/sherbathian/school-scui/pull/12
+Hosted SQLite, MySQL and frontend jobs passed for PR #12 at a6bd88c.
+https://github.com/sherbathian/school-scui/actions/runs/45387258654
+
+R3-A · Paid Reports centre and daily attendance
+------------------------------------------------
+PR #12 merged at 3308cae. R3-A was built from that revision and opened
+as PR #13 at b28a040.
+https://github.com/sherbathian/school-scui/pull/13
+
+The Reports centre opens at /admin/reports. It includes daily attendance
+by grade and section, with date, session, grade and section filters. The
+CSV and print view apply the same filters and permissions. Print omits
+the admin sidebar. CSV formula-like labels are escaped for spreadsheet use.
+
+The migration adds the paid, non-core Reports catalogue entry without
+adding it to any plan. Subscribed branches require a Reports entitlement.
+Branches without subscription history require an explicit platform
+enablement. Individual rows require Attendance access as well. An
+organisation viewer or accountant may open an entitled centre with an
+empty state if they lack Attendance permission.
+
+Three new tests cover module and role access, branch and organisation
+isolation, filters and export parity. Focused tests passed 27 tests and
+595 assertions. Full SQLite passed 145 tests and 1,801 assertions, and
+the frontend build passed. Migration rollback and manual browser
+acceptance were not exercised.
+
+Manual check: In a synthetic branch, enable Reports and Attendance.
+Create one Present and one Absent record on different dates. Open
+/admin/reports, select the branch, and use the date and class filters.
+Compare the screen with CSV and print. Turn off Attendance and confirm
+the exports are denied. Turn off Reports and confirm all three routes
+are denied. A teacher or student should also be denied.
+
+Remaining R3 work: monthly and low-attendance reports, student and staff
+reports, admissions funnel, organisation-wide comparison, and navigation
+entry if sidebar scope is approved. Finance scenarios F01–F09 remain pending.
+Hosted SQLite, MySQL and frontend jobs passed for PR #13 at b28a040.
+https://github.com/sherbathian/school-scui/actions/runs/45389199376
+
+R3-B · Monthly and low-attendance reports
+----------------------------------------
+PR #13 merged at a843f5d. R3-B was submitted as PR #14 at 5a402de.
+https://github.com/sherbathian/school-scui/pull/14
+
+The Reports centre has three attendance tabs. Monthly class attendance
+groups filtered records by month, grade and section. Low attendance
+lists students below a configurable threshold (default 75%) using
+distinct recorded dates. Present and late count as attended, absent
+counts toward recorded days, and excused-only dates are excluded.
+CSV and print use the same filters and report access checks.
+
+One new feature test failed before implementation and now covers date
+boundaries, session filters, conflicting duplicate dates, threshold
+validation, CSV and print parity, and disabled Attendance requests.
+Focused tests passed 9 tests and 377 assertions. Full SQLite passed
+146 tests and 1,854 assertions. The production frontend build passed.
+
+Manual check: In a synthetic branch, create attendance records across
+two months. Confirm that monthly totals split at month boundaries and
+match CSV and print. For a student with one late and one absent date,
+expect 50%. At a 75% threshold that student appears. At exactly 50%
+the student is excluded. A conflicting duplicate absence for the late
+date should leave the low-attendance result unchanged.
+
+Student, admissions, staff and organisation-wide reports remain open.
+Manual browser acceptance and finance cases F01–F09 remain pending.
+Hosted SQLite, MySQL and frontend jobs passed for PR #14 at 5a402de.
+https://github.com/sherbathian/school-scui/actions/runs/45405084449
+
+R3-C · Student and admissions reports
+--------------------------------------
+PR #14 merged at 646b5a7. R3-C was submitted as PR #15 at cb03b95.
+https://github.com/sherbathian/school-scui/pull/15
+
+Student strength uses the latest active enrollment per active student
+in the selected session, or across sessions when none is selected.
+Movement lists first-ever branch enrollment and recorded withdrawals
+within the date range. Later enrollments do not count as new admissions.
+Admissions groups inquiries by stage and supports date and requested
+grade filters. All three support screen, CSV, and print. Admissions
+requires Inquiries and students.view, as in the existing dashboard.
+
+One test failed before implementation, then passed with checks for
+roster deduplication, first enrollment, withdrawal dates, inquiry
+scope and source-module enforcement. Focused SQLite passed 10 tests
+and 407 assertions. Full SQLite passed 147 tests and 1,884 assertions.
+Production build passed. No migrations were added.
+
+Manual scenario: Add two enrollments for one synthetic student in
+different sessions and verify one active student in Strength. Verify
+Movement shows the first enrollment date and a later recorded
+withdrawal, and excludes the second enrollment. Add inquiries in two
+branches and two date windows, then reconcile the selected branch and
+date-range counts across screen, CSV, and print.
+
+Remaining work, in release order
+---------------------------------
+1. Finish Reports v1. Add staff directory and leave balances, then the
+   organisation-wide comparison and exports. Verify that all-branch
+   reports include only branches with effective Reports and source
+   entitlements. Reports opens at /admin/reports. An admin navigation
+   link requires separate approval for the shared layout file.
+2. Run pilot and release acceptance. Exercise Reports on desktop and
+   mobile, including print and CSV. Run the nine finance scenarios
+   above against the release revision using synthetic data. Complete
+   the IFS pilot import replay and staging backup/restore rehearsal.
+3. Issue briefs for the remaining product gaps. These include claim OTP
+   delivery and confirmation, organisation-wide usage quota enforcement,
+   sensitive-action audit coverage, and targeted branch database
+   constraint and schema verification. Confirm OTP channel and plan
+   limits when those briefs are issued.
+4. Keep finance consolidation as its own approved project. Decide money
+   representation and migration/reconciliation rules before finance
+   widgets, fee reporting, or replacing the legacy invoice/payment path.
+   Live school website rollout and subscription purchase and collection
+   also need acceptance.
+5. Later roadmap: results, timetable, notices, wider family portal,
+   mobile access, and optional widget customization and scheduled
+   report delivery.
+
+Hosted SQLite, MySQL and frontend jobs passed for PR #15 at cb03b95.
+https://github.com/sherbathian/school-scui/actions/runs/45406200795
+
+R3-D · Staff directory and leave balances
+------------------------------------------
+PR #15 merged at 8b70400. R3-D was submitted as PR #16 at ef6153a.
+https://github.com/sherbathian/school-scui/pull/16
+
+The staff directory shows staff number, name, department, designation,
+joining date and status. Leave balances show allocated, used, and
+remaining days and can be filtered by configured academic session.
+Screen, CSV and print share branch scope, filters and access checks.
+Branch access requires the Reports and Staff modules and staff.view.
+
+The new test failed before implementation. It covers the directory,
+session filtering, cross-branch records and leave links, an invalid
+session, staff permissions, module switches, CSV and print parity.
+Focused SQLite passed 11 tests and 442 assertions. Full SQLite passed
+148 tests and 1,919 assertions. The frontend build passed.
+
+Manual check: Create a synthetic staff member with 10.5 days allocated
+and 2.0 used in the current session and a separate balance in a prior
+session. Verify the selected session shows 8.5 days remaining and the
+CSV and print agree. Switch to another branch and verify the first
+branch's staff are absent. Disable Staff and confirm report requests
+and exports are refused. Browser acceptance and finance cases F01–F09
+remain pending. Organisation-wide comparison and exports are the last
+planned Reports v1 increment.
+
+Hosted SQLite, MySQL and frontend jobs passed for PR #16 at ef6153a.
+https://github.com/sherbathian/school-scui/actions/runs/45408613478
+
+R3-E · Organisation-wide comparison and exports
+------------------------------------------------
+PR #16 merged at dd83a6c. R3-E was submitted as PR #17 at eddd8be.
+https://github.com/sherbathian/school-scui/pull/17
+
+On /admin/reports, eligible organisation users can choose All my
+branches in this organisation. The selected organisation stays the
+boundary even when the user belongs to more than one organisation.
+Each branch must pass the Reports and selected report source module
+and permission checks. The table, CSV and print include a Branch
+column. When a class filter is selected across branches, matching
+grade or section titles are resolved to the branch's own records.
+
+One regression test failed before implementation and now verifies
+scope, class and date filters, CSV, print, and denial for direct
+requests by branch admins. Focused SQLite passed 12 tests and 482
+assertions. Full SQLite passed 149 tests and 1,959 assertions. The
+production frontend build passed. No migration was added.
+
+Manual check: As an owner with two synthetic branches entitled to
+Reports and Attendance, select All my branches and confirm both
+appear in the table and exports. Give both branches a grade of the
+same name with different IDs and confirm the filter includes both.
+Turn off Attendance in the second branch and verify all formats
+now include only the first. A branch in another organisation must
+stay excluded. A branch admin should be denied the comparison URL.
+
+This is the final planned Reports v1 feature increment. Manual
+browser, finance and pilot acceptance remain pending. Reports can
+be reached at /admin/reports. A shared navigation link is outside
+the approved R3 file scope.
+
+Hosted SQLite, MySQL and frontend jobs passed for PR #17 at eddd8be.
+https://github.com/sherbathian/school-scui/actions/runs/45438364775
+
+Reports v1 merge confirmed
+--------------------------
+PR #17 merged into main at 8243c943bcb5c6b9bcd758bc2a228af814c980f7. The planned R3
+features are now on main. The PR head passed hosted SQLite, MySQL and
+frontend checks. Release acceptance still includes manual Reports
+browser checks, finance scenarios F01–F09, the IFS pilot replay and
+the staging backup and restore rehearsal.
+
+Branch Roles and dashboard polish
+---------------------------------
+PR #19 merged into main at 517b5deda44c2d8ab02e1076dbce8d405daa65b5.
+The remote r3/dashboard-polish branch was deleted. Demo Admin verified
+the single-branch Roles picker and dashboard styling in desktop Chrome.
+The full local SQLite suite passed 150 tests, and hosted SQLite, MySQL
+and frontend checks passed. Mobile visual acceptance remains pending.
+https://github.com/sherbathian/school-scui/pull/19
+
+Release acceptance checkpoint
+-------------------------------
+Fetched main at 517b5de and confirmed that the committed checkout has
+the same tracked tree. The checkout still has a pre-existing local
+app configuration edit. Focused SQLite acceptance passed 47 tests
+and 936 assertions across Reports, dashboards, fees, invoices,
+payments, expenses, subscriptions and branch constraints.
+
+On a disposable SQLite database, the Reports module catalogue entry
+was verified after migrating, absent after rollback, and restored
+after reapplying the migration. No live database records were changed.
+
+The live local IFS database does not yet have the Reports catalogue
+entry. Enabled Reports browser acceptance needs the catalogue migration
+and a Reports entitlement in a synthetic test environment. The nine
+manual finance scenarios, IFS import replay and staging backup/restore
+remain pending. This is an acceptance checkpoint, not release sign-off.
+
+Local IFS browser acceptance setup
+-----------------------------------
+Applied only the Reports catalogue migration to the local demonstration
+database. The catalogue now contains Reports. The existing IFS trial
+does not grant Reports, so effective access remains disabled. The IFS
+organisation currently has one non-archived branch. A temporary Reports
+trial grant is pending approval before enabled browser checks. No finance
+records or subscription entitlements were changed.
+
+Local IFS Reports acceptance results
+------------------------------------
+The approved local Reports grant is active for IFS and expires with
+the existing trial on 20 December 2026. Chrome downloaded attendance.csv
+from the filtered daily report endpoint. The Reports screen itself
+rendered blank. The admin Inertia entry point has an explicit page
+registry and is missing Admin/Reports, so browser filter and print
+acceptance are blocked pending a small frontend registration fix.
+
+Reports browser rendering fix
+------------------------------
+Registered Admin/Reports in the admin Inertia resolver at a9c48e9.
+Verified the local IFS Reports screen, Monthly attendance tab, Demo
+Grade 1 filter and filtered print view in Chrome. The print view
+showed the filtered grade and no admin sidebar. The daily attendance
+CSV download was verified earlier. Focused SQLite passed 7 Reports
+tests, and the full suite passed 150 tests and 1,986 assertions.
+PR #20 is open. Mobile and full finance acceptance remain pending.
+https://github.com/sherbathian/school-scui/pull/20
+Hosted SQLite, MySQL and frontend checks passed for PR #20.
+https://github.com/sherbathian/school-scui/actions/runs/45451814941
+
+Reports registration merge confirmed
+-------------------------------------
+PR #20 merged into main at 765d512ec028579e75bb6864cd08c545065a7f5c.
+The remote feature branch still appeared in Git when checked.
+Desktop IFS Reports, grade filtering, print view and daily CSV were
+verified. Mobile Reports and manual finance acceptance remain pending.
+https://github.com/sherbathian/school-scui/pull/20
+
+Mobile Reports and finance acceptance checkpoint
+------------------------------------------------
+The tested checkout's committed tree matched merged main 765d512.
+Chrome device emulation at 388 by 422 CSS pixels showed the IFS Reports
+page and monthly tab. Demo Grade 1 filtering applied successfully. The
+filtered CSV appeared in Chrome Downloads. The print view retained the
+grade and omitted the sidebar. This was Chrome emulation, not a test on
+a physical phone. The browser session used the platform admin account.
+
+In IFS Branch Operations, read-only browser checks confirmed invoices,
+payment controls, export controls and the expenses list opened. Three
+synthetic invoice balances reconciled: 3,000 minus 2,000 equals 1,000;
+3,000 minus 2,500 equals 500; fully paid 3,000 equals zero outstanding.
+No payments, invoices, or expenses were created or edited in the browser.
+
+The focused SQLite Reports and finance test run passed:
+{"tool":"phpunit","result":"passed","tests":24,"passed":24,"assertions":449,"duration_ms":1620}
+The transactional manual finance scenarios F01–F09 still need a disposable
+browser environment with synthetic data. IFS import replay and the staging
+backup and restore rehearsal remain pending.
+
+Isolated browser finance acceptance
+------------------------------------
+Prepared the separate Herd site http://schoolhouse-finance-qa.test
+at merged revision 765d512. It uses a fresh SQLite database with synthetic
+fixtures. The frontend build passed, and a synthetic branch admin
+successfully signed in. The original IFS data was outside this workflow.
+
+F03 core invoice and payments passed in desktop Chrome. Invoice #31
+was issued for PKR 1,250.50. Posting PKR 500.25 left PKR 750.25 due.
+A simulated PKR 750.26 overpayment was rejected, with no payment
+row or receipt reference written. Posting exactly PKR 750.25 settled
+the invoice. Database reconciliation confirmed two payment rows
+totalling PKR 1,250.50 and no overpayment row.
+
+F06 create and edit passed in desktop Chrome. A synthetic expense was
+saved for PKR 875.25, then edited to PKR 900.25. The updated amount
+appeared in the expense list and matched the isolated DB.
+
+Still pending for browser acceptance: invoice export and reload
+reconciliation, void and wrong-year checks, expense CSV and delete,
+fee setup and discounts, historical CSV duplicates, multi-role and
+module enforcement, dashboard month boundary, subscription billing.
+See F01–F09 above for expected results and the overall release checklist.

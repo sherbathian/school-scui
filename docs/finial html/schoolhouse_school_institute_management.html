@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schoolhouse | School &amp; Institute Management</title>
+  <meta
+    name="description"
+    content="Branch-based institute management for single-campus and multi-branch schools and academies in Pakistan. Manage student records, fees, attendance, exams, and staff operations, and list verified institutes on TaleemFinder."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            'ivory-border': '#E4E0D5',
+            teal: {
+              DEFAULT: '#0F4C5C',
+              dark: '#0B3A47',
+              soft: '#EBF4F6',
+              'soft-alt': '#E0EFF2',
+              muted: '#2A6B7C',
+            },
+            charcoal: {
+              DEFAULT: '#1C2526',
+              muted: '#424E54',
+              subtle: '#5F6D73',
+              footer: '#13191A',
+            },
+            amber: {
+              DEFAULT: '#D97706',
+              dark: '#B45309',
+              light: '#FEF3C7',
+              soft: '#FFFBEB',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 12px -2px rgba(15, 76, 92, 0.06), 0 1px 3px 0 rgba(30, 37, 40, 0.04)',
+            browser: '0 18px 40px -12px rgba(11, 58, 71, 0.14), 0 4px 12px -2px rgba(30, 37, 40, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-ivory text-charcoal font-sans antialiased selection:bg-amber-light selection:text-charcoal">
+
+  <!-- Skip Navigation for Keyboard Users -->
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-teal focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber"
+  >
+    Skip to main content
+  </a>
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER                                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-ivory-border bg-white/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Schoolhouse Wordmark -->
+      <a
+        href="#top"
+        class="group inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+        aria-label="Schoolhouse Home"
+      >
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal text-white shadow-xs transition-colors group-hover:bg-teal-dark">
+          <!-- Custom Geometric Campus SVG -->
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 4l9 6.5" />
+            <path d="M5.5 10v9h13v-9" />
+            <path d="M9.5 19v-5h5v5" />
+            <circle cx="12" cy="8" r="1.1" fill="#D97706" stroke="none" />
+          </svg>
+        </span>
+        <span class="font-display text-xl font-extrabold tracking-tight text-charcoal">
+          Schoolhouse
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary navigation" class="hidden items-center gap-6 lg:gap-8 md:flex">
+        <a
+          href="#features"
+          class="rounded-md px-1.5 py-1 text-sm font-medium text-charcoal-muted transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          Features
+        </a>
+        <a
+          href="#taleemfinder"
+          class="rounded-md px-1.5 py-1 text-sm font-medium text-charcoal-muted transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          TaleemFinder
+        </a>
+        <a
+          href="#about-us"
+          class="rounded-md px-1.5 py-1 text-sm font-medium text-charcoal-muted transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          About Us
+        </a>
+        <a
+          href="#faq"
+          class="rounded-md px-1.5 py-1 text-sm font-medium text-charcoal-muted transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          FAQ
+        </a>
+        <a
+          href="#contact"
+          class="rounded-md px-1.5 py-1 text-sm font-medium text-charcoal-muted transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          Contact Us
+        </a>
+      </nav>
+
+      <!-- Prominent Request a Free Trial Button (Visible on both Mobile & Desktop) & Mobile Menu Toggle -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <a
+          href="#contact"
+          data-select-help="Free trial"
+          class="free-trial-trigger inline-flex items-center justify-center rounded-xl bg-teal px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 sm:px-4 sm:py-2.5 sm:text-sm"
+        >
+          Request a Free Trial
+        </a>
+
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="inline-flex items-center justify-center rounded-xl border border-ivory-border bg-ivory p-2 text-charcoal transition-colors hover:bg-teal-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-teal sm:p-2.5 md:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg id="icon-hamburger" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg id="icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden border-t border-ivory-border bg-white px-4 pt-3 pb-5 md:hidden">
+      <nav aria-label="Mobile navigation" class="flex flex-col space-y-1.5">
+        <a
+          href="#features"
+          class="mobile-drawer-link rounded-xl px-3.5 py-2.5 text-base font-medium text-charcoal hover:bg-ivory hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          Features
+        </a>
+        <a
+          href="#taleemfinder"
+          class="mobile-drawer-link rounded-xl px-3.5 py-2.5 text-base font-medium text-charcoal hover:bg-ivory hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          TaleemFinder
+        </a>
+        <a
+          href="#about-us"
+          class="mobile-drawer-link rounded-xl px-3.5 py-2.5 text-base font-medium text-charcoal hover:bg-ivory hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          About Us
+        </a>
+        <a
+          href="#faq"
+          class="mobile-drawer-link rounded-xl px-3.5 py-2.5 text-base font-medium text-charcoal hover:bg-ivory hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          FAQ
+        </a>
+        <a
+          href="#contact"
+          class="mobile-drawer-link rounded-xl px-3.5 py-2.5 text-base font-medium text-charcoal hover:bg-ivory hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          Contact Us
+        </a>
+        <div class="pt-2">
+          <a
+            href="#contact"
+            data-select-help="Free trial"
+            class="mobile-drawer-link free-trial-trigger flex w-full items-center justify-center rounded-xl bg-teal px-4 py-3 text-base font-semibold text-white shadow-xs hover:bg-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+          >
+            Request a Free Trial
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO SECTION (Compact on mobile so headline + both CTAs fit early) -->
+    <!-- ===================================================================== -->
+    <section id="top" class="border-b border-ivory-border bg-ivory pt-7 pb-14 sm:pt-14 sm:pb-20 lg:pt-18 lg:pb-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          
+          <!-- Left Column: Headline, Approved Copy & CTAs -->
+          <div class="lg:col-span-6">
+            <div class="mb-3.5 inline-flex items-center gap-2 rounded-full border border-ivory-border bg-white px-3 py-1 text-xs font-semibold text-teal shadow-2xs sm:mb-4">
+              <span class="h-2 w-2 rounded-full bg-amber" aria-hidden="true"></span>
+              <span>Branch-based institute management</span>
+            </div>
+
+            <h1 class="font-display text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+              Manage your institute, branch by branch.
+            </h1>
+
+            <p class="mt-4 text-base leading-relaxed text-charcoal-muted sm:mt-5 sm:text-lg">
+              Manage student records, fees, attendance, exams, and staff operations in one workspace. Schoolhouse supports single-campus institutes and multi-branch organisations.
+            </p>
+
+            <!-- Primary & Secondary Actions (Visible above the fold on mobile) -->
+            <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-4">
+              <a
+                href="#contact"
+                data-select-help="Free trial"
+                class="free-trial-trigger inline-flex items-center justify-center rounded-xl bg-teal px-6 py-3.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+              >
+                Request a Free Trial
+              </a>
+              <a
+                href="#features"
+                class="group inline-flex items-center justify-center gap-2 rounded-xl border border-ivory-border bg-white px-5 py-3.5 text-base font-semibold text-charcoal transition-colors hover:border-teal/40 hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+              >
+                <span>Explore Features</span>
+                <svg class="h-4 w-4 text-amber transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Schoolhouse Workspace in Clean Browser Frame -->
+          <div class="lg:col-span-6">
+            <figure class="overflow-hidden rounded-2xl border border-ivory-border bg-white shadow-browser">
+              <!-- Clean Browser Window Header -->
+              <div class="flex items-center justify-between border-b border-ivory-border bg-ivory/80 px-4 py-3">
+                <div class="flex items-center gap-1.5" aria-hidden="true">
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5 rounded-md border border-ivory-border bg-white px-3 py-1 text-[11px] font-medium text-charcoal-subtle">
+                  <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+                  <span>Schoolhouse Workspace</span>
+                </div>
+                <span class="rounded-md border border-amber/35 bg-amber-soft px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-dark uppercase">
+                  Product Screenshot Placeholder
+                </span>
+              </div>
+
+              <!-- Clearly Labeled Placeholder Screenshot Content -->
+              <div class="p-4 sm:p-6">
+                <div class="rounded-xl border-2 border-dashed border-teal/25 bg-ivory p-4 sm:p-5">
+                  <!-- Workspace Top Bar Placeholder -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-border pb-3.5">
+                    <div>
+                      <p class="text-[11px] font-bold tracking-wider text-teal uppercase">
+                        Product Screenshot Placeholder · Synthetic Data
+                      </p>
+                      <p class="mt-0.5 font-display text-sm font-bold text-charcoal sm:text-base">
+                        Schoolhouse Institute Workspace
+                      </p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-ivory-border bg-white px-2.5 py-1 text-xs font-medium text-charcoal-muted">
+                      <span class="h-2 w-2 rounded-full bg-amber" aria-hidden="true"></span>
+                      Branch: Main Campus (Synthetic)
+                    </span>
+                  </div>
+
+                  <!-- Synthetic Module Overview Grid -->
+                  <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    <div class="rounded-lg border border-ivory-border bg-white p-3">
+                      <span class="text-[11px] font-semibold text-teal">Student Records</span>
+                      <p class="mt-1 text-xs font-bold text-charcoal">420 Enrolled</p>
+                      <p class="text-[10px] text-charcoal-subtle">Grades 1–10 · Active</p>
+                    </div>
+                    <div class="rounded-lg border border-ivory-border bg-white p-3">
+                      <span class="text-[11px] font-semibold text-amber-dark">Fees &amp; Receipts</span>
+                      <p class="mt-1 text-xs font-bold text-charcoal">318 Receipts</p>
+                      <p class="text-[10px] text-charcoal-subtle">Current Term Billing</p>
+                    </div>
+                    <div class="col-span-2 rounded-lg border border-ivory-border bg-white p-3 sm:col-span-1">
+                      <span class="text-[11px] font-semibold text-teal">Attendance</span>
+                      <p class="mt-1 text-xs font-bold text-charcoal">94% Present</p>
+                      <p class="text-[10px] text-charcoal-subtle">Students &amp; Staff</p>
+                    </div>
+                  </div>
+
+                  <!-- Synthetic Exams & Staff Operations Table -->
+                  <div class="mt-3.5 rounded-xl border border-ivory-border bg-white p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between border-b border-ivory-border pb-2.5">
+                      <span class="text-xs font-semibold text-charcoal">Branch Activity Preview (Synthetic Data)</span>
+                      <span class="rounded bg-teal-soft px-2 py-0.5 text-[11px] font-medium text-teal">Basic Dashboard</span>
+                    </div>
+                    <div class="mt-3 space-y-2 text-xs">
+                      <div class="flex items-center justify-between rounded-lg bg-ivory px-3 py-2">
+                        <span class="font-medium text-charcoal">Exams · Mid-Term Assessment</span>
+                        <span class="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-teal">Marks Entry</span>
+                      </div>
+                      <div class="flex items-center justify-between rounded-lg bg-ivory px-3 py-2">
+                        <span class="font-medium text-charcoal">Staff Operations · 28 Active Staff</span>
+                        <span class="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-dark">Branch Access</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Honest Placeholder Note -->
+                  <p class="mt-3.5 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-xs leading-relaxed text-charcoal-muted">
+                    <strong class="font-semibold text-charcoal">Product Screenshot Placeholder:</strong> Illustrative wireframe using synthetic data for student records, fees, attendance, exams, and staff operations.
+                  </p>
+                </div>
+              </div>
+              <figcaption class="sr-only">
+                Product screenshot placeholder illustrating the Schoolhouse workspace with synthetic data.
+              </figcaption>
+            </figure>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. FEATURES SECTION (7 Approved Scannable Feature Cards)              -->
+    <!-- ===================================================================== -->
+    <section id="features" class="border-b border-ivory-border bg-white py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold tracking-wider text-amber-dark uppercase">
+            Core Capabilities
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl lg:text-4xl">
+            What you can do with Schoolhouse
+          </h2>
+        </div>
+
+        <!-- 7 Scannable Feature Cards -->
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+          
+          <!-- Card 1: Branch management -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-teal/15 bg-teal-soft text-teal">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                <path d="M6.5 10v4.5a3 3 0 0 0 3 3H14" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Branch management
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Manage one campus or several. Keep each branch’s operational records together and give staff access to the branches they’re authorised to work with.
+            </p>
+          </article>
+
+          <!-- Card 2: Student records -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber/30 bg-amber-soft text-amber-dark">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Student records
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Maintain organized student profiles, enrollments, and academic records associated with each branch.
+            </p>
+          </article>
+
+          <!-- Card 3: Fee setup and receipts -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-teal/15 bg-teal-soft text-teal">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z" />
+                <path d="M8 7h8" />
+                <path d="M8 11h8" />
+                <path d="M8 15h5" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Fee setup and receipts
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Configure your institute’s fees, manage billing, and work with receipts in the Schoolhouse workspace.
+            </p>
+          </article>
+
+          <!-- Card 4: Attendance -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber/30 bg-amber-soft text-amber-dark">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <path d="m9 16 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Attendance
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Track daily student and staff attendance records across classes and branches.
+            </p>
+          </article>
+
+          <!-- Card 5: Exams -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-teal/15 bg-teal-soft text-teal">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <line x1="10" y1="9" x2="8" y2="9" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Exams
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Manage exam schedules, marks entry, and academic assessments for each campus.
+            </p>
+          </article>
+
+          <!-- Card 6: Staff operations -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber/30 bg-amber-soft text-amber-dark">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-charcoal">
+              Staff operations
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-charcoal-muted">
+              Organize staff profiles, roles, and branch-level access permissions in one place.
+            </p>
+          </article>
+
+          <!-- Card 7: Basic dashboard & Reports -->
+          <article class="rounded-2xl border border-ivory-border bg-ivory p-6 shadow-soft transition-colors hover:border-teal/35 sm:p-7 md:col-span-2 lg:col-span-3">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+              <div class="flex items-start gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-teal/15 bg-teal-soft text-teal">
+                  <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18" />
+                    <path d="M7 16v-4" />
+                    <path d="M12 16V8" />
+                    <path d="M17 16v-7" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h3 class="font-display text-xl font-bold text-charcoal">
+                      Basic dashboard &amp; Reports
+                    </h3>
+                    <span class="rounded-full border border-amber/30 bg-amber-soft px-3 py-0.5 text-xs font-semibold text-amber-dark">
+                      Paid Reports module available
+                    </span>
+                  </div>
+                  <p class="mt-2.5 max-w-3xl text-base leading-relaxed text-charcoal-muted">
+                    Start with a basic dashboard included in every plan, or add the paid Reports module for a report centre, exports, and a multi-branch overview.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. TALEEMFINDER SECTION (Soft teal background with generous space)    -->
+    <!-- ===================================================================== -->
+    <section id="taleemfinder" class="border-b border-teal/15 bg-teal-soft py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          
+          <!-- Left Column: TaleemFinder Copy & Action -->
+          <div class="lg:col-span-6">
+            <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-white px-3.5 py-1.5 text-xs font-bold text-teal shadow-2xs">
+              <span>TaleemFinder · Public education directory</span>
+            </div>
+
+            <h2 class="font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl lg:text-4xl">
+              Help families find your institute.
+            </h2>
+
+            <p class="mt-5 text-base leading-relaxed text-charcoal-muted sm:text-lg">
+              TaleemFinder is a public education directory where families can discover schools and academies. Verified institutes qualify for a permanent free listing. An active, verified, and published listing is visible to the public without a Schoolhouse subscription.
+            </p>
+
+            <!-- Listing Visibility States -->
+            <div class="mt-6 flex flex-wrap items-center gap-2.5" aria-label="Public visibility status indicators">
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-teal/20 bg-white px-3 py-1.5 text-xs font-semibold text-teal">
+                <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+                Active
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-teal/20 bg-white px-3 py-1.5 text-xs font-semibold text-teal">
+                <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+                Verified
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber/35 bg-amber-soft px-3 py-1.5 text-xs font-semibold text-amber-dark">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true"></span>
+                Published
+              </span>
+            </div>
+
+            <!-- Explore TaleemFinder CTA -->
+            <div class="mt-8">
+              <a
+                href="#taleemfinder-placeholder"
+                id="explore-taleemfinder-btn"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+              >
+                <span>Explore TaleemFinder</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </a>
+              <p class="mt-3 text-xs text-charcoal-subtle">
+                Destination URL placeholder:
+                <code class="ml-1 rounded border border-teal/20 bg-white px-2 py-0.5 font-mono text-[11px] text-charcoal">
+                  [Placeholder: taleemfinder.example]
+                </code>
+              </p>
+
+              <!-- Informative Notice on Click -->
+              <div
+                id="taleemfinder-placeholder-notice"
+                class="mt-3 hidden rounded-xl border border-amber/40 bg-amber-soft p-3.5 text-xs leading-relaxed text-charcoal shadow-2xs"
+                role="status"
+                aria-live="polite"
+              >
+                <strong class="font-semibold text-amber-dark">Public Directory URL Placeholder:</strong> The live TaleemFinder directory link (<code class="font-mono text-[11px]">[Placeholder: taleemfinder.example]</code>) is awaiting confirmation and will open the public education directory once supplied.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: TaleemFinder Directory / Profile Screenshot Placeholder -->
+          <div class="lg:col-span-6">
+            <figure class="overflow-hidden rounded-2xl border border-teal/20 bg-white shadow-browser">
+              <!-- Browser Frame Header -->
+              <div class="flex items-center justify-between border-b border-ivory-border bg-ivory/90 px-4 py-3">
+                <div class="flex items-center gap-1.5" aria-hidden="true">
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-charcoal/20"></span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5 rounded-md border border-ivory-border bg-white px-3 py-1 text-[11px] font-medium text-charcoal-subtle">
+                  <span>TaleemFinder Directory</span>
+                </div>
+                <span class="rounded-md border border-amber/35 bg-amber-soft px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-dark uppercase">
+                  Placeholder
+                </span>
+              </div>
+
+              <!-- Clearly Labeled Directory Placeholder Canvas -->
+              <div class="p-4 sm:p-6">
+                <div class="rounded-xl border-2 border-dashed border-teal/25 bg-ivory p-4 sm:p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-border pb-3.5">
+                    <div>
+                      <p class="text-[11px] font-bold tracking-wider text-teal uppercase">
+                        [PLACEHOLDER SCREENSHOT — TALEEMFINDER DIRECTORY &amp; INSTITUTE PROFILE]
+                      </p>
+                      <p class="mt-0.5 font-display text-sm font-bold text-charcoal sm:text-base">
+                        Public Directory &amp; Institute Profile Preview
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Directory Search Wireframe -->
+                  <div class="mt-4 flex items-center gap-2 rounded-lg border border-ivory-border bg-white p-2.5">
+                    <svg class="h-4 w-4 shrink-0 text-charcoal-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <span class="text-xs text-charcoal-subtle">Directory Search Placeholder</span>
+                    <span class="ml-auto rounded-md bg-teal-soft px-2.5 py-1 text-[11px] font-semibold text-teal">
+                      Schools &amp; Academies
+                    </span>
+                  </div>
+
+                  <!-- Institute Listing Card Wireframe -->
+                  <div class="mt-3.5 rounded-xl border border-ivory-border bg-white p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold text-charcoal">Institute Profile Card Placeholder</p>
+                        <p class="mt-0.5 text-[11px] text-charcoal-subtle">Permanent free listing for verified institutes</p>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        <span class="rounded bg-teal-soft px-2 py-0.5 text-[10px] font-bold text-teal">Active</span>
+                        <span class="rounded bg-teal-soft px-2 py-0.5 text-[10px] font-bold text-teal">Verified</span>
+                        <span class="rounded border border-amber/30 bg-amber-soft px-2 py-0.5 text-[10px] font-bold text-amber-dark">Published</span>
+                      </div>
+                    </div>
+
+                    <div class="mt-3.5 space-y-2" aria-hidden="true">
+                      <div class="h-2.5 w-full rounded bg-ivory"></div>
+                      <div class="h-2.5 w-4/5 rounded bg-ivory"></div>
+                    </div>
+                  </div>
+
+                  <!-- Honest Placeholder Note -->
+                  <p class="mt-3.5 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-xs leading-relaxed text-charcoal-muted">
+                    <strong class="font-semibold text-charcoal">Screenshot placeholder:</strong> Replace with a TaleemFinder directory or institute profile screenshot using synthetic data when provided.
+                  </p>
+                </div>
+              </div>
+              <figcaption class="sr-only">
+                Placeholder browser frame illustrating the TaleemFinder public directory and institute profile.
+              </figcaption>
+            </figure>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. ABOUT US SECTION (Placed after TaleemFinder and before FAQ)        -->
+    <!-- ===================================================================== -->
+    <section id="about-us" class="border-b border-ivory-border bg-ivory py-16 sm:py-24">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-ivory-border bg-white p-8 shadow-soft sm:p-12">
+          <div class="inline-flex items-center gap-2 rounded-full border border-teal/15 bg-teal-soft px-3.5 py-1 text-xs font-bold text-teal">
+            <span>About Us</span>
+          </div>
+          <h2 class="mt-4 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl lg:text-4xl">
+            Built for schools and academies in Pakistan
+          </h2>
+          <p class="mt-5 text-base leading-relaxed text-charcoal-muted sm:text-lg">
+            Schoolhouse helps institute owners and administrators manage daily work across one campus or several. We also built TaleemFinder, a public education directory where families can discover institutes and verified institutes can maintain a permanent free listing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. FAQ SECTION                                                        -->
+    <!-- ===================================================================== -->
+    <section id="faq" class="border-b border-ivory-border bg-white py-16 sm:py-24">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <p class="text-xs font-bold tracking-wider text-amber-dark uppercase">
+            Questions &amp; Answers
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl lg:text-4xl">
+            Frequently asked questions
+          </h2>
+        </div>
+
+        <!-- Keyboard-Accessible Accordion -->
+        <div class="mt-10 divide-y divide-ivory-border rounded-2xl border border-ivory-border bg-ivory shadow-soft">
+          
+          <!-- Q1 -->
+          <div class="faq-item">
+            <h3>
+              <button
+                type="button"
+                class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-base font-bold text-charcoal transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal sm:text-lg"
+                aria-expanded="true"
+                aria-controls="faq-answer-1"
+                id="faq-question-1"
+              >
+                <span>Can I use Schoolhouse for a single campus?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ivory-border bg-white text-teal transition-transform duration-200 rotate-180" aria-hidden="true">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id="faq-answer-1"
+              role="region"
+              aria-labelledby="faq-question-1"
+              class="faq-panel px-6 pb-5 text-base leading-relaxed text-charcoal-muted"
+            >
+              Yes. Schoolhouse supports single-campus and multi-branch institutes.
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="faq-item">
+            <h3>
+              <button
+                type="button"
+                class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-base font-bold text-charcoal transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal sm:text-lg"
+                aria-expanded="false"
+                aria-controls="faq-answer-2"
+                id="faq-question-2"
+              >
+                <span>What’s included in the basic dashboard?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ivory-border bg-white text-teal transition-transform duration-200" aria-hidden="true">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id="faq-answer-2"
+              role="region"
+              aria-labelledby="faq-question-2"
+              class="faq-panel hidden px-6 pb-5 text-base leading-relaxed text-charcoal-muted"
+            >
+              The basic dashboard is included in every plan. The report centre, exports, and multi-branch overview are available through the paid Reports module.
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="faq-item">
+            <h3>
+              <button
+                type="button"
+                class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-base font-bold text-charcoal transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal sm:text-lg"
+                aria-expanded="false"
+                aria-controls="faq-answer-3"
+                id="faq-question-3"
+              >
+                <span>Do I need a Schoolhouse subscription to list my institute on TaleemFinder?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ivory-border bg-white text-teal transition-transform duration-200" aria-hidden="true">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id="faq-answer-3"
+              role="region"
+              aria-labelledby="faq-question-3"
+              class="faq-panel hidden px-6 pb-5 text-base leading-relaxed text-charcoal-muted"
+            >
+              No. Verified institutes qualify for a permanent free listing. The listing appears publicly while it is active, verified, and published.
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="faq-item">
+            <h3>
+              <button
+                type="button"
+                class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-base font-bold text-charcoal transition-colors hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal sm:text-lg"
+                aria-expanded="false"
+                aria-controls="faq-answer-4"
+                id="faq-question-4"
+              >
+                <span>How do I request a free trial?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ivory-border bg-white text-teal transition-transform duration-200" aria-hidden="true">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id="faq-answer-4"
+              role="region"
+              aria-labelledby="faq-question-4"
+              class="faq-panel hidden px-6 pb-5 text-base leading-relaxed text-charcoal-muted"
+            >
+              Use the Request a Free Trial button or the form below to tell us about your institute and the features you’d like to try.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. CONTACT US SECTION                                                 -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="bg-ivory py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="overflow-hidden rounded-3xl bg-teal shadow-browser">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            
+            <!-- Left Column: Heading, Body & Placeholder Contact Details -->
+            <div class="flex flex-col justify-between p-8 sm:p-10 lg:col-span-5 lg:p-12">
+              <div>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-light">
+                  Contact Us
+                </span>
+
+                <h2 class="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+                  Try Schoolhouse for your institute
+                </h2>
+
+                <p class="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
+                  Tell us about your institute and the features you’d like to try. You can also use this form to ask a question or request a walkthrough.
+                </p>
+              </div>
+
+              <!-- Clearly Marked Placeholder Contact & Form Destination -->
+              <div class="mt-10 space-y-3 rounded-2xl border border-white/15 bg-teal-dark p-5 text-xs text-white/90">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold tracking-wider text-amber-light uppercase">
+                    Contact &amp; Form Destination
+                  </span>
+                  <span class="rounded bg-amber/20 px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-light uppercase">
+                    Placeholders
+                  </span>
+                </div>
+                <p>
+                  <span class="text-white/70">Email:</span>
+                  <code class="ml-1 font-mono text-white">[Placeholder: contact@schoolhouse.example]</code>
+                </p>
+                <p>
+                  <span class="text-white/70">Phone / WhatsApp:</span>
+                  <code class="ml-1 font-mono text-white">[Placeholder: +92 3XX XXXXXXX]</code>
+                </p>
+                <p>
+                  <span class="text-white/70">Form Destination:</span>
+                  <code class="ml-1 font-mono text-white">[Placeholder endpoint]</code>
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Column: High-Contrast Contact Us Form Card -->
+            <div class="bg-white p-8 sm:p-10 lg:col-span-7 lg:p-12">
+              <form id="contact-request-form" class="space-y-4" novalidate>
+                <div>
+                  <label for="help-topic" class="block text-sm font-semibold text-charcoal">
+                    How can we help? <span class="text-amber-dark" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="help-topic"
+                    name="helpTopic"
+                    required
+                    class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm font-medium text-charcoal focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                  >
+                    <option value="Free trial">Free trial</option>
+                    <option value="Product walkthrough">Product walkthrough</option>
+                    <option value="General enquiry">General enquiry</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="full-name" class="block text-sm font-semibold text-charcoal">
+                      Full name <span class="text-amber-dark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="full-name"
+                      name="fullName"
+                      required
+                      placeholder="Your full name"
+                      class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="institute-name" class="block text-sm font-semibold text-charcoal">
+                      Institute name <span class="text-amber-dark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="institute-name"
+                      name="instituteName"
+                      required
+                      placeholder="School or academy name"
+                      class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="email-address" class="block text-sm font-semibold text-charcoal">
+                      Email address <span class="text-amber-dark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="email-address"
+                      name="emailAddress"
+                      required
+                      placeholder="you@institute.example"
+                      class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="phone-whatsapp" class="block text-sm font-semibold text-charcoal">
+                      Phone or WhatsApp <span class="font-normal text-charcoal-subtle">(optional)</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone-whatsapp"
+                      name="phoneWhatsapp"
+                      placeholder="+92 3XX XXXXXXX"
+                      class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="message-details" class="block text-sm font-semibold text-charcoal">
+                    Message <span class="font-normal text-charcoal-subtle">(optional)</span>
+                  </label>
+                  <textarea
+                    id="message-details"
+                    name="messageDetails"
+                    rows="3"
+                    placeholder="Tell us about your institute, number of branches, and the features you’d like to try..."
+                    class="mt-1.5 block w-full rounded-xl border border-ivory-border bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/20"
+                  ></textarea>
+                </div>
+
+                <!-- Client-Side Confirmation / Validation Status -->
+                <div
+                  id="contact-form-status"
+                  class="hidden rounded-xl border p-4 text-sm leading-relaxed"
+                  role="status"
+                  aria-live="polite"
+                ></div>
+
+                <div class="pt-1">
+                  <button
+                    type="submit"
+                    class="w-full rounded-xl bg-teal px-6 py-3.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+                  >
+                    Send request
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 8. FOOTER                                                             -->
+  <!-- ===================================================================== -->
+  <footer id="taleemfinder-placeholder" class="bg-charcoal-footer text-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+        
+        <!-- Product Identity Lines -->
+        <div class="space-y-2.5">
+          <p class="font-display text-base font-bold text-white">
+            Schoolhouse <span class="font-normal text-white/75">· Institute management</span>
+          </p>
+          <p class="font-display text-base font-bold text-white">
+            TaleemFinder <span class="font-normal text-white/75">· Public education directory</span>
+          </p>
+        </div>
+
+        <!-- Footer Navigation Links -->
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6">
+          <a
+            href="#features"
+            class="rounded text-sm font-medium text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            Features
+          </a>
+          <a
+            href="#taleemfinder"
+            class="rounded text-sm font-medium text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            TaleemFinder
+          </a>
+          <a
+            href="#about-us"
+            class="rounded text-sm font-medium text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            About Us
+          </a>
+          <a
+            href="#faq"
+            class="rounded text-sm font-medium text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            FAQ
+          </a>
+          <a
+            href="#contact"
+            class="rounded text-sm font-medium text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            Contact Us
+          </a>
+        </nav>
+
+      </div>
+
+      <!-- Clearly Labeled Placeholders for Final Contact Details, Form Destination & TaleemFinder URL -->
+      <div class="mt-10 border-t border-white/10 pt-6 grid grid-cols-1 gap-3 text-xs text-white/75 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <span class="block font-semibold text-white/90">Contact Email</span>
+          <code class="mt-1 inline-block rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-amber-light">
+            [Placeholder: contact@schoolhouse.example]
+          </code>
+        </div>
+        <div>
+          <span class="block font-semibold text-white/90">Phone / WhatsApp</span>
+          <code class="mt-1 inline-block rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-amber-light">
+            [Placeholder: +92 3XX XXXXXXX]
+          </code>
+        </div>
+        <div>
+          <span class="block font-semibold text-white/90">Form Destination</span>
+          <code class="mt-1 inline-block rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-amber-light">
+            [Placeholder endpoint]
+          </code>
+        </div>
+        <div>
+          <span class="block font-semibold text-white/90">TaleemFinder Directory</span>
+          <code class="mt-1 inline-block rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-amber-light">
+            [Placeholder: taleemfinder.example]
+          </code>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE SCRIPT (Mobile Drawer, Free Trial CTA, FAQ, Contact Form) -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Mobile Navigation Drawer
+      const menuToggle = document.getElementById('mobile-menu-toggle');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      const iconHamburger = document.getElementById('icon-hamburger');
+      const iconClose = document.getElementById('icon-close');
+      const drawerLinks = document.querySelectorAll('.mobile-drawer-link');
+
+      function setDrawerState(open) {
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        mobileDrawer.classList.toggle('hidden', !open);
+        iconHamburger.classList.toggle('hidden', open);
+        iconClose.classList.toggle('hidden', !open);
+      }
+
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener('click', () => {
+          const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+          setDrawerState(!isOpen);
+        });
+
+        drawerLinks.forEach((link) => {
+          link.addEventListener('click', () => setDrawerState(false));
+        });
+      }
+
+      // 2. "Request a Free Trial" Triggers -> Select "Free trial", scroll smoothly, and focus form
+      const freeTrialTriggers = document.querySelectorAll('.free-trial-trigger');
+      const helpTopicSelect = document.getElementById('help-topic');
+      const fullNameInput = document.getElementById('full-name');
+      const contactSection = document.getElementById('contact');
+
+      freeTrialTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (helpTopicSelect) {
+            helpTopicSelect.value = 'Free trial';
+          }
+          if (contactSection) {
+            contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          setTimeout(() => {
+            if (fullNameInput) {
+              fullNameInput.focus({ preventScroll: true });
+            }
+          }, 450);
+        });
+      });
+
+      // 3. TaleemFinder Placeholder Link Notice
+      const exploreTaleemFinderBtn = document.getElementById('explore-taleemfinder-btn');
+      const taleemFinderNotice = document.getElementById('taleemfinder-placeholder-notice');
+      if (exploreTaleemFinderBtn && taleemFinderNotice) {
+        exploreTaleemFinderBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          taleemFinderNotice.classList.remove('hidden');
+        });
+      }
+
+      // 4. Keyboard-Accessible FAQ Accordion
+      const faqTriggers = document.querySelectorAll('.faq-trigger');
+      faqTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const expanded = trigger.getAttribute('aria-expanded') === 'true';
+          const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          const icon = trigger.querySelector('.faq-icon');
+
+          trigger.setAttribute('aria-expanded', String(!expanded));
+          if (panel) panel.classList.toggle('hidden', expanded);
+          if (icon) icon.classList.toggle('rotate-180', !expanded);
+        });
+      });
+
+      // 5. Contact Us Form Client-Side Preview Confirmation
+      const form = document.getElementById('contact-request-form');
+      const statusBox = document.getElementById('contact-form-status');
+
+      function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value;
+        return div.innerHTML;
+      }
+
+      if (form && statusBox) {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+
+          const helpTopic = document.getElementById('help-topic').value;
+          const fullName = document.getElementById('full-name').value.trim();
+          const instituteName = document.getElementById('institute-name').value.trim();
+          const emailAddress = document.getElementById('email-address').value.trim();
+          const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
+
+          if (!fullName || !instituteName || !emailAddress || !emailValid) {
+            statusBox.className = 'rounded-xl border border-amber/40 bg-amber-soft p-4 text-sm text-charcoal';
+            statusBox.innerHTML =
+              '<strong class="font-semibold text-amber-dark">Please complete the required fields:</strong> Enter your full name, institute name, and a valid email address.';
+            statusBox.classList.remove('hidden');
+
+            if (!fullName) document.getElementById('full-name').focus();
+            else if (!instituteName) document.getElementById('institute-name').focus();
+            else document.getElementById('email-address').focus();
+            return;
+          }
+
+          statusBox.className = 'rounded-xl border border-teal/30 bg-teal-soft p-4 text-sm text-charcoal';
+          statusBox.innerHTML =
+            '<strong class="font-semibold text-teal">Request preview ready (' +
+            escapeHtml(helpTopic) +
+            '):</strong> Thank you, ' +
+            escapeHtml(fullName) +
+            ' (' +
+            escapeHtml(instituteName) +
+            '). No live submission was sent—form delivery is connected to <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs">[Placeholder endpoint]</code> until confirmed.';
+          statusBox.classList.remove('hidden');
+          form.reset();
+          if (helpTopicSelect) {
+            helpTopicSelect.value = helpTopic;
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

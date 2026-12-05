@@ -1,0 +1,129 @@
+TALEEMFINDER PRODUCTION HOSTING RUNBOOK
+
+Target behavior
+---------------
+https://taleemfinder.pk/ opens the public school directory. Visitors
+can browse active, verified, published listings without an account.
+https://taleemfinder.pk/login signs in directory users and takes them
+to https://taleemfinder.pk/dashboard. They can see their own listings,
+submit a new listing, or use the existing claim flow for a listing
+already in the directory. New submissions follow the verification and
+publication process. Verified listings remain free.
+
+https://admin.taleemfinder.pk/ and /admin/login lead to /login for
+signed-out visitors and /dashboard for signed-in management users.
+The management portal is for super admins and authorized school
+staff, including teachers and accountants. Directory ownership gives
+no management access by itself.
+
+1. Check the app running on the hosting laptop
+----------------------------------------------
+Run these commands from the laptop terminal:
+
+  cd /var/www/html/school-scui/backend
+  git status --short --branch
+  docker compose -f compose.dev.yaml ps
+  docker compose -f compose.dev.yaml exec php php artisan route:list -vv
+  curl -sS -o /dev/null -D - -H 'Host: taleemfinder.pk' http://127.0.0.1:8080/
+  curl -sS -o /dev/null -D - -H 'Host: admin.taleemfinder.pk' http://127.0.0.1:8080/
+
+In route:list, identify the domain, path and middleware for each
+home, login GET and POST, dashboard and logout route. Also identify
+the listing create, edit and claim routes. The two curl commands
+check routing at the local origin. Use the browser checks below to
+test HTTPS and sessions end to end.
+
+2. Deploy the Laravel routing and access changes first
+------------------------------------------------------
+Use the existing Laravel app, Nginx origin and database. Both domains
+can go to port 8080. Laravel selects the route group by hostname.
+APP_URL alone cannot create the two sets of routes.
+
+If step 1 shows that these behaviors are missing, have them added
+and reviewed in the application repository before continuing:
+
+  * Bind the public directory, directory login and directory dashboard
+    to taleemfinder.pk. Bind management login and management routes to
+    admin.taleemfinder.pk. Check existing generic routes and fallback
+    routes for conflicts. Give the two sets of routes distinct names.
+  * Point each form, sign-in redirect, sign-out redirect and password
+    reset link at its own portal. Use temporary redirects for the old
+    admin login GET and the admin home. The login form submits to the
+    canonical management login POST endpoint.
+  * Enforce listing ownership on the server for directory reads and
+    writes. For an already-listed school, use the claim and approval
+    flow before granting editing access.
+  * Enforce management access on the server for every protected page
+    and write endpoint. Keep existing role permissions, branch scope
+    and module checks. Prevent a directory-only account from entering
+    management even when it submits directly to the admin login.
+  * Keep session cookies host-only. Check that SESSION_DOMAIN is
+    unset or null, and enable SESSION_SECURE_COOKIE for public HTTPS.
+    Verify Laravel recognizes HTTPS through the actual proxy chain
+    and generates HTTPS links for both hosts. Keep APP_DEBUG=false
+    and APP_ENV=production. If the app uses stateful Sanctum requests,
+    check its stateful domains for the hosts that make those requests.
+
+Deploy the reviewed release through your normal Git and Docker
+process. Save the current release identifier and back up the database
+before deploying changes that require a migration. After deploying
+the route changes, run:
+
+  cd /var/www/html/school-scui/backend
+  docker compose -f compose.dev.yaml exec php php artisan route:clear
+  docker compose -f compose.dev.yaml exec php php artisan config:clear
+  docker compose -f compose.dev.yaml exec php php artisan route:list -vv
+
+Confirm both domains and the middleware appear on the intended routes.
+A Cloudflare redirect alone cannot implement these application changes.
+
+3. Add the public hostname to the existing Cloudflare Tunnel
+------------------------------------------------------------
+In Cloudflare, record the existing web DNS records for taleemfinder.pk
+so you can restore them if needed. Schedule the switch if another
+website already uses the apex domain. Preserve mail and verification
+records, including MX and relevant TXT records.
+
+In Networking > Tunnels, select school-scui-laptop. Open Routes,
+choose Add route > Published application, select taleemfinder.pk and
+leave the subdomain and path blank. Set the service URL to
+http://localhost:8080, the same origin described in the laptop handoff
+for admin.taleemfinder.pk. Keep the existing admin hostname entry.
+
+If Cloudflare reports an existing apex web DNS record, resolve the
+conflict during the cutover using the record values you saved. Confirm
+the resulting apex DNS entry points to the tunnel. The directory must
+be reachable publicly without a Cloudflare Access login.
+
+4. Test from a browser on a different network
+--------------------------------------------
+  1. In a private window, open https://taleemfinder.pk/. Browse a
+     published, verified school listing without signing in.
+  2. Open https://taleemfinder.pk/login and sign in as a directory
+     user. Confirm /dashboard shows only that user's listings.
+     Submit a test listing and confirm it follows the approval flow.
+     Verify the account cannot edit another user's listing or access
+     management through the admin login.
+  3. In another private session, open
+     https://admin.taleemfinder.pk/admin/login. Confirm it ends at
+     /login. Sign in as authorized staff and confirm it ends at
+     /dashboard. Revisit /admin/login while signed in. It should
+     return to /dashboard. Sign out and confirm /dashboard requires
+     login again.
+  4. Check a teacher and accountant see only their assigned branches
+     and permitted features. Check login forms and links stay on the
+     intended host and use HTTPS.
+  5. Check the laptop stays available on power and that Docker, the
+     app and the tunnel are reachable again after a planned reboot.
+
+If the apex cutover fails, remove its new tunnel route and restore
+the previous apex web DNS records. If the Laravel release fails,
+restore the previous release through your deployment process and
+clear the route and configuration caches. Verify the admin host after
+either rollback.
+
+References
+----------
+Laravel routing: https://laravel.com/framework/docs/13.x/routing
+Laravel authentication: https://laravel.com/docs/13.x/authentication
+Cloudflare published routes: https://developers.cloudflare.com/cloudflare-one/networks/routes/add-routes/

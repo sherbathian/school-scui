@@ -42,7 +42,7 @@ class RequireSchoolPermission
             FamilyFeeReceiptController::class.'@store',
         ], true);
 
-        if ($user->isSuperAdmin() && ! in_array($permission, ['teaching.view', 'staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage', 'exam_results.release', 'teaching.manage'], true)) {
+        if ($user->isSuperAdmin() && ! in_array($permission, ['teaching.view', 'timetable.view', 'staff_attendance.view', 'staff_attendance.manage', 'exams.view', 'exams.manage', 'exam_marks.view', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage'], true)) {
             if ($module) {
                 $this->modules->assertEnabled($schoolId, $module, $writing, $allowDuringGrace);
             }
@@ -69,14 +69,14 @@ class RequireSchoolPermission
             }
         }
 
-        if ($permission === 'teaching.view') {
+        if (in_array($permission, ['teaching.view', 'timetable.view'], true)) {
             abort_unless(in_array($user->schoolAccessRole($school), ['admin', 'school_admin', 'owner', 'group_admin'], true), 403);
         }
 
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
-        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage'], true)) {
+        if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage'], true)) {
             $adminRoles = ['admin', 'school_admin'];
             $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
                 ->wherePivotIn('role', $adminRoles)->exists();
@@ -118,6 +118,7 @@ class RequireSchoolPermission
             'guardians' => 'guardians',
             'attendance' => 'attendance',
             'teaching-assignments' => 'teaching',
+            'timetable' => 'timetable',
             'staff-attendance' => 'staff_attendance',
             'exams' => in_array($segments[$schoolIndex + 4] ?? null, ['marks', 'results'], true) ? 'exam_marks' : 'exams',
             'grades', 'sections', 'subjects', 'sessions' => 'academics',

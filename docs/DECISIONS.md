@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R43 uses one period set per branch, Monday–Saturday by default, with chronological positions and in-place updates. Timetable depends on Academic setup and is granted to Starter, Growth, Standard, Custom and Trial. Branch Admins manage. Owners and group admins can read. | Teacher views follow in R43-C. The first version has no change audit or history. | Tahir |
 | 4 Dec 2026 | R47 allows teachers with `exam_marks.view` and an active staff link to read and save only assigned subject registers. Branch Admins retain full entry and release controls. | Reuse existing permissions with assignment checks on each request. | Tahir |
 | 4 Dec 2026 | R39-G2 gives guardians access from My account to the student-facing report card. View and print require a verified link, enabled Exams, a current matching enrollment and an active release. | Share the student layout and print one linked student’s card at a time. | Tahir |
 | 4 Dec 2026 | R46 records guardian-link verification and revocation in the same transaction as the link change. Entries use IDs, timestamps and attestation flags, and are visible under existing branch Audit Log permissions. | Use the existing Audit Log with two action labels. | Tahir |

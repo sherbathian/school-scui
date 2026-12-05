@@ -132,6 +132,7 @@ Preserve the recorded decisions on branch identity, MySQL, organisation provisio
 | R39-G2 · Released guardian report cards | merged | Verified guardians can view and print linked students’ released results from My account. Merged in PR #122. |
 | R40 · Per-branch Finance enablement | merged | Adds separate opt-in Finance and Finance posting switches. The configured pilot stays available under existing server settings. Merged in PR #77. |
 | R42 · Teacher assignments | merged | Branch-scoped subject and class teacher assignments under Branch Operations → Academics, with Branch Admin editing and organisation owner and group admin read-only access. Merged in PRs #118, #119 and #120. |
+| R43-A · Timetable periods and school days, Part 1 | in review | Adds branch timetable settings, chronological periods, API access and tier entitlements. The setup screen follows in Part 2. |
 | R44 · SEO and sharing basics | merged | Canonicals, share metadata, structured data, sitemap and host-aware robots controls for the public directory. Merged in PR #113. |
 | R45 · Finance cutover check | merged | Read-only branch readiness, legacy overlap and unjournaled receivables checks. Merged in PR #106. |
 | R46 · Guardian-link audit | merged | Records verification and revocation atomically and exposes both actions through the branch Audit Log. Merged in PR #121. |

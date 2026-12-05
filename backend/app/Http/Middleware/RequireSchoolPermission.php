@@ -4,7 +4,10 @@ namespace App\Http\Middleware;
 
 use App\Http\Controllers\Api\FamilyFeeReceiptController;
 use App\Http\Controllers\Api\FeeInvoiceController;
+use App\Http\Controllers\Api\ExamMarkController;
+use App\Http\Controllers\Api\ExamResultReleaseController;
 use App\Services\BranchModules;
+use App\Services\TeacherExamMarkAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -55,6 +58,16 @@ class RequireSchoolPermission
         }
 
         abort_if($user->schoolAccessRole($school) === 'student', 403);
+
+        if ($user->schoolAccessRole($school) === 'teacher') {
+            $action = $request->route()->getActionName();
+            abort_if(in_array($action, [ExamMarkController::class.'@results', ExamResultReleaseController::class.'@show'], true), 403);
+            if (in_array($action, [ExamMarkController::class.'@index', ExamMarkController::class.'@update'], true)) {
+                $this->modules->assertEnabled($schoolId, 'academics');
+                $permission = 'exam_marks.view';
+                $request->attributes->set(TeacherExamMarkAccess::REQUEST_ATTRIBUTE, true);
+            }
+        }
 
         if ($permission === 'teaching.view') {
             abort_unless(in_array($user->schoolAccessRole($school), ['admin', 'school_admin', 'owner', 'group_admin'], true), 403);

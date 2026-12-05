@@ -78,7 +78,7 @@ class ExamReportCardTest extends TestCase
         $this->get($url)->assertRedirect();
         foreach (['admin', 'owner', 'group_admin', 'teacher', 'account', 'student'] as $role) {
             $this->actingAs($this->admin($school, $role))->get($url)
-                ->assertStatus(in_array($role, ['account', 'student'], true) ? 403 : 200);
+                ->assertStatus(in_array($role, ['teacher', 'account', 'student'], true) ? 403 : 200);
         }
         $this->actingAs($this->admin(School::factory()->create()))->get($url)->assertNotFound();
         $this->actingAs(User::factory()->create(['is_active' => true, 'is_super_admin' => true]))->get($url)->assertNotFound();

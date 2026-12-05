@@ -96,7 +96,7 @@ class ExamMarksTest extends TestCase
         $this->getJson($read)->assertUnauthorized();
         $this->putJson($url, $payload)->assertUnauthorized();
         foreach (['teacher', 'owner', 'group_admin', 'account', 'student', 'group_accountant', 'group_viewer'] as $role) {
-            $canView = in_array($role, ['teacher', 'owner', 'group_admin'], true);
+            $canView = in_array($role, ['owner', 'group_admin'], true);
             $this->actingAs($this->admin($school, $role))->getJson($read)->assertStatus($canView ? 200 : 403);
             $this->putJson($url, $payload)->assertForbidden();
         }

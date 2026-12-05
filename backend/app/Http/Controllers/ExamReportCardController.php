@@ -22,7 +22,7 @@ class ExamReportCardController
         $user = $request->user();
         abort_unless($user->is_active, 403);
         $branch = $user->activeSchools()->findOrFail($school);
-        abort_unless($user->schoolAccessRole($branch) !== 'student' && $user->hasSchoolPermission($branch, 'exam_marks.view'), 403);
+        abort_unless(! in_array($user->schoolAccessRole($branch), ['student', 'teacher'], true) && $user->hasSchoolPermission($branch, 'exam_marks.view'), 403);
         $modules->assertEnabled($school, 'exams');
 
         $record = Exam::query()->where('school_id', $school)->findOrFail($exam);

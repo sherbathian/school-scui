@@ -96,7 +96,7 @@ class ExamGradingTest extends TestCase
         $this->getJson($read())->assertUnauthorized();
         foreach (['admin', 'teacher', 'owner', 'group_admin', 'account', 'student'] as $role) {
             $this->actingAs($this->admin($school, $role))->getJson($read())
-                ->assertStatus(in_array($role, ['account', 'student'], true) ? 403 : 200);
+                ->assertStatus(in_array($role, ['teacher', 'account', 'student'], true) ? 403 : 200);
         }
         $foreign = School::factory()->create();
         $this->actingAs($this->admin($foreign))->getJson($read())->assertNotFound();

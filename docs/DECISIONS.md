@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R48 retains the three-institution browser shortlist and uses current public listing fees by education level. Differences can be filtered through the comparison URL. | Reuse public profile data and render comparisons server-side. | Codex, within Tahir’s approved scope |
 | 5 Dec 2026 | R43-C2 gives authorized branch users a read-only By teacher tab and print buttons. Teachers see only My timetable, with session choices from their own assignments. | Reuse the C1 read and print routes. | Tahir |
 | 5 Dec 2026 | R43-C1 grants read-only own timetable access to teachers through active branch staff links. Class and staff print views reuse the scoped timetable data. | Print privately in A4 landscape and expose only the teacher’s own assignments. | Tahir |
 | 5 Dec 2026 | R43-B2 shows the Class timetable tab before Periods and days. The editor sends only changed cells and preserves the draft after a rejected save. | Keep the existing API as the source of teacher and clash information. | Tahir |

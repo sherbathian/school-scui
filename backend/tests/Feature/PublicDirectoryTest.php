@@ -53,6 +53,23 @@ class PublicDirectoryTest extends TestCase
         $this->assertSame(3, substr_count($response->getContent(), '<details class="public-nav-menu" name="directory-navigation">'));
     }
 
+    public function test_comparison_shows_current_published_fees_and_can_hide_matching_rows(): void
+    {
+        $attributes = ['listing_status' => 'published', 'verified_at' => now(), 'phone' => '555-0100'];
+        $first = School::factory()->create($attributes);
+        $second = School::factory()->create($attributes);
+        DB::table('school_listing_fees')->insert([
+            ['school_id' => $first->id, 'monthly_fee' => 1250, 'currency' => 'PKR', 'effective_from' => today()],
+            ['school_id' => $first->id, 'monthly_fee' => 9999, 'currency' => 'PKR', 'effective_from' => today()->addDay()],
+        ]);
+
+        $this->withSession(['directory.compare' => [$second->slug, $first->slug]])
+            ->get('/compare')->assertOk()->assertSeeInOrder([$second->name, $first->name])
+            ->assertSee('PKR 1,250')->assertSee('Not published')->assertSee('555-0100')->assertDontSee('PKR 9,999');
+
+        $this->get('/compare?differences=1')->assertOk()->assertSee('PKR 1,250')->assertDontSee('555-0100');
+    }
+
     public function test_only_active_verified_published_listings_are_discoverable(): void
     {
         $visible = School::factory()->create(['name' => 'Visible Campus', 'listing_status' => 'published', 'verified_at' => now()]);

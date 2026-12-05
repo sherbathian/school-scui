@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -126,15 +127,6 @@ class PublicDirectoryController extends Controller
         $this->countActivity($listing->id, 'profile_views');
 
         $school = $listing->id;
-        $tags = [];
-        foreach (['boards' => ['school_board', 'board_id'], 'education_levels' => ['school_education_level', 'education_level_id'],
-            'facilities' => ['school_facility', 'facility_id']] as $table => [$pivot, $key]) {
-            $tags[$table] = DB::table($table)->join($pivot, "{$pivot}.{$key}", '=', "{$table}.id")
-                ->where("{$pivot}.school_id", $school)
-                ->when($table !== 'education_levels', fn ($query) => $query->where("{$table}.is_active", true))
-                ->orderBy("{$table}.sort_order")->orderBy("{$table}.name")->pluck("{$table}.name");
-        }
-
         $media = DB::table('school_media')->where('school_id', $school)->where('is_approved', true)->orderBy('sort_order')->get();
         $category = collect(self::TYPES)->search(fn ($type) => $type[0] === $listing->institute_type);
         $label = self::CATEGORY_LABELS[$category] ?? 'Institution';
@@ -179,10 +171,8 @@ class PublicDirectoryController extends Controller
             ->orderBy('schools.name')->limit(3)->get();
 
         return view('directory.profile', [
-            'listing' => $listing, 'savedSlugs' => $this->savedSlugs($request), 'tags' => $tags,
-            'fees' => DB::table('school_listing_fees')->leftJoin('education_levels', 'education_levels.id', '=', 'school_listing_fees.education_level_id')
-                ->where('school_id', $school)->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
-                ->orderByDesc('effective_from')->orderBy('school_listing_fees.id')->get(['school_listing_fees.*', 'education_levels.name as level_name']),
+            'listing' => $listing, 'savedSlugs' => $this->savedSlugs($request), 'tags' => $this->listingTags($school),
+            'fees' => $this->publishedFees($school),
             'media' => $media,
             ...compact('seoCanonical', 'seoTitle', 'seoDescription', 'seoImage', 'seoLargeImage', 'seoSchema'),
             'reviews' => DB::table('reviews')->where('school_id', $school)->where('status', 'approved')->latest()->limit(6)
@@ -240,10 +230,66 @@ class PublicDirectoryController extends Controller
         $slugs = $collection === 'saved' ? $this->savedSlugs($request) : $request->session()->get("directory.{$collection}", []);
         $listings = $this->cardListings()->whereIn('schools.slug', $slugs)->get()->keyBy('slug');
 
+        $ordered = collect($slugs)->map(fn ($slug) => $listings->get($slug))->filter()->values();
+
         return view('directory.collection', [
-            'cardFacilities' => $this->cardFacilities($listings->modelKeys()),
-            'collection' => $collection, 'savedSlugs' => $collection === 'saved' ? $slugs : $this->savedSlugs($request), 'listings' => collect($slugs)->map(fn ($slug) => $listings->get($slug))->filter(),
+            'cardFacilities' => $collection === 'saved' ? $this->cardFacilities($listings->modelKeys()) : collect(),
+            'collection' => $collection,
+            'savedSlugs' => $collection === 'saved' ? $slugs : [],
+            'listings' => $ordered,
+            'comparison' => $collection === 'compare' ? $ordered->map(fn (School $listing) => $this->comparisonDetails($listing)) : collect(),
+            'differencesOnly' => $ordered->count() > 1 && $request->boolean('differences'),
         ]);
+    }
+
+    private function comparisonDetails(School $listing): array
+    {
+        $tags = $this->listingTags($listing->id);
+        $fees = $this->publishedFees($listing->id)->unique('education_level_id');
+        $feeValues = fn (string $field) => $fees->whereNotNull($field)->map(fn ($fee) =>
+            $fee->currency.' '.number_format($fee->{$field}, fmod((float) $fee->{$field}, 1) === 0.0 ? 0 : 2)
+            .($fee->level_name ? ' · '.$fee->level_name : '')
+        )->sort()->values()->all();
+
+        return [
+            'Curriculum and facilities' => [
+                'Curriculum' => $tags['boards']->unique()->sort()->values()->all(),
+                'Education levels' => $tags['education_levels']->unique()->sort()->values()->all(),
+                'Facilities' => $tags['facilities']->unique()->sort()->values()->all(),
+            ],
+            'Published fees' => [
+                'Monthly fee' => $feeValues('monthly_fee'),
+                'Admission fee' => $feeValues('admission_fee'),
+                'Annual charges' => $feeValues('annual_charges'),
+            ],
+            'Location and contact' => [
+                'City' => $listing->city_name,
+                'Neighbourhood' => $listing->area_name,
+                'Address' => $listing->address_line,
+                'Phone' => $listing->phone,
+            ],
+        ];
+    }
+
+    private function listingTags(int $school): array
+    {
+        $tags = [];
+        foreach (['boards' => ['school_board', 'board_id'], 'education_levels' => ['school_education_level', 'education_level_id'],
+            'facilities' => ['school_facility', 'facility_id']] as $table => [$pivot, $key]) {
+            $tags[$table] = DB::table($table)->join($pivot, "{$pivot}.{$key}", '=', "{$table}.id")
+                ->where("{$pivot}.school_id", $school)
+                ->when($table !== 'education_levels', fn ($query) => $query->where("{$table}.is_active", true))
+                ->orderBy("{$table}.sort_order")->orderBy("{$table}.name")->pluck("{$table}.name");
+        }
+
+        return $tags;
+    }
+
+    private function publishedFees(int $school): Collection
+    {
+        return DB::table('school_listing_fees')->leftJoin('education_levels', 'education_levels.id', '=', 'school_listing_fees.education_level_id')
+            ->where('school_id', $school)->where(fn ($query) => $query->whereNull('effective_from')->orWhere('effective_from', '<=', today()))
+            ->orderByDesc('effective_from')->orderBy('school_listing_fees.id')->get(['school_listing_fees.*', 'education_levels.name as level_name']);
     }
 
     public function toggle(Request $request, string $collection, string $slug): RedirectResponse

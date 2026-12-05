@@ -20,6 +20,7 @@ class BranchAuditLog
         'claim.approved', 'claim.declined',
         'exam_results.released', 'exam_results.withdrawn',
         'guardian_link.verified', 'guardian_link.revoked',
+        'certificate.issued', 'certificate.reprinted', 'certificate.revoked', 'certificate.settings_updated',
     ];
 
     public function canView(?User $user): bool

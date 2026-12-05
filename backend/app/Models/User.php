@@ -118,8 +118,8 @@ class User extends Authenticatable
     private function ownerPermissions(): array
     {
         return Permission::query()->where('guard_name', 'web')
-            // Only Branch Admins can save staff attendance, set up exams or manage teaching assignments and timetable setup.
-            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage'])
+            // Only Branch Admins can save staff attendance, set up exams or manage teaching assignments, timetables and certificates.
+            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage', 'certificates.manage'])
             ->where('name', 'not like', 'platform.%')->pluck('name')->all();
     }
 

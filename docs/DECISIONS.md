@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R50 certificates use immutable issue snapshots, branch-scoped serial sequences, separate view and manage permissions, and private verification codes. | Deliver the storage and access foundation first within the task size limit. | Tahir |
 | 5 Dec 2026 | R49 keeps verification and publishing separate, with page-scoped selection and the existing audited listing actions. | Use the public grid by default and retain the List option. | Tahir |
 | 5 Dec 2026 | R33 Part 2 records organisation-level subscription reminders in subscription_reminders. Partial deliveries record the successful count and close that reminder; total failures can retry within the catch-up window. | Reuse the configured mail transport and keep branch audit records branch-scoped. | Tahir |
 | 5 Dec 2026 | R48 retains the three-institution browser shortlist and uses current public listing fees by education level. Differences can be filtered through the comparison URL. | Reuse public profile data and render comparisons server-side. | Codex, within Tahir’s approved scope |

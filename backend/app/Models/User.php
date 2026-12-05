@@ -118,8 +118,8 @@ class User extends Authenticatable
     private function ownerPermissions(): array
     {
         return Permission::query()->where('guard_name', 'web')
-            // Only Branch Admins can save staff attendance, set up exams or manage teaching assignments.
-            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage'])
+            // Only Branch Admins can save staff attendance, set up exams or manage teaching assignments and timetable setup.
+            ->whereNotIn('name', ['users.view', 'users.create', 'users.update', 'users.delete', 'staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage'])
             ->where('name', 'not like', 'platform.%')->pluck('name')->all();
     }
 
@@ -151,7 +151,7 @@ class User extends Authenticatable
     public function schoolhouseOperationModules(School $school): array
     {
         $modules = match ($this->schoolAccessRole($school)) {
-            'admin', 'school_admin', 'owner', 'group_admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices', 'exams'],
+            'admin', 'school_admin', 'owner', 'group_admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices', 'exams', 'timetable'],
             'teacher' => ['attendance', 'notices', 'exams'],
             'account', 'accountant', 'group_accountant' => ['fees', 'expenses', 'notices'],
             default => [],
@@ -159,7 +159,7 @@ class User extends Authenticatable
         $permissions = $this->permissionsForSchool($school);
 
         return array_values(array_filter($modules, fn (string $module) => in_array($module.'.manage', $permissions, true)
-            || (in_array($module, ['notices', 'exams'], true) && in_array($module.'.view', $permissions, true))));
+            || (in_array($module, ['notices', 'exams', 'timetable'], true) && in_array($module.'.view', $permissions, true))));
     }
 
     public function canManageSchool(School $school): bool

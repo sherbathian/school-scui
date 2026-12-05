@@ -16,7 +16,7 @@ class ExamMarksWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices', 'exams'];
+    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices', 'exams', 'timetable'];
 
     public function test_marks_work_preserves_existing_workspace_props(): void
     {

@@ -16,7 +16,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices', 'exams'];
+    private const ADMIN_MODULES = ['academics', 'students', 'inquiries', 'guardians', 'attendance', 'staff', 'fees', 'expenses', 'notices', 'exams', 'timetable'];
 
     public function test_existing_workspace_props_match_the_role_snapshots(): void
     {

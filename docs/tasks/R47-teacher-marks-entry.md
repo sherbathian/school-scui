@@ -1,6 +1,6 @@
 # R47 · Teacher marks entry
 
-Status: Approved by Tahir.
+Status: Approved by Tahir. Merged in PR #123.
 
 Frontend build: yes.
 

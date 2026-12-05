@@ -1,6 +1,6 @@
 # R37-A · Printable v4 challans
 
-Status: Approved by Tahir on 2 Dec 2026. Depends on R31 and R32. Frontend build: yes. Estimated implementation: 250–420 changed lines.
+Status: Approved by Tahir on 2 Dec 2026. Merged in PRs #75 and #86. Depends on R31 and R32. Frontend build: yes. Estimated implementation: 250–420 changed lines.
 
 ## Goal
 Provide an authorized printable challan for approved v4 charges.

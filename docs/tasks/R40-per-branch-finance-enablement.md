@@ -1,6 +1,6 @@
 # R40 · Per-branch Finance enablement
 
-Status: Approved by Tahir on 2 Dec 2026. Depends on R31 and R37-A merged. Run before R35. Frontend build: no (see Touch).
+Status: Approved by Tahir on 2 Dec 2026. Merged in PR #77. Depends on R31 and R37-A merged. Run before R35. Frontend build: no (see Touch).
 
 ## Goal
 

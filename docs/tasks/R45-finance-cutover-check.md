@@ -1,6 +1,6 @@
 # R45 · Finance cutover check
 
-Status: Approved by Tahir. In review. Frontend build: no.
+Status: Approved by Tahir. Merged in PR #106. Frontend build: no.
 
 ## Goal
 

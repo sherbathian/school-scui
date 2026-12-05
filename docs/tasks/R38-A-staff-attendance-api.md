@@ -1,6 +1,6 @@
 # R38-A · Staff attendance records and API
 
-Status: Approved by Tahir. Implementation in review. Frontend build: no. Estimated implementation: 320–470 changed lines.
+Status: Approved by Tahir. Merged in PR #89. Frontend build: no. Estimated implementation: 320–470 changed lines.
 
 ## Goal
 Record and read branch-scoped staff attendance through an authorized API.

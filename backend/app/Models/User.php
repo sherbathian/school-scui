@@ -150,15 +150,17 @@ class User extends Authenticatable
     /** @return list<string> */
     public function schoolhouseOperationModules(School $school): array
     {
-        $modules = match ($this->schoolAccessRole($school)) {
+        $role = $this->schoolAccessRole($school);
+        $modules = match ($role) {
             'admin', 'school_admin', 'owner', 'group_admin' => ['academics', 'students', 'attendance', 'guardians', 'inquiries', 'staff', 'fees', 'expenses', 'notices', 'exams', 'timetable'],
-            'teacher' => ['attendance', 'notices', 'exams'],
+            'teacher' => ['attendance', 'notices', 'exams', 'timetable'],
             'account', 'accountant', 'group_accountant' => ['fees', 'expenses', 'notices'],
             default => [],
         };
         $permissions = $this->permissionsForSchool($school);
 
-        return array_values(array_filter($modules, fn (string $module) => in_array($module.'.manage', $permissions, true)
+        return array_values(array_filter($modules, fn (string $module) => ($role === 'teacher' && $module === 'timetable')
+            || in_array($module.'.manage', $permissions, true)
             || (in_array($module, ['notices', 'exams', 'timetable'], true) && in_array($module.'.view', $permissions, true))));
     }
 

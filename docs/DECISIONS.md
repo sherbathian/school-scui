@@ -2,6 +2,7 @@
 
 | Date recorded | Decision | Options considered | Decided by |
 | --- | --- | --- | --- |
+| 5 Dec 2026 | R43-C1 grants read-only own timetable access to teachers through active branch staff links. Class and staff print views reuse the scoped timetable data. | Print privately in A4 landscape and expose only the teacher’s own assignments. | Tahir |
 | 5 Dec 2026 | R43-B2 shows the Class timetable tab before Periods and days. The editor sends only changed cells and preserves the draft after a rejected save. | Keep the existing API as the source of teacher and clash information. | Tahir |
 | 5 Dec 2026 | R43-B1 stores one subject per timetable cell. Teacher assignments determine clashes and missing-teacher flags. Conflicting saves roll back, and a period with slots cannot be removed. | Lock affected periods and derive teachers from R42. | Tahir |
 | 5 Dec 2026 | R43-A2 places the Periods and days tab under Branch Operations → Academics → Timetable. The workspace uses the existing setup API and shows a read-only view during grace. | Reuse the branch navigation and authorization rules. | Tahir |

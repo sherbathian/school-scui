@@ -25,7 +25,7 @@ class TimetableWorkspaceTest extends TestCase
             'admin' => ['manage', $full, 'manage', 'manage'],
             'owner' => ['view', $full, 'view', 'view'],
             'group_admin' => ['view', $full, 'view', 'view'],
-            'teacher' => [null, ['attendance', 'notices', 'exams'], 'view', null],
+            'teacher' => [null, ['attendance', 'notices', 'exams', 'timetable'], 'view', null],
             'account' => [null, ['fees', 'expenses', 'notices'], null, null],
         ] as $role => [$access, $modules, $exams, $assignments]) {
             $this->actingAs($this->member($school, $role))->get($this->url($school))

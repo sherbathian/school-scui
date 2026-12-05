@@ -6,6 +6,7 @@ use App\Models\School;
 use App\Models\TimetablePeriod;
 use App\Models\TimetableSetting;
 use App\Models\TimetableSlot;
+use App\Services\TeacherTimetableAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -16,15 +17,34 @@ class TimetableController
 {
     public function index(Request $request, int $school): JsonResponse
     {
+        $ownStaff = $request->attributes->get(TeacherTimetableAccess::STAFF_ATTRIBUTE);
         $byTeacher = $request->has('staff_id');
-        $data = $request->validate($byTeacher ? [
-            'session_id' => $this->idRules(), 'staff_id' => $this->idRules(),
+        $choicesOnly = ! $request->hasAny(['staff_id', 'grade_id', 'section_id']);
+        $data = $request->validate($byTeacher || $choicesOnly ? [
+            'session_id' => $this->idRules(),
+            'staff_id' => $byTeacher ? $this->idRules() : ['prohibited'],
             'grade_id' => ['prohibited'], 'section_id' => ['prohibited'],
         ] : $this->classRules());
         $scope = $this->scope($school, $data);
         if ($byTeacher) {
             $this->require(DB::table('staff')->where('school_id', $school)->where('id', $data['staff_id'])
                 ->where('status', 'active')->whereNull('deleted_at')->exists(), 'staff_id', 'Choose active staff in this branch.');
+        }
+
+        if ($ownStaff !== null) {
+            $grid = $this->grid($scope, $ownStaff)->getData(true)['data'];
+            unset($grid['subjects']);
+            $grid['sessions'] = DB::table('school_sessions as session')->join('teaching_assignments as assignment', fn ($join) =>
+                $join->on('assignment.school_id', '=', 'session.school_id')->on('assignment.school_session_id', '=', 'session.id'))
+                ->where('session.school_id', $school)->where('session.status', 'active')->where('assignment.staff_id', $ownStaff)
+                ->select('session.id', 'session.title', 'session.starts_on', 'session.is_current')->distinct()
+                ->orderByDesc('session.starts_on')->get()->map(fn ($session) => ['id' => $session->id, 'title' => $session->title, 'is_current' => (bool) $session->is_current]);
+
+            return response()->json(['data' => $grid]);
+        }
+
+        if ($choicesOnly) {
+            return response()->json(['data' => ['staff_choices' => $this->staffChoices($scope)]]);
         }
 
         return $this->grid($scope, isset($data['staff_id']) ? (int) $data['staff_id'] : null);
@@ -126,6 +146,12 @@ class TimetableController
                 return $slot;
             })->values(),
         ]]);
+    }
+
+    private function staffChoices(array $scope): Collection
+    {
+        return $this->teachers($scope)->unique('id')->sortBy([['last_name', 'asc'], ['first_name', 'asc'], ['id', 'asc']])
+            ->map(fn ($staff) => ['id' => $staff->id, 'name' => trim($staff->first_name.' '.$staff->last_name)])->values();
     }
 
     private function teachers(array $scope): Collection

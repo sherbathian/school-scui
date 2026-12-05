@@ -112,7 +112,7 @@ class TimetableSetupTest extends TestCase
             [, , $user] = $this->branchSetup($role, $school);
             $this->assertFalse($user->hasSchoolPermission($school, 'timetable.view'));
             $this->assertFalse($user->hasSchoolPermission($school, 'timetable.manage'));
-            $this->assertNotContains('timetable', $user->schoolhouseOperationModules($school));
+            $this->assertSame($role === 'teacher', in_array('timetable', $user->schoolhouseOperationModules($school), true));
             $this->getJson($url)->assertForbidden();
             $this->putJson($url, $this->input())->assertForbidden();
         }

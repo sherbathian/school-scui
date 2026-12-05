@@ -25,7 +25,7 @@ class StaffAttendanceWorkspaceTest extends TestCase
         foreach ([
             'admin' => self::ADMIN_MODULES,
             'owner' => self::ADMIN_MODULES,
-            'teacher' => ['attendance', 'notices', 'exams'],
+            'teacher' => ['attendance', 'notices', 'exams', 'timetable'],
             'account' => ['fees', 'expenses', 'notices'],
         ] as $role => $modules) {
             $this->actingAs($this->member($school, $role))->get($this->url($school))

@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\ExamMarkController;
 use App\Http\Controllers\Api\ExamResultReleaseController;
 use App\Services\BranchModules;
 use App\Services\TeacherExamMarkAccess;
+use App\Services\TeacherTimetableAccess;
+use App\Http\Controllers\Api\TimetableController;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,6 +63,16 @@ class RequireSchoolPermission
 
         if ($user->schoolAccessRole($school) === 'teacher') {
             $action = $request->route()->getActionName();
+            if ($module === 'timetable') {
+                abort_unless($action === TimetableController::class.'@index' && ! $writing
+                    && ! $request->hasAny(['staff_id', 'grade_id', 'section_id']), 403);
+                $staff = app(TeacherTimetableAccess::class)->staffId($user, $school);
+                abort_unless($staff !== null, 403);
+                $this->modules->assertEnabled($schoolId, 'timetable');
+                $request->attributes->set(TeacherTimetableAccess::STAFF_ATTRIBUTE, $staff);
+
+                return $next($request);
+            }
             abort_if(in_array($action, [ExamMarkController::class.'@results', ExamResultReleaseController::class.'@show'], true), 403);
             if (in_array($action, [ExamMarkController::class.'@index', ExamMarkController::class.'@update'], true)) {
                 $this->modules->assertEnabled($schoolId, 'academics');
@@ -76,6 +88,9 @@ class RequireSchoolPermission
         $allowed = is_array($permission)
             ? collect($permission)->contains(fn (string $name) => $user->hasSchoolPermission($school, $name))
             : $user->hasSchoolPermission($school, $permission);
+        if ($permission === 'timetable.view') {
+            $allowed = $allowed || $user->hasSchoolPermission($school, 'timetable.manage');
+        }
         if (in_array($permission, ['staff_attendance.manage', 'exams.manage', 'exam_marks.manage', 'exam_results.release', 'teaching.manage', 'timetable.manage'], true)) {
             $adminRoles = ['admin', 'school_admin'];
             $isBranchAdmin = $user->schools()->whereKey($schoolId)->wherePivot('is_active', true)
